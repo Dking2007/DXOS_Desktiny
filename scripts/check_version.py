@@ -57,8 +57,8 @@ def declared(root: Path = ROOT) -> dict[str, str]:
         for dep in project.get("dependencies", []):
             if dep.startswith("dx-platform-kit=="):
                 found[f"{rel} (dx-platform-kit)"] = dep.split("==", 1)[1]
-    for rel in ["services/core-api/src/dx_core/main.py", "services/workspace-api/src/dx_workspace/main.py"]:
-        match = re.search(r'^\s*version="([^"]+)"', (root / rel).read_text(encoding="utf-8"), re.M)
+    for rel in ["services/core-api/src/dx_core/__init__.py", "services/workspace-api/src/dx_workspace/__init__.py"]:
+        match = re.search(r'^__version__ = "([^"]+)"', (root / rel).read_text(encoding="utf-8"), re.M)
         found[rel] = match.group(1) if match else "?"
     for rel in CONTRACTS:
         found[rel] = json.loads((root / rel).read_text(encoding="utf-8"))["info"]["version"]

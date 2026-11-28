@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
+from . import __version__
 from .audit_chain import verify_chain
 from .models import (
     Application,
@@ -192,7 +193,7 @@ def create_app(settings: Settings | None = None, engine=None):
 
     app = FastAPI(
         title="DX Core",
-        version="3.1.0",
+        version=__version__,
         openapi_url="/core/v1/openapi.json",
         docs_url="/core/v1/docs",
         redoc_url=None,

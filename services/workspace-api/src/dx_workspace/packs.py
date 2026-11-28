@@ -29,8 +29,6 @@ import json
 import re
 import zipfile
 from dataclasses import dataclass, field
-from importlib.metadata import PackageNotFoundError
-from importlib.metadata import version as package_version
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 from typing import Literal
@@ -120,10 +118,11 @@ ET.register_namespace("xlink", XLINK_NS)
 
 
 def app_version() -> str:
-    try:
-        return package_version("dx-workspace")
-    except PackageNotFoundError:  # running from a source tree without an install
-        return "0.0.0"
+    """The running Desktiny's version, for a pack's `requires`. Read from the code itself: package metadata says
+    0.0.0 in a source checkout and keeps an old number after an upgrade that did not reinstall the package."""
+    from . import __version__
+
+    return __version__
 
 
 def parse_version(text: str) -> tuple[int, ...]:

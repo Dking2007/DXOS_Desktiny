@@ -78,8 +78,8 @@ Chỉ làm khi phạm vi của milestone đã xong. Mọi bước dưới đây 
    - `packages/platform-kit/pyproject.toml`
    - `services/core-api/pyproject.toml` và `services/workspace-api/pyproject.toml`; trong cả hai còn phải sửa
      `dx-platform-kit==x.y.z`
-   - `version=` trong `services/core-api/src/dx_core/main.py` và `services/workspace-api/src/dx_workspace/main.py`
-     (đây là phiên bản hiện trong OpenAPI)
+   - `__version__` trong `services/core-api/src/dx_core/__init__.py` và `services/workspace-api/src/dx_workspace/__init__.py`
+     (OpenAPI và bước kiểm `requires` của gói giao diện đọc số từ đây)
 2. Sinh lại hợp đồng API và kiểu TypeScript: `python scripts/export_contracts.py` (ghi `contracts/*.openapi.json`),
    rồi `npm run generate:api`.
 3. Chuyển mục `[Unreleased]` của [CHANGELOG.md](CHANGELOG.md) thành `## [x.y.z] - ngày`; workflow phát hành lấy ghi chú
@@ -108,7 +108,7 @@ Phiên bản kế tiếp là **3.2.0**. Không bao giờ gắn lại (re-tag) ha
 nếu bản phát hành có lỗi thì sửa và phát hành số mới.
 
 Các gói Python tách riêng giữ số phiên bản **riêng**, không đi theo số của nền tảng: `dx-flowkit` (`packages/flowkit`,
-hiện 0.2.0), `desktiny-plugin` (`packages/desktiny-plugin`, hiện 0.3.0), `dx-piivn` (`packages/pii-vn`, hiện 0.1.0).
+hiện 0.2.0), `desktiny-plugin` (`packages/desktiny-plugin`, hiện 0.3.1), `dx-piivn` (`packages/pii-vn`, hiện 0.1.0).
 Chỉ tăng khi chính gói đó đổi; nếu `dx-flowkit` đổi số thì sửa cả ràng buộc `dx-flowkit==` trong
 `services/core-api/pyproject.toml` và `services/workspace-api/pyproject.toml`.
 

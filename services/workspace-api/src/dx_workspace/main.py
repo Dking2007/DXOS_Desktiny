@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from . import __version__
 from .config import get_settings
 from .core_client import CoreClient
 
@@ -16,7 +17,7 @@ def create_app(settings=None, engine=None):
     engine = engine or make_engine(settings.database_url)
     app = FastAPI(
         title="Desktiny API",
-        version="3.1.0",
+        version=__version__,
         openapi_url="/workspace/v1/openapi.json",
         docs_url="/workspace/v1/docs",
     )
