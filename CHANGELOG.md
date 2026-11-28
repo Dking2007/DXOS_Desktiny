@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-## [0.2.2] - 2026-10-31
+## [0.2.0] - 2026-10-31
 
 ### Added
 - Trợ lý AI ở góc màn hình (migration `workspace_0012`): trả lời về quy trình nghiệp vụ và cách
