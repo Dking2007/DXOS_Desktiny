@@ -33,7 +33,7 @@ Tiếng Việt | [English](README_EN.md)
 </p>
 
 Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, chủ đề nền tảng văn phòng số DX-OS Open-Core. Bản phát hành mới nhất:
-**v3.1.0**; các thay đổi chờ bản 3.2.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.4.0**; các thay đổi chờ bản 0.5.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. Kết quả nghiệm thu và những bước còn
@@ -359,8 +359,8 @@ flowchart TB
 | **Quản trị dữ liệu** (minh họa) | Hồ sơ đã kết thúc chép ra tệp JSONL theo tháng, nối chuỗi sha256, che dữ liệu cá nhân, truy về hồ sơ gốc; đánh dấu tháng cần chuyển kho lạnh | Lưu trữ lịch sử |
 
 Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** Expansion
-Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **3.1.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp
-nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 3.2.0.
+Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **0.4.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp
+nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 0.5.0.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Hai ảnh cạnh nhau: giao diện mặc định và giao diện sau khi cài gói Một cửa"><br>
@@ -650,7 +650,7 @@ Nhóm chọn chỉ công khai tài khoản GitHub. Mảng phụ trách lấy t�
 4. **Pull request** có checklist; quy ước là một thành viên khác duyệt chéo.
 5. **CI** chạy lint, test, build, kiểm SPDX, REUSE và `THIRD_PARTY.md` trên mỗi PR.
 6. **Phát hành** bằng tag `vX.Y.Z`: workflow [`release.yml`](.github/workflows/release.yml) đóng gói `.tar.gz` kèm
-   `SHA256SUMS`; từ bản 3.2.0 kiểm thêm số phiên bản theo SemVer và đính kèm SBOM CycloneDX.
+   `SHA256SUMS`; từ bản 0.5.0 kiểm thêm số phiên bản theo SemVer và đính kèm SBOM CycloneDX.
 7. **Lỗi của dự án thượng nguồn** thì gửi về dự án đó (mục [Đóng góp ngược](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)).
 
 ## Liên hệ

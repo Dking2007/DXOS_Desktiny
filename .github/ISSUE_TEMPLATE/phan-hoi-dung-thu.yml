@@ -46,4 +46,4 @@ body:
     id: phien-ban
     attributes:
       label: Phiên bản hoặc commit
-      placeholder: v3.1.0
+      placeholder: v0.4.0

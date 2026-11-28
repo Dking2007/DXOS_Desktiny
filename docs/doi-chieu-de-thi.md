@@ -56,6 +56,6 @@ Mã: `apps/workspace-web`, `services/workspace-api`. Workspace chỉ gọi Core 
 
 Kiểm ngày 27/11/2026 trên `main` (`c4ccb9f`): `pytest` 356 passed, 1 skipped (test PostgreSQL cần `DX_TEST_POSTGRES_URL`).
 Kiểm ngày 28/11/2026 trên nhánh `tich-hop/olp-2026-11-28` (`610f2a3`): `pytest` 399 passed, 1 skipped; CI GitHub
-(backend, frontend, compliance) xanh. Kho Pack: job `cai-vao-desktiny` trên GitHub với Desktiny `v3.1.0` 6 đạt, 2 bỏ qua
-(hai lỗi đã sửa sau 3.1.0); với nhánh tích hợp 8/8 trên máy.
-Đường dẫn mã và route đã đối chiếu với nguồn và `contracts/core.openapi.json` (phiên bản 3.1.0).
+(backend, frontend, compliance) xanh. Kho Pack: job `cai-vao-desktiny` trên GitHub với Desktiny `v0.4.0` 6 đạt, 2 bỏ qua
+(hai lỗi đã sửa sau 0.4.0); với nhánh tích hợp 8/8 trên máy.
+Đường dẫn mã và route đã đối chiếu với nguồn và `contracts/core.openapi.json` (phiên bản 0.4.0).

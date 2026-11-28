@@ -70,7 +70,7 @@ Chi tiết: [docs/architecture.md](docs/architecture.md).
 
 Chỉ làm khi phạm vi của milestone đã xong. Mọi bước dưới đây chạy ở thư mục gốc kho.
 
-1. Tạo nhánh `release/x.y.z` từ `main` và đặt số phiên bản mới ở **mọi** chỗ sau (hiện là `3.1.0`):
+1. Tạo nhánh `release/x.y.z` từ `main` và đặt số phiên bản mới ở **mọi** chỗ sau (hiện là `0.4.0`):
    - `package.json`
    - `apps/core-admin/package.json`, `apps/shared/package.json`, `apps/workspace-web/package.json`; trong hai tệp
      `apps/core-admin` và `apps/workspace-web` còn phải sửa phụ thuộc `"@dx/web-shared"`
@@ -104,8 +104,9 @@ và dữ liệu đã lưu (migration). Xóa thao tác, bỏ thuộc tính hoặc
 thích. Tăng MAJOR thì MINOR và PATCH về 0; tăng MINOR thì PATCH về 0. Chỉ đặt tag dạng `vX.Y.Z` cho bản phát hành;
 mốc sao lưu dùng nhánh, không dùng tag.
 
-Phiên bản kế tiếp là **3.2.0**. Không bao giờ gắn lại (re-tag) hay xóa một tag đã đẩy, và không bao giờ lùi số phiên bản;
-nếu bản phát hành có lỗi thì sửa và phát hành số mới.
+Phiên bản kế tiếp là **0.5.0**. Nền tảng còn ở dãy 0.x: thay đổi phá tương thích tăng MINOR, `1.0.0` để dành cho lúc
+tuyên bố API ổn định. Không gắn lại (re-tag) hay xóa một tag đã đẩy, và không lùi số phiên bản; nếu bản phát hành có
+lỗi thì sửa và phát hành số mới. Ngoại lệ duy nhất là lần đánh lại số ngày 28/11/2026 (bảng đối chiếu ở CHANGELOG).
 
 Các gói Python tách riêng giữ số phiên bản **riêng**, không đi theo số của nền tảng: `dx-flowkit` (`packages/flowkit`,
 hiện 0.2.0), `desktiny-plugin` (`packages/desktiny-plugin`, hiện 0.3.1), `dx-piivn` (`packages/pii-vn`, hiện 0.1.0).

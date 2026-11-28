@@ -38,7 +38,7 @@ mỗi tệp văn bản 2 MB. Đường dẫn tuyệt đối hoặc có `..` bị
   "license": "Apache-2.0",
   "authors": ["Desktiny contributors"],
   "description": "…",
-  "requires": { "desktiny": ">=0.2.0" },
+  "requires": { "desktiny": ">=0.3.0" },
   "appearance": { "…": "xem dưới" },
   "processes": ["processes/xin-nghi-phep-giao-vien.json"],
   "forms": [],

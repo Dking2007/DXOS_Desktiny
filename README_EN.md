@@ -33,7 +33,7 @@
 </p>
 
 Entry for the OLP Open Source Software contest 2026, topic: the DX-OS Open-Core digital office platform. Latest
-release: **v3.1.0**; changes waiting for 3.2.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
+release: **v0.4.0**; changes waiting for 0.5.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
@@ -365,8 +365,8 @@ flowchart TB
 | **Records and administration** | Records office: incoming and outgoing documents, archiving | Incoming register; shares Document register, Digital signature, Deadline calculator |
 
 These are samples: agency names are fictitious, deadlines and amounts are illustrative, and the digital signature is
-simulated. **Compatibility:** the Expansion Pack (not released yet; the first release is planned as 1.0.0) needs Desktiny **3.1.0**
-or later; the sensor-to-incident flow and the intake register linking dossiers need fixes waiting for 3.2.0.
+simulated. **Compatibility:** the Expansion Pack (not released yet; the first release is planned as 1.0.0) needs Desktiny **0.4.0**
+or later; the sensor-to-incident flow and the intake register linking dossiers need fixes waiting for 0.5.0.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Two images side by side: the default look and the look after installing the one-stop pack"><br>
@@ -662,7 +662,7 @@ The team chose to publish only GitHub accounts. Areas come from the commit histo
 4. **Pull requests** with a checklist; the convention is cross review by another member.
 5. **CI** runs lint, tests, build, SPDX, REUSE and `THIRD_PARTY.md` checks on every pull request.
 6. **Releases** from a `vX.Y.Z` tag: [`release.yml`](.github/workflows/release.yml) packs a `.tar.gz` with
-   `SHA256SUMS`; from 3.2.0 it also checks the version number against SemVer and attaches a CycloneDX SBOM.
+   `SHA256SUMS`; from 0.5.0 it also checks the version number against SemVer and attaches a CycloneDX SBOM.
 7. **Upstream bugs** go back to the upstream project ([Contributing back](#contributing-back-to-open-source)).
 
 ## Contact

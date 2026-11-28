@@ -2,7 +2,7 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi bản ghi ngày đăng GitHub Release (giờ Việt
 Nam), commit hoặc PR thật; bản lớn có trang chi tiết trong [`docs/changes/`](docs/changes/). So sánh theo đợt:
-[V1 → V2](docs/V2_CHANGES.md), [V2 → V3](docs/V3_CHANGES.md).
+[0.1.0 → 0.2.0](docs/V2_CHANGES.md), [0.2.0 → 0.3.0](docs/V3_CHANGES.md).
 
 ## Quy ước đánh số
 
@@ -10,23 +10,33 @@ Theo [SemVer](https://semver.org/lang/vi/), xét trên hợp đồng API (`contr
 
 | Thay đổi | Tăng | Ví dụ |
 |---|---|---|
-| Sửa lỗi, tài liệu, giao diện không đổi API | PATCH `x.y.Z` | 3.1.0 → 3.1.1 |
-| Tính năng hoặc thao tác API mới, migration chỉ thêm | MINOR `x.Y.0` | 3.1.0 → 3.2.0 |
-| Bỏ hoặc đổi API, migration xóa dữ liệu, đổi định dạng gói/plugin | MAJOR `X.0.0` | 3.x → 4.0.0 |
+| Sửa lỗi, tài liệu, giao diện không đổi API | PATCH `x.y.Z` | 0.4.0 → 0.4.1 |
+| Tính năng hoặc thao tác API mới, migration chỉ thêm | MINOR `x.Y.0` | 0.4.0 → 0.5.0 |
+| Bỏ hoặc đổi API, migration xóa dữ liệu, đổi định dạng gói/plugin | MAJOR `X.0.0`; khi còn ở dãy 0.x thì MINOR | 0.2.0 → 0.3.0 |
 
-Tag đã phát hành không sửa, không gắn lại; số chỉ tăng. `scripts/check_version.py` chặn số lệch giữa các tệp và mức
-tăng thấp hơn thay đổi API (chạy trong workflow phát hành từ bản 3.2.0). Gói tách riêng (`dx-flowkit`,
+Desktiny còn là bản pilot nên ở dãy 0.x; `1.0.0` để dành cho lúc tuyên bố API ổn định. `scripts/check_version.py` chặn số
+lệch giữa các tệp và mức tăng thấp hơn thay đổi API (chạy trong workflow phát hành). Gói tách riêng (`dx-flowkit`,
 `desktiny-plugin`, `dx-piivn`) có số riêng, cũng theo bảng trên.
 
-Sai lệch đã có trong các tag cũ (giữ nguyên, chỉ ghi lại): `0.2.2` thêm 17 thao tác API nên đúng ra là `0.3.0`; tag
-`v0.2.0`, `v0.2.1` gắn lên mã còn ghi `0.1.0`; `0.2.2` → `3.0.0` nhảy số chính để khớp tên gọi V3 (cũng hợp lệ vì bản
-đó xóa API và cột, xem [docs/V3_CHANGES.md](docs/V3_CHANGES.md)).
+### Đánh lại số ngày 28/11/2026
+
+Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một lỗi gõ (`3.0.0` thay cho `0.3.0`). Đã đánh lại theo thay
+đổi thật, đối chiếu hợp đồng API và migration giữa từng cặp tag; tag cũ được thay bằng tag mới trên cùng mã:
+
+| Tag cũ | Tag mới | Thay đổi so với bản trước |
+|---|---|---|
+| `v0.1.0` | `v0.1.0` | đường cơ sở |
+| `v0.2.0` | `v0.1.1` | giấy phép, tài liệu, CI; API không đổi |
+| `v0.2.1` | `v0.1.2` | sửa lỗi `reuse lint` |
+| `v0.2.2` | `v0.2.0` | +17 thao tác API, 2 migration chỉ thêm |
+| `v3.0.0` | `v0.3.0` | +115 / −15 thao tác API, xóa cột `cases.assignee_id` (phá tương thích) |
+| `v3.1.0` | `v0.4.0` | plugin đóng gói `.zip`, 1 migration chỉ thêm; API không đổi |
 
 ## [Unreleased]
 
-Dự kiến **3.2.0** (MINOR): thêm 2 thao tác API (`DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`), không bỏ
+Dự kiến **0.5.0** (MINOR): thêm 2 thao tác API (`DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`), không bỏ
 thao tác nào, không có migration mới. Đã vào `main` gồm PR #40–#43 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
-Chi tiết từng mục: [docs/changes/3.2.0.md](docs/changes/3.2.0.md).
+Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 
 ### Added
 - An toàn: quét mã độc tệp tải lên bằng ClamAV (tùy chọn, profile `security`, `CLAMAV_HOST`; lỗi quét thì từ chối);
@@ -63,11 +73,13 @@ Chi tiết từng mục: [docs/changes/3.2.0.md](docs/changes/3.2.0.md).
   bàn phím; giao việc tên rất dài không lỗi 500.
 - Dữ liệu trả về muộn không còn ghi đè dữ liệu mới; giải phóng tài nguyên khi rời trang (PDF, ONLYOFFICE, hẹn giờ).
 
-## [3.1.0] - 2026-11-24
+## [0.4.0] - 2026-11-24
+
+Tag cũ `v3.1.0`.
 
 Cài tính năng mới bằng một tệp `.zip`: plugin đóng gói. Gói giao diện chỉnh được trang đăng nhập; "Gói ngành" đổi
 tên thành "Gói giao diện". Gộp nhánh `feat/plugin-dong-goi` (Raphael-Fug, Mai1174), không qua PR riêng; bản này vào
-`main` cùng PR #40. Thêm migration `workspace_0028`; không xóa hay đổi API cũ nên giữ số chính 3. SDK
+`main` cùng PR #40. Thêm migration `workspace_0028`, không xóa hay đổi API nên là bản MINOR. SDK
 `desktiny-plugin` lên 0.3.0 (thêm định dạng `desktiny-plugin/2`).
 
 ### Added
@@ -96,12 +108,13 @@ tên thành "Gói giao diện". Gộp nhánh `feat/plugin-dong-goi` (Raphael-Fug
 ### Removed
 - Bỏ khỏi kho các ghi chép nội bộ về so sánh với dự án khác; sửa một liên kết hỏng trong `docs/design/`.
 
-## [3.0.0] - 2026-11-15
+## [0.3.0] - 2026-11-15
 
-DXOS V3: quy trình nghiệp vụ vẽ trên canvas, gói ngành, plugin kết nối và tính năng AI. Số phiên bản nhảy từ 0.2.2
-lên 3.0.0 để khớp tên gọi V3 (V1 = 0.1.0, V2 = 0.2.x). Plugin đóng gói `.zip` chưa có trong bản này (xem 3.1.0).
+Tag cũ `v3.0.0` (lỗi gõ của `0.3.0`). Quy trình nghiệp vụ vẽ trên canvas, gói ngành, plugin kết nối và tính năng AI.
+Bỏ 15 thao tác API và xóa cột nên là bản phá tương thích; ở dãy 0.x tăng số giữa. Plugin đóng gói `.zip` chưa có
+trong bản này (xem 0.4.0).
 Gói tách riêng (`dx-flowkit`, `desktiny-plugin`, `dx-piivn`) giữ số phiên bản của chính chúng.
-Chi tiết đầy đủ: [docs/changes/3.0.0.md](docs/changes/3.0.0.md).
+Chi tiết đầy đủ: [docs/changes/0.3.0.md](docs/changes/0.3.0.md).
 
 **Phá tương thích:**
 - Migration `workspace_0014` xóa cột `cases.assignee_id`: hồ sơ bỏ "người phụ trách"; luồng tự động gửi tới người
@@ -121,7 +134,7 @@ Chi tiết đầy đủ: [docs/changes/3.0.0.md](docs/changes/3.0.0.md).
 - Đóng hồ sơ: xóa bản nháp, hủy, lưu trữ (migration `workspace_0015`); tab Nhật ký hoạt động; báo cáo theo phòng ban
   và xuất CSV hồ sơ.
 - Chuỗi băm cho nhật ký audit của Core (migration `core_0003`), gói `dx-piivn` 0.1.0 và `scripts/audit_repo.mjs`
-  (PR #34). Ba mục này trước đây ghi nhầm vào 0.2.2.
+  (PR #34). Ba mục này trước đây ghi nhầm vào 0.2.0 (tag cũ `v0.2.2`).
 
 ### Changed
 - Quy trình nghiệp vụ (`/processes`) gộp Tự động hóa và Gói nghiệp vụ, phát hành theo phiên bản, có kịch bản thử
@@ -137,11 +150,11 @@ Chi tiết đầy đủ: [docs/changes/3.0.0.md](docs/changes/3.0.0.md).
 - Tab Quy trình của hồ sơ và thao tác nhân đôi node đứng im; bố cục bảng tin và nút trợ lý AI trên điện thoại; image
   web build lỗi `vue-tsc` vì thiếu `examples/plugins`.
 
-## [0.2.2] - 2026-10-31
+## [0.2.0] - 2026-10-31
 
-V2 bản dùng để chấm: trợ lý AI, `dx-flowkit`, plugin `vn-document-format`, sửa cài đặt và bootstrap. Phần lớn thay
+Tag cũ `v0.2.2`. Bản dùng để chấm đợt PoF: thêm 17 thao tác API (trợ lý AI), 2 migration chỉ thêm; trợ lý AI, `dx-flowkit`, plugin `vn-document-format`, sửa cài đặt và bootstrap. Phần lớn thay
 đổi vào `main` qua PR #31; trợ lý AI gộp thẳng từ nhánh `feat/ai-assistant`.
-Chi tiết đầy đủ: [docs/changes/0.2.2.md](docs/changes/0.2.2.md).
+Chi tiết đầy đủ: [docs/changes/0.2.0.md](docs/changes/0.2.0.md).
 
 ### Added
 - Trợ lý AI ở góc màn hình, trả lời từ kiến thức do quản trị viên nhập (migration `workspace_0012`,
@@ -153,23 +166,23 @@ Chi tiết đầy đủ: [docs/changes/0.2.2.md](docs/changes/0.2.2.md).
 ### Changed
 - Workspace API bỏ hai vòng phụ thuộc giữa module, không đổi hành vi hay API.
 - `psycopg[binary]` đổi thành `psycopg` dùng `libpq5` của hệ điều hành; `make install` dùng pip của `.venv`.
-- Thống nhất số phiên bản 0.2.2; thêm `.gitattributes`, `.editorconfig`, `.mailmap`; tài liệu cập nhật theo trạng
+- Thống nhất số phiên bản trong mã (lúc đó ghi 0.2.2); thêm `.gitattributes`, `.editorconfig`, `.mailmap`; tài liệu cập nhật theo trạng
   thái thật.
 
 ### Fixed
 - Chữ `WorkMMODIARY` thành `Workspace`; trường số không bắt buộc để trống bị từ chối; tài khoản demo không đăng nhập
   được với Keycloak 26; `make install` không cài `alembic.ini` và `migrations/`.
 
-## [0.2.1] - 2026-10-26
+## [0.1.2] - 2026-10-26
+
+Tag cũ `v0.2.1`.
 
 ### Fixed
-- `reuse lint` lỗi do `scripts/add_spdx_headers.mjs` và `CONTRIBUTING.md` chứa mẫu header SPDX bị đọc nhầm; bỏ khóa không hợp lệ trong `REUSE.toml` — `d31d057`, `fdc0e7c`. CI toàn bộ xanh từ bản này; `v0.2.0` giữ nguyên làm mốc lịch sử. **Lưu ý:** `v0.2.0` được build từ commit `633b9ec` khi `reuse lint` còn lỗi, vì vậy bản dùng để chấm/cài đặt là `v0.2.1` trở lên, không phải `v0.2.0`.
+- `reuse lint` lỗi do `scripts/add_spdx_headers.mjs` và `CONTRIBUTING.md` chứa mẫu header SPDX bị đọc nhầm; bỏ khóa không hợp lệ trong `REUSE.toml` — `d31d057`, `fdc0e7c`. CI toàn bộ xanh từ bản này. **Lưu ý:** `v0.1.1` (tag cũ `v0.2.0`) được build từ commit `633b9ec` khi `reuse lint` còn lỗi, vì vậy bản dùng để cài đặt là `v0.1.2` trở lên.
 
-## [0.2.0] - 2026-10-26
+## [0.1.1] - 2026-10-26
 
-DXOS V2: sẵn sàng đối chiếu tiêu chí PoF.
-
-Bản V2 giữ nguyên chức năng của V1 (0.1.0) và hoàn thiện phần kho mã nguồn: giấy phép, khai
+Tag cũ `v0.2.0`. Hoàn thiện kho mã nguồn để đối chiếu tiêu chí PoF; chức năng và API giữ nguyên như 0.1.0: giấy phép, khai
 báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài liệu cộng đồng.
 
 ### Added
@@ -182,7 +195,7 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 - Mẫu issue (bug, tính năng), mẫu pull request, nhãn & quy ước commit.
 - CI: job `compliance` (reuse lint, kiểm header, đối chiếu THIRD_PARTY.md, quét giấy phép), job build sạch.
 - Workflow `release.yml`: đẩy tag `v*` tự tạo Release có `.tar.gz` + `SHA256SUMS`.
-- `docs/V2_CHANGES.md`: bảng so sánh V1 → V2 và ánh xạ 6 tiêu chí PoF.
+- `docs/V2_CHANGES.md`: bảng so sánh với 0.1.0 và ánh xạ 6 tiêu chí PoF.
 - README: mục *Giấy phép* (lý do chọn Apache-2.0, trỏ LICENSE/THIRD_PARTY) và *Đóng góp*.
 
 ### Changed
@@ -191,10 +204,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 
 ## [0.1.0] - 2026-10-24
 
-DXOS V1 (đường cơ sở). Ghi bổ sung: tại tag `v0.1.0` chưa có `CHANGELOG.md`; mục này viết sau, cùng lúc tạo
-CHANGELOG ở bản 0.2.0. Tag tạo ngày 26/10/2026, không có GitHub Release.
-
-Trạng thái kho trước khi bước vào V2, tag hồi tố tại `f089bfb`.
+Đường cơ sở, tag hồi tố tại `f089bfb` (tạo ngày 26/10/2026, không có GitHub Release). Tại tag này chưa có
+`CHANGELOG.md`; mục này viết sau, cùng lúc tạo CHANGELOG ở bản 0.1.1.
 
 ### Added
 - Khung dự án, nền tảng Core + Workspace (FastAPI/Vue 3), SSO Keycloak, Docker Compose — `ded2d88`, `e29fa17`.
@@ -209,10 +220,10 @@ Trạng thái kho trước khi bước vào V2, tag hồi tố tại `f089bfb`.
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v3.1.0...HEAD
-[3.1.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v3.0.0...v3.1.0
-[3.0.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.2.2...v3.0.0
-[0.2.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.1.2...v0.2.0
+[0.1.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.1.0
