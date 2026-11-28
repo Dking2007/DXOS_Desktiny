@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from dx_platform.database import uid, utcnow
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -213,6 +213,9 @@ class Outbox(Entity, Base):
 
 class Audit(Entity, Base):
     __tablename__ = "audit_logs"
+    # Two writers never get the same place in an application's chain (migration core_0003 creates the same index;
+    # declared here too so tables made from the models, as in the tests, enforce it).
+    __table_args__ = (Index("ux_audit_logs_application_seq", "application", "seq", unique=True),)
     application: Mapped[str] = mapped_column(String(80), index=True)
     actor: Mapped[str] = mapped_column(String(255))
     action: Mapped[str] = mapped_column(String(120))
