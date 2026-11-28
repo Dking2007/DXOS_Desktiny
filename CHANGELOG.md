@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-10-26 — DXOS V2: sẵn sàng đối chiếu tiêu chí PoF
+## [0.1.1] - 2026-10-26 — DXOS V2: sẵn sàng đối chiếu tiêu chí PoF
 
 Bản V2 giữ nguyên chức năng của V1 (0.1.0) và hoàn thiện phần kho mã nguồn: giấy phép, khai
 báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài liệu cộng đồng.
