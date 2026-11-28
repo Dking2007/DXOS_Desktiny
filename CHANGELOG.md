@@ -7,7 +7,7 @@ V2 → V3: [docs/V3_CHANGES.md](docs/V3_CHANGES.md).
 
 ## [Unreleased]
 
-## [3.0.0] - 2026-11-15 — DXOS V3: gói ngành và plugin kết nối
+## [0.3.0] - 2026-11-15 — DXOS V3: gói ngành và plugin kết nối
 
 Bản này gồm gói ngành (PR #37, áp dụng lại sau khi bị revert ở PR #38) và nhánh `feat/plugin-ket-noi`
 (plugin kết nối, API bản 2, SDK `desktiny-plugin`). Plugin đóng gói `.zip` (`feat/plugin-dong-goi`) chưa nằm
