@@ -358,8 +358,9 @@ flowchart TB
 | **Vận hành – giám sát thiết bị** | Thiết bị gửi số đo qua HTTP; vượt ngưỡng thì luồng tạo hồ sơ sự cố, giao người phụ trách | Cảm biến thiết bị |
 | **Quản trị dữ liệu** (minh họa) | Hồ sơ đã kết thúc chép ra tệp JSONL theo tháng, nối chuỗi sha256, che dữ liệu cá nhân, truy về hồ sơ gốc; đánh dấu tháng cần chuyển kho lạnh | Lưu trữ lịch sử |
 
-Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** bản
-mở rộng 1.1.0 cần Desktiny **3.1.0** trở lên.
+Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** Expansion
+Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **3.1.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp
+nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 3.2.0.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Hai ảnh cạnh nhau: giao diện mặc định và giao diện sau khi cài gói Một cửa"><br>
@@ -380,7 +381,7 @@ mở rộng 1.1.0 cần Desktiny **3.1.0** trở lên.
 
 Đề yêu cầu nền tảng xây trên bốn nguyên lý. Bảng ghi cái đã có, cách tự kiểm và cái còn thiếu. Lệnh `pytest` chạy ở
 thư mục gốc sau khi cài `requirements-dev.txt`. Hai plugin minh họa cho (i), (ii), (iii) nằm ở nhánh
-`tich-hop/olp-2026-11-28` của repo Expansion Pack, chưa có trong bản phát hành 1.1.0.
+`main` của repo Expansion Pack, chưa có trong bản phát hành nào (bản đầu dự kiến 1.0.0).
 
 | Nguyên lý | Đã có | Cách kiểm | Còn thiếu |
 |---|---|---|---|
@@ -421,7 +422,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | An ninh | ClamAV | 1.4.3 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
-| Mở rộng | desktiny-plugin (của dự án) | 0.3.0 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
+| Mở rộng | desktiny-plugin (của dự án) | 0.3.1 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
 | Vận hành | Node.js | 22.17.0 | MIT | Build frontend | chỉ lúc build |
 | Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |

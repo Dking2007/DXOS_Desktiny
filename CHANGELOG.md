@@ -1,131 +1,67 @@
 # Changelog
 
-Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh phiên bản theo
-[SemVer](https://semver.org/lang/vi/). Ngày của mỗi phiên bản là ngày đăng GitHub Release (giờ Việt Nam); riêng 0.1.0
-không có Release nên ghi ngày commit `f089bfb`. Mỗi mục trỏ tới commit thật trong lịch sử Git; số PR chỉ ghi khi thay
-đổi vào `main` qua pull request. Bản có nhiều thay đổi để chi tiết riêng trong `docs/changes/`.
-So sánh V1 → V2: [docs/V2_CHANGES.md](docs/V2_CHANGES.md); V2 → V3: [docs/V3_CHANGES.md](docs/V3_CHANGES.md).
+Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi bản ghi ngày đăng GitHub Release (giờ Việt
+Nam), commit hoặc PR thật; bản lớn có trang chi tiết trong [`docs/changes/`](docs/changes/). So sánh theo đợt:
+[V1 → V2](docs/V2_CHANGES.md), [V2 → V3](docs/V3_CHANGES.md).
 
-### Ghi chú về đánh số phiên bản (ghi bổ sung ngày 28/11/2026)
+## Quy ước đánh số
 
-Đối chiếu lại các tag đã phát hành với SemVer bằng cách so hợp đồng API giữa từng cặp tag. Các tag đã phát hành
-giữ nguyên, vì SemVer không cho sửa một phiên bản đã phát hành; các sai lệch dưới đây chỉ được ghi lại.
-- `0.2.2` thêm 17 thao tác API Workspace (tính năng mới tương thích) nhưng chỉ tăng số cuối. Theo SemVer, đúng ra
-  phải là `0.3.0`.
-- Tag `v0.2.0` và `v0.2.1` gắn lên mã có `package.json` vẫn ghi `0.1.0`, nên gói nguồn của hai bản này tự báo số
-  0.1.0. Từ `v0.2.2` thì số trong mã khớp với tag.
-- `0.2.2` → `3.0.0` xóa 15 thao tác API và cột `cases.assignee_id`, nên tăng số chính là đúng. Việc bỏ qua 1.x, 2.x
-  để khớp tên gọi V3 được giải thích ở [docs/V3_CHANGES.md](docs/V3_CHANGES.md).
-- `3.0.0` → `3.1.0` không đổi API công khai, chỉ thêm tính năng (plugin `.zip` qua route sẵn có), nên tăng số giữa
-  là đúng. Bản kế tiếp `3.2.0` cũng chỉ thêm tính năng.
+Theo [SemVer](https://semver.org/lang/vi/), xét trên hợp đồng API (`contracts/*.openapi.json`) và cơ sở dữ liệu:
 
-Từ bản kế tiếp, workflow phát hành chạy `scripts/check_version.py` để chặn ba lỗi trên: số phiên bản lệch giữa các
-tệp, tag không khớp với mã hoặc CHANGELOG, và tăng số không đủ so với thay đổi API.
+| Thay đổi | Tăng | Ví dụ |
+|---|---|---|
+| Sửa lỗi, tài liệu, giao diện không đổi API | PATCH `x.y.Z` | 3.1.0 → 3.1.1 |
+| Tính năng hoặc thao tác API mới, migration chỉ thêm | MINOR `x.Y.0` | 3.1.0 → 3.2.0 |
+| Bỏ hoặc đổi API, migration xóa dữ liệu, đổi định dạng gói/plugin | MAJOR `X.0.0` | 3.x → 4.0.0 |
+
+Tag đã phát hành không sửa, không gắn lại; số chỉ tăng. `scripts/check_version.py` chặn số lệch giữa các tệp và mức
+tăng thấp hơn thay đổi API (chạy trong workflow phát hành từ bản 3.2.0). Gói tách riêng (`dx-flowkit`,
+`desktiny-plugin`, `dx-piivn`) có số riêng, cũng theo bảng trên.
+
+Sai lệch đã có trong các tag cũ (giữ nguyên, chỉ ghi lại): `0.2.2` thêm 17 thao tác API nên đúng ra là `0.3.0`; tag
+`v0.2.0`, `v0.2.1` gắn lên mã còn ghi `0.1.0`; `0.2.2` → `3.0.0` nhảy số chính để khớp tên gọi V3 (cũng hợp lệ vì bản
+đó xóa API và cột, xem [docs/V3_CHANGES.md](docs/V3_CHANGES.md)).
 
 ## [Unreleased]
 
-Nâng cấp trải nghiệm người dùng của Workspace (PR #40, nhánh `feat/ui-ux-nang-cap`; đã vào `main`, chưa gắn tag):
-trang Cài đặt cá nhân, trình thiết kế quy trình có sao chép/dán và hoàn tác, sơ đồ cơ cấu tổ chức, bộ chọn người có
-tìm kiếm, rà soát nút bấm và khoảng cách. Không đổi API, không thêm migration hay thư viện mới; thay đổi phía máy chủ
-duy nhất là luồng đăng nhập OIDC.
+Dự kiến **3.2.0** (MINOR): thêm 2 thao tác API (`DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`), không bỏ
+thao tác nào, không có migration mới. Đã vào `main` gồm PR #40–#43 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
+Chi tiết từng mục: [docs/changes/3.2.0.md](docs/changes/3.2.0.md).
 
 ### Added
-- README: ba sơ đồ động vẽ tay bằng SVG (kiến trúc, luồng hồ sơ, dữ liệu nằm ở đâu) trong `docs/images/*-dong.svg`; sơ đồ Mermaid giữ lại trong mục thu gọn *Sơ đồ dạng chữ*.
-- `scripts/seed_demo.py`: nạp hồ sơ, công việc, bảng tin, trò chuyện và tài liệu minh họa qua API công khai; chạy lại không tạo trùng.
-- Quét mã độc tệp tải lên bằng ClamAV (tùy chọn: profile `security`, biến `CLAMAV_HOST`); lỗi quét thì từ chối tệp, phát hiện thì ghi audit.
-- Cảnh báo dữ liệu cá nhân (CCCD, số điện thoại, e-mail…) khi xem trước tệp và xem bản đã che (`GET /drive/files/{id}/pii`, dùng `dx-piivn`).
-- `scripts/backup.py`, `scripts/restore.py`: sao lưu và khôi phục ba cơ sở dữ liệu và kho tệp, kèm manifest SHA-256; số đo diễn tập trong `docs/operations.md`.
-- Tài khoản demo `lanh-dao-mfa` bắt buộc cài TOTP ở lần đăng nhập đầu (chỉ cài mới).
-- `scripts/check_version.py`: workflow phát hành kiểm số phiên bản theo SemVer; Release đính kèm SBOM CycloneDX.
-- **Trình soạn thảo ONLYOFFICE toàn màn hình**: nút "Toàn màn hình" trên trang chỉnh sửa tài liệu che cả cửa sổ (ẩn thanh
-  bên, đầu trang) và bật chế độ toàn màn hình của trình duyệt; "Thu nhỏ" hoặc Esc để quay lại, không tải lại tài liệu.
-- **Kho tài liệu** mặc định xem dạng lưới; lựa chọn danh sách/lưới của từng người được nhớ trên trình duyệt.
-- **Hoạt động của công việc** vẽ thành sơ đồ quy trình (cùng kiểu trình thiết kế quy trình): mỗi bước là một nút có
-  icon, người làm và giờ, nối bằng mũi tên theo màu trạng thái; cập nhật phụ nét đứt. Nút "Phóng to" mở sơ đồ ngang,
-  tự xuống hàng theo bề rộng, kéo và thu phóng được.
-- **Công việc dạng giấy** (kiểu xem mặc định, lựa chọn được nhớ trên trình duyệt): mỗi việc là một tờ giấy kẻ dòng
-  có băng dính màu theo mức ưu tiên, góc gấp, mô tả ngắn, nhãn, tiến độ checklist, người nhận và hạn; dấu mộc
-  "Quá hạn", "Trả lại", "Hoàn tất", "Đã hủy". Tờ giấy nghiêng nhẹ, nhấc lên khi rê chuột (đứng thẳng khi giảm chuyển động).
-- **Bảng tin** làm mới giao diện: dải chào theo buổi kèm ngày và số bài mới hôm nay; thanh lọc dạng kính mờ dính dưới
-  thanh trên cùng; thẻ bài bo tròn, bóng mềm, avatar có viền màu, nút thao tác dạng viên; ảnh đơn nằm trên nền mờ của
-  chính nó thay cho khung đen; thông báo chính thức ở cột phải xếp theo dòng thời gian.
-- **Cài đặt cá nhân** (`/preferences`, mọi người dùng; 9bf7477): giao diện sáng/tối/theo máy, mật độ hiển thị, thu
-  gọn thanh bên, cỡ chữ 90–125% (toàn bộ cỡ chữ đổi sang `rem`), phông chữ, giãn dòng, giảm chuyển động, tăng tương
-  phản, luôn hiện viền focus, gạch chân liên kết, định dạng ngày (dd/mm/yyyy hoặc yyyy-mm-dd), giờ 24h/12h, ngày đầu
-  tuần, khôi phục mặc định. Áp dụng ngay, lưu theo từng người trên trình duyệt. Ngôn ngữ hiện chỉ có tiếng Việt.
-- **Trình thiết kế quy trình** (c5d4bb9): sao chép/cắt/dán/nhân bản nhiều bước kèm đường nối, hoàn tác/làm lại,
-  chọn tất cả, dịch bước bằng phím mũi tên; menu chuột phải cho bước, nền và đường nối; nút `+` ở cổng ra và giữa
-  đường nối để chèn bước tự nối; sắp xếp tự động trái sang phải; bám lưới; căn chỉnh nhiều bước; bảng phím tắt (`?`).
-- **Cơ cấu tổ chức** (Thiết lập; 345be65): ba chế độ xem Sơ đồ / Cây / Bảng; kéo, thu phóng, vừa khung, xuất SVG/PNG;
-  thống kê phòng ban, thành viên, chưa xếp phòng, phòng chưa có lãnh đạo, độ sâu; bảng chi tiết phòng với thao tác
-  nhanh; cảnh báo dữ liệu lỗi (vòng lặp phòng cha, phòng cha đã mất).
-- **Bộ chọn người** khi giao việc (fd29309): tìm không dấu, nhóm Cá nhân/Đơn vị, chọn nhiều thành thẻ, chọn cả
-  phòng, gợi ý người hay chọn, dùng được bằng bàn phím; vẫn mượt với khoảng 1000 người.
-- Icon điều hướng có màu theo module, tương phản ≥ 3:1 ở cả nền sáng và tối (9bf7477); nút "Lên đầu trang" (9bf7477).
+- An toàn: quét mã độc tệp tải lên bằng ClamAV (tùy chọn, profile `security`, `CLAMAV_HOST`; lỗi quét thì từ chối);
+  cảnh báo và xem bản che dữ liệu cá nhân trong tệp (`GET /drive/files/{file_id}/pii`); tài khoản demo
+  `lanh-dao-mfa` bắt buộc TOTP.
+- Vận hành: `scripts/backup.py`, `scripts/restore.py` (ba cơ sở dữ liệu, kho tệp, manifest SHA-256);
+  `scripts/seed_demo.py` (dữ liệu minh họa, chạy lại không trùng); `scripts/check_version.py`; Release kèm SBOM
+  CycloneDX.
+- Biểu mẫu xóa được khi không còn dùng (`DELETE /forms/{form_id}`); đã có hồ sơ thì lưu trữ; quy trình còn dùng hoặc
+  do gói cài thì từ chối kèm lý do.
+- Giao diện: Cài đặt cá nhân (`/preferences`); công việc dạng giấy; hoạt động của công việc vẽ thành sơ đồ; danh sách
+  hồ sơ dạng tập; kho tài liệu dạng lưới; ONLYOFFICE toàn màn hình; bảng tin làm mới; sơ đồ cơ cấu tổ chức; bộ chọn
+  người có tìm kiếm; trình thiết kế quy trình có sao chép, dán, hoàn tác, tự sắp xếp.
 
 ### Changed
-- Logo mới của Desktiny ("Văn bản đã duyệt": văn bản có dấu duyệt trong quỹ đạo có ngôi sao) thay chữ "D" ở thanh bên và trang đăng nhập; có favicon vẽ riêng cho 16–32 px ở Workspace và Console; tệp gốc và quy tắc dùng ở `design-system/desktiny/logo/`. Gói giao diện có logo riêng vẫn thay logo này.
-- Trình bày lại README (sơ đồ kiến trúc, luồng nghiệp vụ, bảng công nghệ), CONTRIBUTING, SECURITY, CODE_OF_CONDUCT và mẫu issue.
-- Gói giao diện đang dùng có màu riêng thì biểu tượng menu, nút trợ lý AI và trang đăng nhập (ánh sáng, vòng bạc, nút) ngả theo màu của gói thay vì giữ màu xanh mặc định; mỗi phân hệ vẫn giữ sắc riêng để phân biệt.
-- Trang đăng nhập mặc định lại có khung (`framed`), thiết kế lại: viền đôi sáng dần về góc, góc bạc có viên đá, dấu thoi giữa cạnh, một vệt sáng chạy chậm quanh viền; tiêu đề mặc định chỉ xuống dòng giữa các cụm từ nên điện thoại 360 px không còn chữ "TỬ", "DUYỆT" đứng một mình. Gói giao diện vẫn chọn được `flat` hoặc `image`.
-- Tài khoản demo mới có tên người và chức danh riêng; lời chào dùng đầy đủ họ tên.
-- Hộp xác nhận trong ứng dụng thay hộp `confirm()` của trình duyệt.
-- **Core không có giao diện khi chạy riêng** (đúng yêu cầu Core headless của đề thi): công cụ quản trị kỹ thuật
-  Core admin (`apps/core-admin`) chuyển từ profile `core` sang profile mới `console` (vẫn có trong `workspace`).
-  `--profile core` chỉ chạy Core API, worker, Keycloak, gateway và kho lưu trữ; gateway trả 404 kèm lời giải thích
-  ở `/` và `/console/` thay vì 502. Muốn dùng Core admin khi chỉ chạy Core: thêm `--profile console`. README,
-  `docs/installation.md`, `docs/operations.md`, `SELF_REVIEW.md` hướng dẫn thử Core bằng `examples/core-client` và
-  `/core/v1/docs`; test triển khai kiểm `--profile core` không có ứng dụng giao diện nào.
-- Trang Công việc bỏ kiểu xem Kanban và "Theo hạn"; còn dạng giấy (mặc định) và danh sách dạng bảng. Lọc theo trạng
-  thái và "Quá hạn" vẫn có trong bộ lọc.
-- Chuẩn hóa khoảng cách theo token (`--space-*`, `--gap-icon`, `--field-gap`, `--control-h`): nút, tab, ô nhập,
-  cảnh báo, bảng, hộp thoại không còn dính nhau; viền focus rõ khi dùng bàn phím (9bf7477).
-- Rà soát nút bấm trên các màn hình (fd29309, 0c682f3): chống gửi trùng, trạng thái "Đang …", nút bị khóa có lý do,
-  xác nhận thao tác nguy hiểm, hỏi trước khi bỏ nội dung đã gõ (ModalDialog có `dirty`/`beforeClose`), ẩn thao tác
-  khi thiếu quyền, trạng thái tải/trống/lỗi cho danh sách.
-- Hộp Phát hành quy trình: "Lưu & phát hành" khi canvas chưa lưu, thay cho nút Phát hành bấm được nhưng lỗi.
-- Tab "Giao diện" rời khỏi Thiết lập (quản trị) sang Cài đặt cá nhân; địa chỉ cũ tự chuyển hướng.
-- Hiệu năng: canvas không tuần tự hóa sơ đồ trong lúc kéo bước và không vẽ lại cả trang theo từng khung thu phóng
-  (c5d4bb9); nhắn tin và bảng tin chỉ vẽ lại dòng/bài thay đổi khi gõ phím (0c682f3); bộ định dạng ngày/dung lượng
-  dùng lại thay vì tạo mới mỗi dòng; danh mục ít đổi không tải lại mỗi lần quay lại cửa sổ (9bf7477, c5d4bb9).
-- Bộ chọn người có tìm kiếm thay ô chọn thường ở "Chuyển cho", cấu hình bước quy trình (người nhận, giao cho, đơn vị
-  nhận, chuyển cấp) và thiết kế biểu mẫu (4e38e30); chặn tạo biểu mẫu khi bước "người cụ thể" chưa chọn người
-  (3e8aa00).
+- Logo mới “Văn bản đã duyệt” và favicon cho Workspace, Console (`design-system/desktiny/logo/`).
+- Core chạy riêng (`--profile core`) không còn giao diện; Core admin chuyển sang profile `console`.
+- Gói giao diện có màu riêng thì menu, nút trợ lý và trang đăng nhập theo màu gói; trang đăng nhập mặc định có khung.
+- Trang Công việc bỏ kiểu xem Kanban và “Theo hạn”; tab Giao diện chuyển sang Cài đặt cá nhân.
+- Số phiên bản khai một chỗ (`__version__` trong `dx_core`, `dx_workspace`); bước kiểm `requires` của gói giao diện
+  đọc số này thay cho metadata gói Python (trước báo `0.0.0` khi chạy từ mã nguồn, số cũ sau nâng cấp không cài lại).
+- `desktiny-plugin` 0.3.1: `check` kiểm độ dài tiêu đề, mô tả và cấu trúc ô cấu hình như Desktiny.
+- README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, mẫu issue trình bày lại; README có sơ đồ động.
 
 ### Fixed
-- Trang chủ: tên hồ sơ dài trong "Hồ sơ gần đây" kết thúc bằng "…" thay vì chạy đè lên nhãn trạng thái.
-- Xóa được biểu mẫu không còn dùng (B7): nút "Xóa biểu mẫu" cạnh ô chọn biểu mẫu khi tạo luồng, `DELETE /forms/{id}`. Biểu mẫu
-  đã có hồ sơ thì được lưu trữ (hồ sơ vẫn xem được); biểu mẫu quy trình còn dùng hoặc do gói cài thì bị từ chối kèm lý do.
-- Khung plugin co lại vừa nội dung: SDK khung đo chiều cao phần thân trang thay cho `scrollHeight` của `<html>` (giá trị này
-  không bao giờ nhỏ hơn khung, nên khung chỉ giãn mà không co). Trạng thái công việc thống nhất "Đang thực hiện" (thanh
-  tiến trình và bộ lọc trước ghi "Đang làm").
-- Hồ sơ không còn kẹt ở "Đang xử lý" khi một nhánh quy trình hết bước mà không có bước Kết thúc (ví dụ kết thúc bằng "Gửi thông
-  báo"): hồ sơ nhận quyết định cuối cùng trên đường đi (duyệt, trả lại, từ chối), không có quyết định nào thì là đã duyệt;
-  diễn tập quy trình báo cùng kết quả. Hồ sơ đã kẹt vì một bước lỗi thì người tạo thu hồi được (B1).
-- `desktiny-plugin check` (và bước đóng gói dùng nó) kiểm cả độ dài tiêu đề, mô tả và cấu trúc ô cấu hình (`settings_schema`,
-  `config_schema`, `parameters`) như Desktiny, nên không còn manifest qua bước kiểm mà bị từ chối khi cài.
-- Tiêu đề màn đăng nhập không còn bị cắt dấu tiếng Việt (Ử, Ệ…).
-- Thanh trên cùng không tràn ngang ở 390 px; tên tổ chức và đường dẫn trang không bị rút khi còn chỗ.
-- Canvas quy trình mở vừa khung, tên bước hai dòng, nhãn nhánh dễ đọc, gọn trên điện thoại.
-- Điện thoại 360 px không còn cuộn ngang: nhóm nút thanh trên cùng không bị ép nhỏ hơn các nút (nút "Đăng xuất" lòi
-  ra 4 px khi tên trang dài), cột Bảng tin không giãn theo nội dung rộng nhất (tràn 112 px). Canvas quy trình trên
-  điện thoại mở ở cỡ đọc được (75%) từ bước kích hoạt thay vì thu cả luồng còn 20%; luồng ngắn vẫn hiện trọn và
-  "Vừa màn hình" vẫn cho xem toàn cảnh. Dòng trạng thái luồng không còn ép câu thành cột một chữ chiếm nửa màn hình.
-- Hộp thoại đặt tiêu điểm vào ô nhập đầu tiên; hướng dẫn làm quen chỉ hiện một lần; sửa lỗi tiếp cận bàn phím và nhãn.
-- Giao việc có tên rất dài không còn lỗi 500; nhãn mức ưu tiên không xuống dòng.
-- Người được giao gửi được hồ sơ do luồng tự động tạo (trước đây lỗi 404).
-- Danh sách Cần phê duyệt tự làm mới; lịch sử hồ sơ hiện "Quyết định: Duyệt/Trả lại/Từ chối" thay mã `case.decision`.
-- Bản cài bằng `make install` không nạp được gói giao diện dựng sẵn: mã tìm ở `$PREFIX/packs` trong khi gói được
-  chép vào `$PREFIX/share/desktiny/packs`. `.env.example` thêm `DATABASE_URL` và `PACKS_DIR` (tuỳ chọn) cho bản cài.
-- Đăng nhập để form Keycloak quá 5 phút trả JSON `oidc_state_invalid`: state đăng nhập nay sống 30 phút, callback
-  lỗi chuyển về trang đăng nhập kèm thông báo (f3be40b).
-- Nút thu gọn thanh bên không có tác dụng ở trang thiết kế quy trình (9bf7477).
-- Hồ sơ báo "Đã phê duyệt" khi bước duyệt đã được người khác xử lý; "Nghiệm thu" đóng việc không hỏi; một tệp lỗi
-  làm mất các tệp đã tải lên trước đó (fd29309).
-- Dữ liệu trả về muộn ghi đè dữ liệu mới: tin cũ trộn vào hội thoại khác, gợi ý nhãn AI ghi sang tệp khác, nhận xét
-  AI hiện số liệu kỳ cũ (fd29309, 0c682f3).
-- Rò tài nguyên: tài liệu PDF và URL tạm khi đóng xem trước giữa chừng, trình soạn thảo ONLYOFFICE tạo sau khi rời
-  trang, các hẹn giờ không được hủy (fd29309, 0c682f3, c5d4bb9).
+- Quy trình: hồ sơ không còn kẹt “Đang xử lý” khi nhánh hết bước mà không có bước Kết thúc (B1); người được giao gửi
+  được hồ sơ do luồng tự động tạo (trước lỗi 404); hồ sơ dừng vì bước lỗi thì người tạo thu hồi được.
+- PostgreSQL: index duy nhất `ux_audit_logs_application_seq` (do migration `core_0003` tạo) nay có trong model, nên
+  bảng tạo từ model khớp bảng tạo bằng migration; CI chạy toàn bộ migration trên PostgreSQL và so với model.
+- Đăng nhập để lâu không còn trả JSON `oidc_state_invalid` (state sống 30 phút).
+- Bản cài `make install` nạp được gói giao diện dựng sẵn (`$PREFIX/share/desktiny/packs`).
+- Khung plugin co lại vừa nội dung; danh sách Cần phê duyệt tự làm mới; lịch sử hồ sơ hiện “Quyết định: …”.
+- Giao diện: không tràn ngang ở 360–390 px; canvas trên điện thoại đọc được; tiêu đề đăng nhập không mất dấu; tiếp cận
+  bàn phím; giao việc tên rất dài không lỗi 500.
+- Dữ liệu trả về muộn không còn ghi đè dữ liệu mới; giải phóng tài nguyên khi rời trang (PDF, ONLYOFFICE, hẹn giờ).
 
 ## [3.1.0] - 2026-11-24
 
