@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-## [0.2.1] - 2026-10-26
+## [0.1.2] - 2026-10-26
 
 ### Fixed
 - `reuse lint` lỗi do `scripts/add_spdx_headers.mjs` và `CONTRIBUTING.md` chứa mẫu header SPDX bị đọc nhầm; bỏ khóa không hợp lệ trong `REUSE.toml` — `d31d057`, `fdc0e7c`. CI toàn bộ xanh từ bản này; `v0.2.0` giữ nguyên làm mốc lịch sử.
