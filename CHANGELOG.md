@@ -7,7 +7,7 @@ V2 → V3: [docs/V3_CHANGES.md](docs/V3_CHANGES.md).
 
 ## [Unreleased]
 
-## [3.1.0] - 2026-11-21 — plugin đóng gói
+## [0.4.0] - 2026-11-21 — plugin đóng gói
 
 Gộp nhánh `feat/plugin-dong-goi` (Raphael-Fug, Mai1174). Thêm migration `workspace_0028`; không xóa hay đổi
 API cũ nên giữ số chính 3. SDK `desktiny-plugin` lên 0.3.0 (thêm định dạng `desktiny-plugin/2`).
