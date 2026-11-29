@@ -603,6 +603,8 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 ## Giới hạn
 
 - **Pilot:** Compose trong kho là cấu hình phát triển, không phải production; chưa cam kết hiệu năng, RPO/RTO khi chưa đo.
+  Bản trực tuyến cũng chạy cấu hình này sau một reverse proxy TLS: Keycloak vẫn `start-dev` (realm `dx` đặt
+  `sslRequired: external`), trang quản trị Keycloak bị chặn từ Internet, plugin Văn thư chạy ở cổng 8443 làm origin riêng.
 - **Một tổ chức** mỗi bản triển khai; chưa có SaaS đa tổ chức, chưa hỗ trợ một người thuộc nhiều đơn vị.
 - **Chưa có chữ ký số có giá trị pháp lý.** Quyền phê duyệt và nhật ký kiểm toán không thay chữ ký số; plugin Ký số
   trong bản mở rộng Một cửa là mô phỏng.

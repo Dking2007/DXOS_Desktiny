@@ -613,7 +613,9 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
 ## Limitations
 
 - **Pilot:** the Compose setup is a development configuration, not production; no performance or RPO/RTO commitment
-  until measured.
+  until measured. The live instance runs this configuration behind a TLS reverse proxy: Keycloak is still
+  `start-dev` (realm `dx` set to `sslRequired: external`), the Keycloak admin console is blocked from the Internet,
+  and the records-office plugins run on port 8443 as a separate origin.
 - **One organisation** per deployment; no multi-tenant SaaS, no support for one person in several units.
 - **No legally valid digital signature.** Approval rights and the audit log do not replace one; the Digital signature
   plugin in the One-stop pack is simulated.
