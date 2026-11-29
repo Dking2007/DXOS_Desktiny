@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Fixed
+- Trình soạn thảo ONLYOFFICE ở chế độ chỉ xem (tài liệu trong hồ sơ, tệp chỉ được chia sẻ quyền đọc) ghi "Chế độ chỉ xem"
+  thay cho "Đang mở phiên chỉnh sửa" và không còn nhắc "Sau khi sửa xong…".
+
 ## [0.5.1] - 2026-11-29
 
 **PATCH**: sửa lỗ hổng của thành phần bên ngoài; API, migration và chức năng không đổi so với 0.5.0.

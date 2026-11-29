@@ -21,6 +21,8 @@ const loading = ref(true)
 const error = ref<unknown>(null)
 const sessionId = ref('')
 const editorState = ref('Đang mở tài liệu…')
+// The server decides: a dossier's document, or a file shared read-only, opens in ONLYOFFICE's view mode.
+const readOnly = ref(false)
 let editor: Editor | undefined
 let disposed = false
 // Full screen: the editor covers the whole window (sidebar, header and footer hidden) and, where the
@@ -89,6 +91,9 @@ async function open() {
     )
     if (disposed) return
     sessionId.value = result.session_id
+    readOnly.value =
+      (result.config.editorConfig as { mode?: string } | undefined)?.mode ===
+      'view'
     await loadScript(result.document_server_url)
     if (disposed) return
     loading.value = false
@@ -106,8 +111,9 @@ async function open() {
       width: '100%',
       events: {
         onDocumentReady: () => {
-          editorState.value =
-            'Đang mở phiên chỉnh sửa · chờ đóng phiên để chốt bản lưu'
+          editorState.value = readOnly.value
+            ? 'Chế độ chỉ xem · không sửa và không lưu bản mới'
+            : 'Đang mở phiên chỉnh sửa · chờ đóng phiên để chốt bản lưu'
         },
         onDocumentStateChange: (event: { data: boolean }) => {
           editorState.value = event.data
@@ -175,7 +181,10 @@ onBeforeUnmount(() => {
     <div v-show="!loading && !error" class="office-frame">
       <div id="document-editor" />
     </div>
-    <div v-if="!loading && !error" class="notice warning office-note">
+    <div
+      v-if="!loading && !error && !readOnly"
+      class="notice warning office-note"
+    >
       <span
         >Sau khi sửa xong, hãy đóng trình soạn thảo và chờ vài giây để hệ thống
         lưu bản mới trước khi trình hồ sơ.</span
