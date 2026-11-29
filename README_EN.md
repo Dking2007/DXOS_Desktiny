@@ -23,7 +23,6 @@
 
 <p align="center">
   <a href="https://desktiny.cloud/"><b>Live instance</b></a> ·
-  <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="#documentation"><b>Documentation</b></a> ·
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases"><b>Download a release</b></a> ·
   <a href="https://github.com/Dking2007/Desktiny_expansion_pack"><b>Expansion packs</b></a> ·
@@ -38,7 +37,7 @@ Entry for the OLP Open Source Software contest 2026, brief **DX-OS Open-Core**. 
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v0.4.0**; changes waiting for 0.5.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
+release: **v0.5.0** (29/11/2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
@@ -380,8 +379,8 @@ flowchart TB
 | **Records and administration** | Records office: incoming and outgoing documents, archiving | Incoming register; shares Document register, Digital signature, Deadline calculator |
 
 These are samples: agency names are fictitious, deadlines and amounts are illustrative, and the digital signature is
-simulated. **Compatibility:** the Expansion Pack (not released yet; the first release is planned as 1.0.0) needs Desktiny **0.4.0**
-or later; the sensor-to-incident flow and the intake register linking dossiers need fixes waiting for 0.5.0.
+simulated. **Compatibility:** the Expansion Pack needs Desktiny **0.4.0**
+or later; the sensor-to-incident flow and the intake register linking dossiers need **0.5.0**.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Numbered comparison: home, case detail and sign-in page before and after installing the commune one-stop pack, orange boxes mark each difference"><br>
@@ -615,6 +614,10 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
 - **AI needs an external service** (Claude, OpenAI, Gemini, DeepSeek) or a self-hosted AI server (Ollama, vLLM)
   configured by the organisation. Tested with fake services and one real run against Ollama (31/10/2026); not yet
   tried with real Claude, OpenAI or Gemini.
+- **Known issues not fixed in 0.5.0:** ONLYOFFICE `8.3.3` has CVEs and is not yet upgraded to 10.0.0 ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57); do not
+  enable the `office` profile on a public host); two simultaneous first readings of a new device can create two twins
+  ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50)); a data-lake export can miss rows sharing the watermark timestamp ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)); a resent MQTT reading
+  still bumps the revision ([#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52)); the ONLYOFFICE plugin reports "0 pt" when the size comes from a style ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)).
 - Messaging and notifications refresh by polling, no WebSocket yet; tasks have no Gantt or month calendar; automations
   have no loop node or OAuth2 connector.
 - **Known bug:** a process with a branch that ends on a step other than *End* (for example *Send notification*) can

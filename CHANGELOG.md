@@ -34,9 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-Dự kiến **0.5.0** (MINOR): thêm 7 thao tác API (Workspace: `DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`;
+## [0.5.0] - 2026-11-29
+
+**MINOR**: thêm 7 thao tác API (Workspace: `DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`;
 Core: `/lake/exports`, `/lake/summary`, `/lineage`, `/ot/readings`, `/ot/twins`), không bỏ thao tác nào; một migration
-chỉ thêm bảng (`core_0004`). Đã vào `main` gồm PR #40–#43 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
+chỉ thêm bảng (`core_0004`). Gồm PR #40–#58 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
 Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 
 ### Added
@@ -63,6 +65,8 @@ Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
   người có tìm kiếm; trình thiết kế quy trình có sao chép, dán, hoàn tác, tự sắp xếp.
 
 ### Changed
+- Tài liệu thiết kế chuyển từ `docs/superpowers/specs/` sang `docs/design/`; README bỏ liên kết "Dùng thử nhanh" ở đầu
+  trang (đã có bản chạy trực tuyến), mục Giới hạn ghi các lỗi đã biết còn mở (#50–#52, #56, #57).
 - Tài liệu: README có link bản chạy trực tuyến <https://desktiny.cloud/>; mục đóng góp ngược ghi ONLYOFFICE đã merge
   plugin `vn-document-format` (PR #730, 07/11) và PR của từng thành viên; `SELF_REVIEW.md` rà lại trên `main`, thêm
   kịch bản và mẫu tự rà cho thành viên (`docs/tu-ra-soat/`); `SECURITY.md` ghi CVE của ONLYOFFICE 8.3.3 (#57).
@@ -87,6 +91,11 @@ Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 - Giao diện: không tràn ngang ở 360–390 px; canvas trên điện thoại đọc được; tiêu đề đăng nhập không mất dấu; tiếp cận
   bàn phím; giao việc tên rất dài không lỗi 500.
 - Dữ liệu trả về muộn không còn ghi đè dữ liệu mới; giải phóng tài nguyên khi rời trang (PDF, ONLYOFFICE, hẹn giờ).
+
+### Security
+- Chưa nâng ONLYOFFICE Document Server: `8.3.3` (profile `office`, mặc định tắt) nằm trong dải ảnh hưởng của
+  CVE-2026-110385 và CVE-2026-110652 (bản sửa 10.0.0, theo dõi ở #57). Không bật profile `office` trên máy mở ra
+  Internet cho tới khi nâng cấp; xem `SECURITY.md`.
 
 ## [0.4.0] - 2026-11-24
 
@@ -235,7 +244,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.1.2...v0.2.0
