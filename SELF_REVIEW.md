@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Bản được rà | Bản phát hành **v0.5.0** (29/11/2026, `b38a225`) và `main`; commit ghi ở từng dòng "Đã kiểm" |
+| Bản được rà | Bản phát hành **v0.5.0** (29/11/2026, `b38a225`), **v0.5.1** (sửa CVE ONLYOFFICE) và `main`; commit ghi ở từng dòng "Đã kiểm" |
 | Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), **29/11/2026** (`main`) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
@@ -71,7 +71,7 @@ trong CI. Điểm cần chú ý:
   `ac0bd18`: core báo `0.5.0`; `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit`, `demo-clamav` đều đạt; gateway
   `/`, `/health`, `/console/` trả 200. Sau khi gắn tag: tải 4 tệp của Release `v0.5.0`, `SHA256SUMS` khớp cả ba tệp
   (`dxos-0.5.0.tar.gz`, hai SBOM CycloneDX). Kho Bản mở rộng: Release `v1.0.0`, CI cài thật vào Desktiny `v0.5.0` 8/8.
-- Release: `v0.1.0` (chỉ tag), `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0`, **`v0.5.0` (Latest, có SBOM)**, giữ ngày đăng gốc, số đánh
+- Release: `v0.1.0` (chỉ tag), `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0`, **`v0.5.1` (Latest, sửa CVE ONLYOFFICE)**; từ `v0.5.0` có SBOM, giữ ngày đăng gốc, số đánh
   lại theo SemVer ngày 28/11 (bảng đối chiếu tag cũ ở CHANGELOG). Mỗi bản kèm `.tar.gz` và `SHA256SUMS`.
 - Bug tracker: 32 issue; 29/11 đóng 9 issue đã xong hoặc lỗi thời kèm lý do, gom việc còn mở vào milestone nộp bài, nhãn theo loại việc; 21 PR đã merge (29/11, API GitHub).
 - **Đã kiểm 29/11 (Release `v0.5.0`):** `BUILD.md` cách B trong container `ubuntu:24.04` sạch, từ tệp phát hành
@@ -87,7 +87,7 @@ trong CI. Điểm cần chú ý:
 
 | Rủi ro | Mức | Việc cần làm | Người | Hạn |
 |---|---|---|---|---|
-| ONLYOFFICE 8.3.3 trong bản 0.5.0 có CVE-2026-110385, CVE-2026-110652 | Đã xử lý trên `main` | Nâng lên `10.0.0.1`, chạy thật 29/11: tạo, sửa, lưu (phiên bản 2), mở lại ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)); phát hành ở 0.5.1 | Dking2007 | 0.5.1 |
+| ONLYOFFICE 8.3.3 trong bản 0.5.0 có CVE-2026-110385, CVE-2026-110652 | Đã xử lý trên `main` | Nâng lên `10.0.0.1`, chạy thật 29/11: tạo, sửa, lưu (phiên bản 2), mở lại ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)); phát hành `v0.5.1` 29/11/2026 | Dking2007 | xong |
 | Chưa phát hành 0.5.0 | Đã xử lý | `v0.5.0` phát hành 29/11/2026; Bản mở rộng `v1.0.0` cùng ngày, `requirements.txt` theo tag | Dking2007 | xong |
 | Ba lỗi nhỏ trong Core từ review #47 | Thấp | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) | Mai1174 | 05/12 |
 | Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
@@ -106,7 +106,7 @@ Nguồn đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/
 |---|---|---|
 | 1. Quản lý mã nguồn (5) | không web viewer, không truy cập mở, không thực sự dùng | Kho công khai trên GitHub; commit không tính merge: Dking2007 113, Raphael-Fug 51, Mai1174 34 (29/11, `git shortlog -sn --no-merges`); PR #29–#55, review chéo giữa thành viên (README, mục Pull request trong hai kho của nhóm) |
 | 2. Giấy phép OSI (10) | thiếu giấy phép trong từng tệp; không tương thích; thiếu thông báo mục đích; thiếu toàn văn | Apache-2.0; SPDX trong mọi tệp mã; `reuse lint` 567/567; [LICENSE](LICENSE), [LICENSES/](LICENSES/); README mục Giấy phép nêu lý do và tính tương thích |
-| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) `v0.1.1`–`v0.5.0` theo SemVer, `.tar.gz` kèm `SHA256SUMS`, SBOM từ `v0.5.0` |
+| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) `v0.1.1`–`v0.5.1` theo SemVer, `.tar.gz` kèm `SHA256SUMS`, SBOM từ `v0.5.0` |
 | 4. Biên dịch từ mã nguồn (10) | thiếu hướng dẫn; sửa tay header; không cấu hình được; công cụ đóng; không chạy ngoài thư mục nguồn | [BUILD.md](BUILD.md): `make venv deps build test`, cấu hình qua `.env`, `make install PREFIX=` rồi chạy từ bản đã cài (mục 3) |
 | 5. Thư viện, gói đính kèm (10) | không dùng thư viện hệ thống; đính kèm gói dự án khác; sửa mã gói đính kèm | [THIRD_PARTY.md](THIRD_PARTY.md); phụ thuộc lấy qua npm, PyPI, image chính thức; `psycopg` nạp libpq của hệ điều hành; không có `vendor/` (mục 2) |
 | 6. Tài liệu, giao tiếp (10) | thiếu bug tracker; thiếu changelog; thiếu README | [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues) (32 issue, 5 milestone); [CHANGELOG.md](CHANGELOG.md); [README.md](README.md), [README_EN.md](README_EN.md); [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md); bản chạy trực tuyến <https://desktiny.cloud/> |
