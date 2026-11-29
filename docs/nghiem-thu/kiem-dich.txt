@@ -1,0 +1,14 @@
+## 2026-11-29T17:15:28Z ClamAV đang chạy
+{"case":"sach","file":"kiem-dich-sach-1795972529953.txt","status":201,"code":null,"message":null,"in_drive":true}
+{"case":"eicar","file":"kiem-dich-eicar-1795972533524.txt","status":422,"code":"malware_detected","message":null,"in_drive":false}
+## 2026-11-29T17:15:35Z dừng ClamAV
+ Container dxnghiemthu-clamav-1 Stopped 
+{"case":"dung","file":"kiem-dich-dung-1795972537515.txt","status":503,"code":"scan_unavailable","message":null,"in_drive":false}
+## 2026-11-29T17:15:39Z bật lại ClamAV
+ Container dxnghiemthu-clamav-1 Started 
+clamav healthy lúc 17:16:05
+{"case":"sach","file":"kiem-dich-sach-1795972566203.txt","status":201,"code":null,"message":null,"in_drive":true}
+## make demo-clamav
+(iv) Kiểm dịch mã độc ở cửa vào: mọi tệp tải lên qua ClamAV trước khi lưu
+  ✓ tệp thử EICAR bị từ chối (malware_detected); khi tải lên thật, Core ghi nhật ký file.malware_detected
+  ✓ tệp sạch qua quét bình thường
