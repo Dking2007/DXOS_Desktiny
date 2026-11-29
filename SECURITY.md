@@ -74,11 +74,10 @@ Giới hạn đã biết: chưa có mTLS giữa các dịch vụ; MFA mới bắ
 quét lại tệp đã lưu; chuỗi băm không chống được người ghi lại toàn bộ bảng; token đã phát sống tới khi hết hạn. Xem
 thêm mục Giới hạn trong [README](README.md#giới-hạn).
 
-Lỗ hổng đã biết của thành phần bên ngoài (kiểm 29/11/2026): ONLYOFFICE Document Server `8.3.3` (profile `office`,
-mặc định tắt) nằm trong dải ảnh hưởng của CVE-2026-110385 (chạy lệnh từ xa khi có JWT hợp lệ) và CVE-2026-110652
-(SSRF, chỉ khi tắt JWT; compose bật JWT). Bản sửa là 10.0.0, theo dõi ở
-[#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57). Cho tới khi nâng cấp, không bật profile `office` trên máy
-mở ra Internet.
+Lỗ hổng đã biết của thành phần bên ngoài: bản 0.5.0 dùng ONLYOFFICE Document Server `8.3.3` (profile `office`, mặc
+định tắt), nằm trong dải ảnh hưởng của CVE-2026-110385 (chạy lệnh từ xa khi có JWT hợp lệ) và CVE-2026-110652 (SSRF, chỉ
+khi tắt JWT; compose bật JWT). Từ bản sau 0.5.0, compose dùng `10.0.0.1`, đã có bản sửa ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)).
+Ai đang chạy 0.5.0 với profile `office`: đổi image sang `onlyoffice/documentserver:10.0.0.1` rồi `up -d`.
 
 ## Không commit bí mật
 

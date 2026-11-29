@@ -370,7 +370,7 @@ services:
     networks: [dx]
 
   onlyoffice:
-    image: onlyoffice/documentserver:8.3.3
+    image: onlyoffice/documentserver:10.0.0.1
     profiles: [office]
     restart: unless-stopped
     environment:

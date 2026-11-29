@@ -38,6 +38,12 @@ nhiều dòng "chưa chạy" ở phần lịch sử bên dưới; phần lịch 
 - I03 (Core độc lập): dừng `workspace-web`, `workspace-api`, `workspace-worker`; tuyến `/workspace/`
   trả 502 nhưng `examples/core-client/main.py` (client `core-example`, namespace `equipment`) tạo
   schema, record, file và chạy workflow thành công qua gateway. Sau đó khởi động lại Workspace.
+- Lượt 29/11/2026 (sau v0.5.0, Docker Desktop trên Windows, Document Server **10.0.0.1** thật, gói `10.0.0-169`, profile
+  `office`, `ONLYOFFICE_ENABLED=true`, #57): `GET /office/healthcheck` qua gateway trả `true`; đăng nhập `staff` qua
+  Keycloak, tạo DOCX trống, mở trình soạn thảo (sự kiện `onDocumentReady`), gõ một câu tiếng Việt có dấu, editor báo
+  "Đã lưu mọi thay đổi", đóng bằng "Về kho tài liệu": Drive có phiên bản 2 (25 345 byte, bản 1 929 byte); mở lại
+  được, không có lỗi trang. Kiểm bằng Playwright. Chưa kiểm: chế độ chỉ xem với người không có quyền sửa, hai người
+  cùng sửa, plugin `vn-document-format` trên bản 10.
 - Lượt 31/10/2026 (v0.2.0, Docker Desktop trên Windows, Document Server 8.3.3 thật, profile `office`, `ONLYOFFICE_ENABLED=true`): `GET /office/healthcheck` qua gateway trả `true`; đăng nhập `staff` qua Keycloak, tạo DOCX trống từ Kho tài liệu, mở trình soạn thảo thật (iframe `documenteditor`, giao diện tiếng Việt), gõ một câu tiếng Việt có dấu rồi đóng bằng "Về kho tài liệu". Sau vài giây Drive có phiên bản 2 (25 310 byte so với 929 byte của bản 1) và log `workspace-api` ghi `office/content` rồi `office/callback` trả 200. Chỉ một người dùng và một lần lưu; chưa kiểm hai người cùng sửa (I11), callback trùng/muộn/JWT sai với Document Server thật (I12), force-save và thu hồi quyền khi đang mở (I13), phông chữ tiếng Việt khi xuất. Chưa mở lại tệp để đối chiếu nội dung đã lưu. Playwright E2E cũ: 2/3 đạt; ca tạo hồ sơ bỏ qua điều kiện đầu vào vì DB mới chưa có biểu mẫu đã phát hành, không phải lỗi ứng dụng đã được xác nhận.
 - Còn chưa chạy: hai người cùng sửa (I11–I13),
   outbox fault injection (I10), đo thu hồi quyền (I14). Backup/restore (I15) đã diễn tập một phần ngày 31/10, xem `docs/operations.md`.

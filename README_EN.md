@@ -436,7 +436,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Interface | TanStack Vue Query · Vue Flow | 5.66.0 · 1.48.2 | MIT | Cached API calls; process canvas | npm library |
 | Interface | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | PDF viewer; icons | npm library |
 | Interface | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Self-hosted fonts | npm library |
-| Documents | ONLYOFFICE Docs | 8.3.3 | AGPL-3.0-only | Office file editing | optional, off by default, separate service |
+| Documents | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Office file editing | optional, off by default, separate service |
 | Documents | pypdf | 6.20.1 | BSD-3-Clause | PDF text extraction | pip library |
 | Security | ClamAV | 1.4.3 | GPL-2.0-only | Malware scan of uploads | optional, off by default, separate service |
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
@@ -614,8 +614,7 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
 - **AI needs an external service** (Claude, OpenAI, Gemini, DeepSeek) or a self-hosted AI server (Ollama, vLLM)
   configured by the organisation. Tested with fake services and one real run against Ollama (31/10/2026); not yet
   tried with real Claude, OpenAI or Gemini.
-- **Known issues not fixed in 0.5.0:** ONLYOFFICE `8.3.3` has CVEs and is not yet upgraded to 10.0.0 ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57); do not
-  enable the `office` profile on a public host); two simultaneous first readings of a new device can create two twins
+- **Known open issues:** two simultaneous first readings of a new device can create two twins
   ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50)); a data-lake export can miss rows sharing the watermark timestamp ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)); a resent MQTT reading
   still bumps the revision ([#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52)); the ONLYOFFICE plugin reports "0 pt" when the size comes from a style ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)).
 - Messaging and notifications refresh by polling, no WebSocket yet; tasks have no Gantt or month calendar; automations
