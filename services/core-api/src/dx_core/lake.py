@@ -117,8 +117,9 @@ def quality(columns: list[tuple[str, str]], rows: list[tuple], stamp_index: int)
     }
 
 
-def last_export(db: Session, dataset: str) -> tuple[datetime | None, dict[str, str]]:
-    """The watermark of the last export of `dataset`, and the rows it exported near that mark: {id: stamp}."""
+def last_export(db: Session, dataset: str) -> tuple[datetime | None, dict[str, str] | None]:
+    """The watermark of the last export of `dataset`, and the rows it exported near that mark: {id: stamp}.
+    None instead of the rows when that export was written by a version that did not record them (before #51)."""
     events = db.scalars(
         select(LineageEvent)
         .where(LineageEvent.job == f"lake.export.{dataset}", LineageEvent.event_type == "COMPLETE")
@@ -128,7 +129,8 @@ def last_export(db: Session, dataset: str) -> tuple[datetime | None, dict[str, s
     event = next(iter(events), None)
     facets = (event.facets or {}) if event else {}
     mark = facets.get("desktiny_watermark")
-    return (datetime.fromisoformat(mark) if mark else None), dict(facets.get("desktiny_recent") or {})
+    recent = facets.get("desktiny_recent")
+    return (datetime.fromisoformat(mark) if mark else None), (dict(recent) if recent is not None else None)
 
 
 def latest_manifest(store, bucket: str) -> dict | None:
@@ -151,8 +153,13 @@ def export(db: Session, store, settings, now: datetime | None = None) -> dict:
 
         stmt = select(model).order_by(mark_attr, model.id)
         since, recent = last_export(db, dataset)
-        if since is not None:
+        if since is not None and recent is None:
+            # The last export predates the overlap: it did not record what it wrote near its mark, so reading back
+            # would export those rows again. Filter as it did, once; from this export on the overlap applies.
+            stmt, recent = stmt.where(mark_attr > since), {}
+        elif since is not None:
             stmt = stmt.where(mark_attr > since - OVERLAP)
+        recent = recent or {}
         if model is Run:
             stmt = stmt.where(Run.state.in_(TERMINAL))
         # skip what the last exports already wrote; the same id with a new stamp (a run updated since) is new data

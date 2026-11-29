@@ -183,3 +183,22 @@ def test_rows_at_or_before_the_watermark_are_not_lost(setup):
     actions = [a for _, a in rows]
     assert "same-moment" in actions and "began-earlier" in actions
     assert len({i for i, _ in rows}) == len(rows)  # no row exported twice
+
+
+def test_first_export_after_upgrading_does_not_repeat_rows(setup):
+    """An export written before #51 has no record of the rows near its mark; the first export after upgrading must
+    not read back over them (that would export them twice)."""
+    from dx_core.models import LineageEvent
+
+    client, engine, settings, _, root = setup
+    make_history(client, 3)
+    client.post("/core/v1/lake/exports")
+    with Session(engine) as db:  # make the last export look like one written by v0.5.1
+        for event in db.scalars(select(LineageEvent)):
+            event.facets = {k: v for k, v in event.facets.items() if k != "desktiny_recent"}
+        db.commit()
+    make_history(client, 1)
+    client.post("/core/v1/lake/exports")
+    paths = [str(p) for p in (root / settings.s3_lake_bucket / "audit_logs").rglob("*.parquet")]
+    n, distinct = duckdb.sql("SELECT count(*), count(DISTINCT id) FROM read_parquet([" + ", ".join(f"'{p}'" for p in paths) + "])").fetchone()
+    assert n == distinct == 5  # 3 schemas + lake.exported + 1 schema, each once
