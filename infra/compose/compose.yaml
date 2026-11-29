@@ -72,7 +72,7 @@ x-api: &api
 
 services:
   postgres:
-    image: postgres:17.5-alpine
+    image: postgres:17.12-alpine
     profiles: [core, workspace]
     restart: unless-stopped
     environment:
@@ -102,7 +102,7 @@ services:
     network_mode: none
 
   identity:
-    image: quay.io/keycloak/keycloak:26.2.5
+    image: quay.io/keycloak/keycloak:26.8.2
     profiles: [core, workspace]
     restart: unless-stopped
     command: [start-dev, --import-realm]
@@ -135,7 +135,7 @@ services:
     networks: [dx]
 
   broker:
-    image: valkey/valkey:8.1.1-alpine
+    image: valkey/valkey:8.1.12-alpine
     profiles: [core, workspace]
     restart: unless-stopped
     command: [valkey-server, --appendonly, "yes", --appendfsync, everysec]
@@ -152,7 +152,7 @@ services:
     # MinIO's Docker Hub and Quay repositories no longer serve public pulls, so this
     # swaps in RustFS: an S3-compatible server, Apache-2.0, reached through the same
     # boto3 S3 API Core already uses (put_object, get_object, head_bucket, create_bucket).
-    image: rustfs/rustfs:1.0.3
+    image: rustfs/rustfs:1.0.7
     profiles: [core, workspace]
     restart: unless-stopped
     command: [rustfs, --address, ":9000", --console-address, ":9001", /data]
@@ -347,7 +347,7 @@ services:
     networks: [dx]
 
   gateway:
-    image: nginx:1.28.0-alpine
+    image: nginx:1.28.3-alpine
     profiles: [core, workspace]
     restart: unless-stopped
     ports:
@@ -390,7 +390,7 @@ services:
   mqtt:
     # Only on the internal network (no published port): devices reach it through a gateway you add,
     # or run the simulator inside the stack (`make demo-ot`).
-    image: eclipse-mosquitto:2.0.20
+    image: eclipse-mosquitto:2.0.23
     profiles: [ot]
     restart: unless-stopped
     command: [mosquitto, -c, /mosquitto-no-auth.conf]
@@ -420,7 +420,7 @@ services:
         condition: service_completed_successfully
 
   clamav:
-    image: clamav/clamav:1.4.3
+    image: clamav/clamav:1.4.7
     profiles: [security]
     restart: unless-stopped
     environment:

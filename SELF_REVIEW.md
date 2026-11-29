@@ -40,12 +40,12 @@ trong CI. Điểm cần chú ý:
 |---|---|---|---|---|
 | psycopg | 3.2.10 | LGPL-3.0-only | PyPI | thư viện pip thuần Python, không sửa; nạp libpq5 của hệ điều hành |
 | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, profile `office`, mặc định tắt (0.5.0 dùng 8.3.3 có CVE, xem mục 4) |
-| ClamAV | 1.4.3 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
-| Eclipse Mosquitto | 2.0.20 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
+| ClamAV | 1.4.7 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
+| Eclipse Mosquitto | 2.0.23 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
 | DuckDB | 1.4.1 | MIT | PyPI | đọc Parquet trong hồ dữ liệu |
 | paho-mqtt | 2.1.0 | EPL-2.0 OR BSD-3-Clause | PyPI | cầu nối MQTT trong `core-worker` |
-| RustFS | 1.0.3 | Apache-2.0 | image chính thức | dịch vụ S3 chạy riêng (thay MinIO) |
-| Valkey | 8.1.1 | BSD-3-Clause | image chính thức | dịch vụ chạy riêng (thay Redis) |
+| RustFS | 1.0.7 | Apache-2.0 | image chính thức | dịch vụ S3 chạy riêng (thay MinIO) |
+| Valkey | 8.1.12 | BSD-3-Clause | image chính thức | dịch vụ chạy riêng (thay Redis) |
 | @fontsource/* | 5.1.1 | OFL-1.1 | npm | font gói qua npm |
 
 - Đã kiểm 15/11: `gen_third_party.mjs` sinh lại `THIRD_PARTY.md` không khác; `pip-licenses` trên `requirements.lock`

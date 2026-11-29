@@ -13,7 +13,7 @@ RUN npm ci
 RUN npm run build --workspace apps/${APP}
 RUN cp -R apps/${APP}/dist /web-dist
 
-FROM nginx:1.28.0-alpine
+FROM nginx:1.28.3-alpine
 COPY infra/compose/web.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /web-dist /usr/share/nginx/html
 EXPOSE 80
