@@ -14,6 +14,7 @@ import {
   Database,
   FileJson2,
   Fingerprint,
+  GitBranch,
   LogOut,
   Plus,
   Save,
@@ -34,6 +35,7 @@ import ConfirmHost from '@dx/web-shared/components/ConfirmHost.vue'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
 import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import StatusBadge from '@dx/web-shared/components/StatusBadge.vue'
+import LineageTrace from './LineageTrace.vue'
 interface Me {
   subject: string
   display_name: string
@@ -99,12 +101,16 @@ const cursor = ref<string | null>(null)
 const selectedSchema = ref<Schema | null>(null)
 const selectedWorkflow = ref<WorkflowDefinition | null>(null)
 const selectedRunId = ref<string | null>(null)
-const tabs = [
+// Lineage reads every application's lake and incidents, so the API keeps it to technical administrators.
+const tabs = computed(() => [
   { id: 'schemas', label: 'Schema & bản ghi', icon: Database },
   { id: 'workflows', label: 'Workflow', icon: Workflow },
   { id: 'runs', label: 'Lượt thực thi', icon: Activity },
   { id: 'audit', label: 'Nhật ký hệ thống', icon: ShieldCheck },
-]
+  ...(me.value?.roles.includes('technical_admin')
+    ? [{ id: 'lineage', label: 'Phả hệ & chất lượng', icon: GitBranch }]
+    : []),
+])
 const enabled = computed(() => !!me.value)
 const schemas = useQuery({
   queryKey: ['core', 'schemas'],
@@ -420,7 +426,9 @@ async function validate() {
                     ? 'Đồ thị tổng quát. Phiên bản bất biến. Trạng thái bền vững.'
                     : section === 'runs'
                       ? 'Theo dõi checkpoint, trạng thái node và các bước đang chờ.'
-                      : 'Truy vết tác động nền tảng theo actor và tài nguyên.'
+                      : section === 'lineage'
+                        ? 'Từ một con số trên báo cáo về thiết bị, số đo, tệp trong hồ dữ liệu và kết quả kiểm chất lượng.'
+                        : 'Truy vết tác động nền tảng theo actor và tài nguyên.'
               }}
             </p>
           </div>
@@ -741,6 +749,7 @@ async function validate() {
             ><span>Theo dõi các node và trạng thái chờ trên database.</span>
           </div>
         </div>
+        <LineageTrace v-if="section === 'lineage'" :api="api" />
         <section v-if="section === 'audit'" class="card">
           <header class="card-header">
             <h2>Nhật ký tác động</h2>

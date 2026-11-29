@@ -30,6 +30,7 @@ from .workflow import advance
 
 logger = logging.getLogger("dx.core.ot")
 SUBJECT = "service:ot-bridge"
+DIRECT = "service:ot-demo-direct"  # the demo without a broker: same ingest code, called directly
 TOPIC = "desktiny/devices/{device}/readings"
 DEVICE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,59}$")
 TWIN_SCHEMA = {

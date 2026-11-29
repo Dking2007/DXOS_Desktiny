@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
-from . import __version__, lake, ot
+from . import __version__, lake, ot, trace
 from .audit_chain import verify_chain
 from .models import (
     Application,
@@ -1017,6 +1017,12 @@ def create_app(settings: Settings | None = None, engine=None):
     def lineage(db: DB, actor: User, limit: int = Query(200, ge=1, le=1000)):
         admin(actor)
         return lake.lineage_graph(db, limit)
+
+    @router.get("/lineage/incidents")
+    def lineage_incidents(db: DB, actor: User, days: int = Query(90, ge=1, le=3650)):
+        """One report figure traced to its source: incidents handled → readings → lake files and their checks."""
+        admin(actor)
+        return trace.incidents(db, store, settings, days)
 
     def ot_writer(actor: Actor):
         if actor.application != settings.ot_application or not (
