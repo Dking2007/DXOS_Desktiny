@@ -20,6 +20,8 @@
 - Đã kiểm 15/11 (0.3.0): `reuse lint` trên bản clone trong container: 434/434 tệp, đạt REUSE 3.3.
 - **Đã kiểm 29/11 (`main` `05a7d74`):** `reuse lint` trên `git archive` (không qua `core.autocrlf`): **567/567** tệp có
   bản quyền và giấy phép, đạt REUSE 3.3; `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho sạch, 574 tệp.
+- **Đã kiểm 29/11, lần 1 (Dking2007, bản clone mới `main` `0f8a6b2`):** `add_spdx_headers --check` đạt;
+  `audit_repo.mjs`: kho sạch, 578 tệp; `reuse lint` trên `git archive`: **571/571** tệp, đạt REUSE 3.3.
 - Huy hiệu REUSE trên README cần chủ kho xác nhận e-mail đăng ký ở api.reuse.software; `reuse lint` vẫn chạy trong
   CI ở mọi lần push (job `compliance`).
 - **Chưa kiểm**: ScanCode.
@@ -46,6 +48,12 @@ trong CI. Điểm cần chú ý:
   cài công cụ `reuse` để kiểm, không phải phụ thuộc của Desktiny.
 - Đã kiểm 29/11: CI `compliance` trên `main` `05a7d74` xanh, gồm `THIRD_PARTY.md` khớp lockfile và giấy phép Python
   khớp khai báo.
+- **Đã kiểm 29/11, lần 1 (Dking2007, `0f8a6b2`):** `npm ci` rồi `gen_third_party.mjs`: `THIRD_PARTY.md` không khác;
+  `pip-licenses` trên môi trường cài từ `requirements.lock` (65 gói, gồm cả công cụ `pip-licenses`): gói copyleft duy nhất
+  là `psycopg` (LGPL-3.0, đã khai báo), không gói nào thiếu giấy phép. Tra NVD (CVE công bố từ 02/08/2026) cho 8 image
+  trong compose: PostgreSQL `17.5`, Valkey `8.1.1`, Mosquitto `2.0.20`, ClamAV `1.4.3`, Keycloak `26.2.5` nằm trong dải
+  ảnh hưởng của CVE mới, đều đã có bản vá trên registry ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74)); ONLYOFFICE `10.0.0.1` đã vá; Nginx, RustFS chưa
+  thấy CVE ảnh hưởng.
 - Không có `vendor/`, `node_modules/` hay tệp nhị phân của bên khác trong Git (`audit_repo.mjs`).
 - Plugin `plugins/vn-document-format` là mã của nhóm, đã được ONLYOFFICE nhận vào kho của họ (mục 6). Ngày 29/11 so
   từng tệp (hash Git) với bản đã merge: 25/26 khớp, chép về tệp còn thiếu `translations/langs.json`.
@@ -90,6 +98,10 @@ trong CI. Điểm cần chú ý:
   sơ trình duyệt mới; chỉ điền `input` bắt buộc, bỏ sót `select`, `textarea`) và **một lỗi sản phẩm**: ô ngày không bắt
   buộc để trống gửi `""` nên không tạo được hồ sơ (`ngay_van_ban: '' is not a 'date'`). Với hai PR sửa
   (`fix/truong-ngay-chon-de-trong`, `test/e2e-huong-dan-va-o-bat-buoc`) chạy lại **3/3 đạt**; bản nháp test tạo ra đã xóa.
+- **Đã kiểm 29/11, lần 1 (Dking2007, `0f8a6b2`):** `check_version.py`: 0.5.1 khớp 20 chỗ; `backup.py --help`,
+  `restore.py --help` chạy được; CI `main` xanh; Release mới nhất `v0.5.1` có `dxos-0.5.1.tar.gz`, hai SBOM và
+  `SHA256SUMS` (đã tải về kiểm khớp khi phát hành); <https://desktiny.cloud/health> trả 200. Lượt này không dựng lại
+  Compose vì Docker tắt; lượt dựng gần nhất là các dòng 29/11 ở trên (v0.5.0 ứng viên, `main` sau #66 với ONLYOFFICE 10).
 - **Chưa kiểm**: ScanCode.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -102,6 +114,7 @@ trong CI. Điểm cần chú ý:
 | Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
 | PR #49 (khung Thông báo) chưa merge | Đã xử lý | Merge #54 rồi #49, có trong 0.5.0 | Raphael-Fug | xong |
 | 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
+| CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Cao: PostgreSQL, Keycloak luôn chạy | Nâng bản vá cùng dòng (17.12, 8.1.12, 2.0.23, 1.4.7); Keycloak lên 26.8.x làm PR riêng, chạy lại đăng nhập, MFA, E2E ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74)) | Dking2007 | 05/12 |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 
 ## 5. Đối chiếu yêu cầu đề thi
@@ -172,6 +185,9 @@ xác nhận đăng ký qua trường, cam kết bản quyền). Chấm kho mã 0
 
 Chi tiết và phản hồi của người bảo trì: [docs/contribution-log.md](docs/contribution-log.md).
 
+- **Đã kiểm 29/11, lần 1 (Dking2007, API GitHub):** ONLYOFFICE #730 đã merge 07/11/2026; Keycloak #54464 còn mở,
+  chưa có review hay bình luận của người bảo trì, cập nhật cuối 29/10/2026.
+
 ## 7. Phân công rà lại và ký
 
 Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md), ghi kết quả bằng
@@ -179,7 +195,7 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 
 | Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
-| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | ________ | ________ |
+| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | ________ |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | ________ | ________ |
 | Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | ________ | ________ |
 
