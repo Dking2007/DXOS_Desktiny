@@ -500,7 +500,7 @@ Mật khẩu gửi kèm bài nộp, không ghi trong kho. Bản trực tuyến c
 | Soạn thảo | ONLYOFFICE Document Server 10.0.0.1 (DOCX, XLSX, PPTX) | |
 | Bản mở rộng | Gói *Văn thư – điều hành* và plugin Sổ văn bản, Sổ văn bản đến, Ký số (mô phỏng), Tính hạn | Gói *Một cửa cấp xã*, *Nhân sự*, *Vận hành* |
 | Bốn nguyên lý | | `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit` (profile `ot`), quét mã độc (profile `security`) |
-| Trợ lý AI | | Mặc định tắt, kho không kèm model |
+| Trợ lý AI | Bật để dùng thử: Google Gemini (`gemini-3.1-flash-lite`), 19 tính năng, 50 lượt/người/ngày; nội dung hỏi được gửi tới Google | Model chạy trong tổ chức (Ollama, vLLM). Bản cài mới mặc định tắt AI, kho không kèm model |
 
 <table>
   <tr>
