@@ -692,6 +692,13 @@ a.user-profile:focus-visible {
   border-color: #f59e0b;
   color: #fff;
 }
+/* A step another approver settled, or that routing skipped: shown, but clearly not waiting on anyone. */
+.case-progress .rail-step.skipped .rail-content {
+  opacity: 0.6;
+}
+.case-progress .rail-step.skipped .rail-content strong {
+  text-decoration: line-through;
+}
 .case-progress .rail-step.rejected .rail-circle {
   background: #dc2626;
   border-color: #dc2626;

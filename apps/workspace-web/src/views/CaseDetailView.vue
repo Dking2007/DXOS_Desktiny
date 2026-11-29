@@ -885,6 +885,7 @@ function moveTab(step: number) {
             returned: task.decision === 'return',
             rejected: task.decision === 'reject',
             current: !task.decision && ['pending', 'waiting'].includes(taskState(task)),
+            skipped: !task.decision && taskState(task) === 'cancelled',
           }"
           :aria-current="!task.decision && ['pending', 'waiting'].includes(taskState(task)) ? 'step' : undefined"
         >
@@ -901,7 +902,11 @@ function moveTab(step: number) {
             <small class="rail-time">{{
               task.decided_at
                 ? `${DECISION_TEXT[task.decision ?? ''] ?? 'Đã xử lý'} · ${formatDate(task.decided_at)}`
-                : 'Đang chờ quyết định'
+                : taskState(task) === 'cancelled'
+                  ? 'Đã hủy, không cần duyệt'
+                  : ['pending', 'waiting'].includes(taskState(task))
+                    ? 'Đang chờ quyết định'
+                    : 'Chưa tới lượt'
             }}</small>
           </div>
         </li>
