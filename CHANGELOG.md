@@ -38,7 +38,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 **MINOR**: thêm 7 thao tác API (Workspace: `DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`;
 Core: `/lake/exports`, `/lake/summary`, `/lineage`, `/ot/readings`, `/ot/twins`), không bỏ thao tác nào; một migration
-chỉ thêm bảng (`core_0004`). Gồm PR #40–#58 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
+chỉ thêm bảng (`core_0004`). Gồm PR #40–#59 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
 Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 
 ### Added
