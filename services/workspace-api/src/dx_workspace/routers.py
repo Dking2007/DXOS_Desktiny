@@ -961,36 +961,130 @@ def build_router(app):
 
     app.state.make_form = make_form
 
+    CASE_SORTS = {
+        "updated": lambda v: v.updated_at,
+        "created": lambda v: v.created_at,
+        "number": lambda v: v.number,
+        "title": lambda v: (v.title or "").casefold(),
+        "due": lambda v: v.due_at,
+        "priority": lambda v: PRIORITY_RANK.get(v.priority, 1),
+    }
+    PRIORITY_RANK = {"low": 0, "normal": 1, "high": 2, "urgent": 3}
+
+    def visible_cases(db, user, *, archived: bool, form_id=None, owner_id=None, department_id=None, priority=None):
+        """The dossiers this person may see, narrowed by the filters a list offers (status apart)."""
+        statement = select(m.Case).where(case_filter(db, user))
+        statement = statement.where(m.Case.archived_at.is_not(None) if archived else m.Case.archived_at.is_(None))
+        if form_id:
+            statement = statement.where(m.Case.form_id == form_id)
+        if owner_id:
+            statement = statement.where(m.Case.owner_id == owner_id)
+        if department_id:
+            statement = statement.where(m.Case.department_id == department_id)
+        if priority:
+            statement = statement.where(m.Case.priority == priority)
+        return list(db.scalars(statement.order_by(m.Case.updated_at.desc(), m.Case.id)))
+
+    def by_sort(values: list, sort: str) -> list:
+        """Sort on one column; `-` first means descending. Empty values (no due date) always go last."""
+        key = CASE_SORTS.get(sort.lstrip("-"), CASE_SORTS["updated"])
+        filled = [v for v in values if key(v) is not None]
+        empty = [v for v in values if key(v) is None]
+        filled.sort(key=lambda v: (key(v), v.number), reverse=sort.startswith("-"))
+        return filled + empty
+
     @router.get("/cases", tags=["cases"])
     def cases(
         status: str | None = None,
         q: str = "",
         archived: bool = False,
+        form_id: str | None = Query(None, max_length=36),
+        mine: bool = False,
+        owner_id: str | None = Query(None, max_length=36),
+        department_id: str | None = Query(None, max_length=36),
+        priority: Literal["low", "normal", "high", "urgent"] | None = None,
+        overdue: bool = False,
+        sort: Literal[
+            "updated", "-updated", "created", "-created", "number", "-number",
+            "title", "-title", "due", "-due", "priority", "-priority",
+        ] = "-updated",
         limit: int = Query(100, ge=1, le=200),
         cursor: str | None = None,
         db: Session = Depends(db_dep),
         actor: Actor = Depends(actor_dep),
     ):
+        """Dossiers this person may see. Filters combine; `total` counts every match, the page holds `limit`."""
         user = context(db, actor)
-        statement = select(m.Case).where(case_filter(db, user))
+        values = visible_cases(
+            db, user, archived=archived, form_id=form_id, owner_id=user.id if mine else owner_id,
+            department_id=department_id, priority=priority,
+        )
         # Archived and cancelled dossiers leave the working list but stay one filter away.
-        statement = statement.where(
-            m.Case.archived_at.is_not(None) if archived else m.Case.archived_at.is_(None)
-        )
         if status:
-            statement = statement.where(m.Case.status == status)
+            values = [v for v in values if v.status == status]
         elif not archived:
-            statement = statement.where(m.Case.status != "cancelled")
-        return page(
-            [
-                value
-                for value in db.scalars(statement.order_by(m.Case.updated_at.desc(), m.Case.id))
-                if not q or matches(q, value.title, f"HS-{value.number:06d}")
-            ],
-            limit,
-            cursor,
-            transform=lambda v: {**case_data(db, v), "waiting_on": waiting_on(db, v)},
-        )
+            values = [v for v in values if v.status != "cancelled"]
+        if q:
+            values = [v for v in values if matches(q, v.title, f"HS-{v.number:06d}")]
+        if overdue:
+            values = [v for v in values if is_overdue(v, db)]
+        values = by_sort(values, sort)
+        return {
+            **page(values, limit, cursor, transform=lambda v: {**case_data(db, v), "waiting_on": waiting_on(db, v)}),
+            "total": len(values),
+        }
+
+    @router.get("/cases/summary", tags=["cases"])
+    def cases_summary(
+        q: str = "",
+        archived: bool = False,
+        form_id: str | None = Query(None, max_length=36),
+        mine: bool = False,
+        owner_id: str | None = Query(None, max_length=36),
+        department_id: str | None = Query(None, max_length=36),
+        priority: Literal["low", "normal", "high", "urgent"] | None = None,
+        db: Session = Depends(db_dep),
+        actor: Actor = Depends(actor_dep),
+    ):
+        """What a dossier list needs around it: how many dossiers each status tab holds under the current filters,
+        and the values each filter can take (with how many dossiers carry each), so no choice leads to nothing."""
+        user = context(db, actor)
+        scope = dict(form_id=form_id, owner_id=user.id if mine else owner_id, department_id=department_id,
+                     priority=priority)
+        values = visible_cases(db, user, archived=False, **scope)
+        if q:
+            values = [v for v in values if matches(q, v.title, f"HS-{v.number:06d}")]
+        counts = {"all": sum(v.status != "cancelled" for v in values)}
+        for v in values:
+            counts[v.status] = counts.get(v.status, 0) + 1
+        counts["archived"] = len(visible_cases(db, user, archived=True, **scope))
+        counts["overdue"] = sum(1 for v in values if v.status != "cancelled" and is_overdue(v, db))
+        counts["mine"] = sum(1 for v in values if v.owner_id == user.id and v.status != "cancelled")
+        # Facets come from every visible dossier, so picking one value never hides the others to choose from.
+        every = visible_cases(db, user, archived=archived)
+
+        def facet(key, label):
+            seen: dict[str, dict] = {}
+            for v in every:
+                ident = key(v)
+                if ident:
+                    seen.setdefault(ident, {"id": ident, "name": label(ident), "count": 0})["count"] += 1
+            return sorted(seen.values(), key=lambda item: (-item["count"], item["name"]))
+
+        names = {}
+
+        def name_of(model, ident, attr):
+            if (model, ident) not in names:
+                row = db.get(model, ident)
+                names[(model, ident)] = getattr(row, attr) if row else ""
+            return names[(model, ident)]
+
+        return {
+            "counts": counts,
+            "forms": facet(lambda v: v.form_id, lambda i: name_of(m.Form, i, "name")),
+            "owners": facet(lambda v: v.owner_id, lambda i: name_of(m.User, i, "display_name")),
+            "departments": facet(lambda v: v.department_id, lambda i: name_of(m.Department, i, "name")),
+        }
 
     @router.post("/cases", tags=["cases"], status_code=201)
     def create_case(

@@ -449,11 +449,35 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Cases */
+        /**
+         * Cases
+         * @description Dossiers this person may see. Filters combine; `total` counts every match, the page holds `limit`.
+         */
         get: operations["cases_workspace_v1_cases_get"];
         put?: never;
         /** Create Case */
         post: operations["create_case_workspace_v1_cases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspace/v1/cases/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cases Summary
+         * @description What a dossier list needs around it: how many dossiers each status tab holds under the current filters,
+         *     and the values each filter can take (with how many dossiers carry each), so no choice leads to nothing.
+         */
+        get: operations["cases_summary_workspace_v1_cases_summary_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5931,6 +5955,13 @@ export interface operations {
                 status?: string | null;
                 q?: string;
                 archived?: boolean;
+                form_id?: string | null;
+                mine?: boolean;
+                owner_id?: string | null;
+                department_id?: string | null;
+                priority?: ("low" | "normal" | "high" | "urgent") | null;
+                overdue?: boolean;
+                sort?: "updated" | "-updated" | "created" | "-created" | "number" | "-number" | "title" | "-title" | "due" | "-due" | "priority" | "-priority";
                 limit?: number;
                 cursor?: string | null;
             };
@@ -5977,6 +6008,43 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cases_summary_workspace_v1_cases_summary_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                archived?: boolean;
+                form_id?: string | null;
+                mine?: boolean;
+                owner_id?: string | null;
+                department_id?: string | null;
+                priority?: ("low" | "normal" | "high" | "urgent") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
