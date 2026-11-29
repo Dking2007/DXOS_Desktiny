@@ -34,11 +34,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- Tên cơ quan của gói giao diện viết được nhiều dòng (xuống dòng trong ô *Tên cơ quan*): trang đăng nhập hiện mỗi
+  dòng một hàng giữa hai đường kẻ, nơi khác nối bằng " · ".
+
 ### Changed
 - README mục Demo ghi tài khoản cho ban giám khảo và những gì có, không có trên bản trực tuyến; huy hiệu
   desktiny.cloud và lệnh kiểm trong `docs/tu-ra-soat/KICH_BAN.md` gọi `/identity/realms/dx/.well-known/openid-configuration`
   thay cho `/health` (trang web trả `/health` nên API chết vẫn báo đang chạy).
-
 ### Fixed
 - Compose đọc `COOKIE_SECURE` từ `.env` (`${COOKIE_SECURE:-false}`) như `.env.example` và `bootstrap.py` đã ghi;
   trước đây ghi cứng `"false"` nên bản triển khai HTTPS phải sửa tay `compose.yaml`.

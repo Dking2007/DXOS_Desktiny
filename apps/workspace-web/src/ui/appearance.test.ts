@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Desktiny contributors
 import { describe, expect, it } from 'vitest'
-import { CONTRAST_PAIRS, DEFAULT_COLORS, colorCss, contrast, contrastReport, term } from './appearance'
+import {
+  CONTRAST_PAIRS,
+  DEFAULT_COLORS,
+  appearance,
+  brand,
+  colorCss,
+  contrast,
+  contrastReport,
+  term,
+} from './appearance'
 import { visibleGroups } from './nav'
 // The server checks the same colours; both sides must agree on the stock palette and the pairs.
 import packs from '../../../../services/workspace-api/src/dx_workspace/packs.py?raw'
@@ -56,5 +65,16 @@ describe('sector pack appearance', () => {
     // Administration keeps the packs screen for those who may manage the organisation.
     expect(groups.flatMap((group) => group.links.map((link) => link.key))).toContain('packs')
     expect(visibleGroups(() => false).flatMap((group) => group.links.map((link) => link.key))).not.toContain('packs')
+  })
+})
+
+describe('organisation name on several lines', () => {
+  it('keeps each line for the sign-in page and joins them elsewhere', () => {
+    appearance.value = { org_name: 'OLYMPIC Phần mềm nguồn mở năm 2026\r\n  PSA_BN  \n' } as never
+    expect(brand.value.orgLines).toEqual(['OLYMPIC Phần mềm nguồn mở năm 2026', 'PSA_BN'])
+    expect(brand.value.org).toBe('OLYMPIC Phần mềm nguồn mở năm 2026 · PSA_BN')
+    appearance.value = null
+    expect(brand.value.orgLines).toEqual([])
+    expect(brand.value.org).toBe('')
   })
 })
