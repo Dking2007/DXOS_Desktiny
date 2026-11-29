@@ -79,3 +79,8 @@ jobs:
           pip-licenses --format=markdown --with-urls > /tmp/py-licenses.md
           grep -Eiq 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md && grep -Ei 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md || true
           cat /tmp/py-licenses.md
+      - name: Lỗ hổng đã biết trong thư viện Python (pip-audit, chỉ báo, không chặn)
+        continue-on-error: true
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.lock --no-deps --disable-pip
