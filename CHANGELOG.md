@@ -52,7 +52,8 @@ Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 - An toàn: quét mã độc tệp tải lên bằng ClamAV (tùy chọn, profile `security`, `CLAMAV_HOST`; lỗi quét thì từ chối);
   cảnh báo và xem bản che dữ liệu cá nhân trong tệp (`GET /drive/files/{file_id}/pii`); tài khoản demo
   `lanh-dao-mfa` bắt buộc TOTP.
-- Vận hành: `scripts/backup.py`, `scripts/restore.py` (ba cơ sở dữ liệu, kho tệp, manifest SHA-256);
+- Vận hành: `scripts/backup.py`, `scripts/restore.py` (ba cơ sở dữ liệu, kho tệp, manifest SHA-256; `--include-config`
+  sao lưu kèm `.env` và `infra/identity/generated/` để khôi phục sang máy khác vẫn đăng nhập được);
   `scripts/seed_demo.py` (dữ liệu minh họa, chạy lại không trùng); `scripts/check_version.py`; Release kèm SBOM
   CycloneDX.
 - Biểu mẫu xóa được khi không còn dùng (`DELETE /forms/{form_id}`); đã có hồ sơ thì lưu trữ; quy trình còn dùng hoặc
