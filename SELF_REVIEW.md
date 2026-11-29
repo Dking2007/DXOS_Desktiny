@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Bản được rà | `main` sau bản phát hành **v0.4.0**, chờ 0.5.0 (commit ghi ở từng dòng "Đã kiểm") |
+| Bản được rà | Bản phát hành **v0.5.0** (29/11/2026, `b38a225`) và `main`; commit ghi ở từng dòng "Đã kiểm" |
 | Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), **29/11/2026** (`main`) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
@@ -67,9 +67,13 @@ trong CI. Điểm cần chú ý:
   20 chỗ khai báo; `pytest tests/test_backup_restore.py` 3/3 (sau #55).
 - **Bản chạy trực tuyến:** <https://desktiny.cloud/>, kiểm 29/11: `/`, `/console/`, `/health` trả 200;
   `/office/` trả 502 (ONLYOFFICE không chạy trên bản này).
-- Release: `v0.1.0` (chỉ tag), `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0` (Latest), giữ ngày đăng gốc, số đánh
+- **Đã kiểm 29/11 (v0.5.0):** trước khi gắn tag, dựng Compose (profile `workspace`, `ot`, `security`) từ commit ứng viên
+  `ac0bd18`: core báo `0.5.0`; `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit`, `demo-clamav` đều đạt; gateway
+  `/`, `/health`, `/console/` trả 200. Sau khi gắn tag: tải 4 tệp của Release `v0.5.0`, `SHA256SUMS` khớp cả ba tệp
+  (`dxos-0.5.0.tar.gz`, hai SBOM CycloneDX). Kho Bản mở rộng: Release `v1.0.0`, CI cài thật vào Desktiny `v0.5.0` 8/8.
+- Release: `v0.1.0` (chỉ tag), `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0`, **`v0.5.0` (Latest, có SBOM)**, giữ ngày đăng gốc, số đánh
   lại theo SemVer ngày 28/11 (bảng đối chiếu tag cũ ở CHANGELOG). Mỗi bản kèm `.tar.gz` và `SHA256SUMS`.
-- Bug tracker: 32 issue (21 mở), 5 milestone, nhãn theo loại việc; 21 PR đã merge (29/11, API GitHub).
+- Bug tracker: 32 issue; 29/11 đóng 9 issue đã xong hoặc lỗi thời kèm lý do, gom việc còn mở vào milestone nộp bài, nhãn theo loại việc; 21 PR đã merge (29/11, API GitHub).
 - **Chưa kiểm**: chạy lại từ đầu trên Ubuntu sạch theo `BUILD.md` từ tag mới; ScanCode; `make dist` từ `main`.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -77,10 +81,10 @@ trong CI. Điểm cần chú ý:
 | Rủi ro | Mức | Việc cần làm | Người | Hạn |
 |---|---|---|---|---|
 | ONLYOFFICE 8.3.3 nằm trong dải ảnh hưởng CVE-2026-110385 (8.7, chạy lệnh khi có JWT hợp lệ) và CVE-2026-110652 (SSRF khi tắt JWT; compose bật JWT). Chưa rõ CVE-2026-113631, 113630 có ảnh hưởng 8.3.3 không | Cao khi bật profile `office` | Nâng lên `10.0.0.1`, chạy thật mở/sửa/lưu và chế độ chỉ xem ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)). Tạm thời không bật `office` trên máy công khai (SECURITY.md) | Dking2007 | trước 0.5.0 |
-| Chưa phát hành 0.5.0: các thay đổi từ 24/11 (bốn nguyên lý, sao lưu cấu hình, ClamAV…) chưa có trong Release | Trung bình | Phát hành `v0.5.0` theo CONTRIBUTING, rồi Bản mở rộng `v1.0.0` đổi `requirements.txt` sang tag | Dking2007 | 03/12 |
+| Chưa phát hành 0.5.0 | Đã xử lý | `v0.5.0` phát hành 29/11/2026; Bản mở rộng `v1.0.0` cùng ngày, `requirements.txt` theo tag | Dking2007 | xong |
 | Ba lỗi nhỏ trong Core từ review #47 | Thấp | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) | Mai1174 | 05/12 |
 | Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
-| PR #49 (khung Thông báo) chưa merge | Thấp | Merge #54 vào nhánh, rồi merge #49 | Raphael-Fug | 01/12 |
+| PR #49 (khung Thông báo) chưa merge | Đã xử lý | Merge #54 rồi #49, có trong 0.5.0 | Raphael-Fug | xong |
 | 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 
@@ -95,7 +99,7 @@ Nguồn đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/
 |---|---|---|
 | 1. Quản lý mã nguồn (5) | không web viewer, không truy cập mở, không thực sự dùng | Kho công khai trên GitHub; commit không tính merge: Dking2007 113, Raphael-Fug 51, Mai1174 34 (29/11, `git shortlog -sn --no-merges`); PR #29–#55, review chéo giữa thành viên (README, mục Pull request trong hai kho của nhóm) |
 | 2. Giấy phép OSI (10) | thiếu giấy phép trong từng tệp; không tương thích; thiếu thông báo mục đích; thiếu toàn văn | Apache-2.0; SPDX trong mọi tệp mã; `reuse lint` 567/567; [LICENSE](LICENSE), [LICENSES/](LICENSES/); README mục Giấy phép nêu lý do và tính tương thích |
-| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) `v0.1.1`–`v0.4.0` theo SemVer, `.tar.gz` kèm `SHA256SUMS` |
+| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) `v0.1.1`–`v0.5.0` theo SemVer, `.tar.gz` kèm `SHA256SUMS`, SBOM từ `v0.5.0` |
 | 4. Biên dịch từ mã nguồn (10) | thiếu hướng dẫn; sửa tay header; không cấu hình được; công cụ đóng; không chạy ngoài thư mục nguồn | [BUILD.md](BUILD.md): `make venv deps build test`, cấu hình qua `.env`, `make install PREFIX=` rồi chạy từ bản đã cài (mục 3) |
 | 5. Thư viện, gói đính kèm (10) | không dùng thư viện hệ thống; đính kèm gói dự án khác; sửa mã gói đính kèm | [THIRD_PARTY.md](THIRD_PARTY.md); phụ thuộc lấy qua npm, PyPI, image chính thức; `psycopg` nạp libpq của hệ điều hành; không có `vendor/` (mục 2) |
 | 6. Tài liệu, giao tiếp (10) | thiếu bug tracker; thiếu changelog; thiếu README | [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues) (32 issue, 5 milestone); [CHANGELOG.md](CHANGELOG.md); [README.md](README.md), [README_EN.md](README_EN.md); [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md); bản chạy trực tuyến <https://desktiny.cloud/> |
