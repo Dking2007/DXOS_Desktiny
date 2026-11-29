@@ -34,6 +34,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Security
+- Nâng thư viện Python có lỗ hổng: PyJWT 2.10.1 → 2.15.1, cryptography 46.0.2 → 50.0.2, starlette 0.48.0 → 1.10.0
+  (cùng FastAPI 0.118.0 → 0.165.0), python-multipart 0.0.20 → 0.0.34, pypdf 6.20.1 → 6.21.4, certifi 2026.7.22 →
+  2026.11.20, duckdb 1.4.1 → 1.4.5; công cụ test pytest 8.4.2 → 9.2.0, pytest-cov 7.0.0 → 7.1.0; thêm `annotated-doc`
+  0.0.7 (FastAPI kéo theo). `pip-audit` trên `requirements.lock`: lockfile của 0.6.0 có 78 lỗ hổng đã biết ở 8 gói,
+  lockfile mới không còn. Hợp đồng API đổi nhỏ theo FastAPI: lỗi kiểm dữ liệu có thêm `input`, `ctx`; trường tệp tải
+  lên ghi `contentMediaType` thay cho `format: binary`. Không đổi thao tác API.
+
 ## [0.6.0] - 2026-11-29
 
 **MINOR**: tên cơ quan nhiều dòng trên trang đăng nhập (tính năng mới tương thích ngược), sửa bảo mật image dịch vụ
