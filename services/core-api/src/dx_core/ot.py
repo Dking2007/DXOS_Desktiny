@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 
 from dx_platform.database import uid, utcnow
 from dx_platform.errors import AppError
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from .audit_chain import append
@@ -52,7 +52,16 @@ def limits(settings) -> dict[str, float]:
     return {str(k): float(v) for k, v in json.loads(settings.ot_limits).items()}
 
 
+def _serialize(db: Session, key: str):
+    """Queue writers of the same key until the transaction ends. `FOR UPDATE` cannot lock a row that does not
+    exist yet, so a device's first two readings would both create a twin; this lock covers that case.
+    SQLite has one writer at a time anyway."""
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": key})
+
+
 def _schema(db: Session, application: str) -> Schema:
+    _serialize(db, f"{application}:schema:device_twin")
     schema = db.scalar(
         select(Schema).where(
             Schema.application == application, Schema.name == "device_twin", Schema.state == "published"
@@ -121,6 +130,7 @@ def ingest(
         observed_at = observed_at.replace(tzinfo=UTC)
     observed_at = observed_at.astimezone(UTC)
     kind = f"device_twin:{device}"
+    _serialize(db, f"{application}:{kind}")
     resource = db.scalar(
         select(Resource).where(Resource.application == application, Resource.kind == kind).with_for_update()
     )

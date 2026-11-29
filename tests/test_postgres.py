@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from dx_core.models import Base, Record, Resource, Schema
 from dx_platform.database import make_engine
-from sqlalchemy import text, update
+from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
 URL = os.environ.get("DX_TEST_POSTGRES_URL", "")
@@ -100,3 +100,31 @@ def test_migrations_build_the_schema_the_models_describe(service, package):
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
         admin.dispose()
+
+
+def test_two_first_readings_at_once_make_one_device_twin(pg_engine):
+    """#50: a device's first two readings arriving together must not create two twins (nor two twin schemas)."""
+    import threading
+
+    from dx_core import ot
+    from dx_platform.config import Settings
+
+    settings = Settings(environment="test")
+    devices = [f"may-bom-{n}" for n in range(12)]
+
+    def send(device, value, start):
+        start.wait()
+        with Session(pg_engine) as db:
+            return ot.ingest(db, settings, device, {"temperature": value})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for device in devices:
+            start = threading.Barrier(2)
+            # Which of the two wins the race is not fixed; the other one updates the twin or is recorded as late.
+            list(pool.map(lambda v, d=device, s=start: send(d, v, s), [40.0, 41.0]))
+
+    with Session(pg_engine) as db:
+        twins = ot.twins(db, settings)
+        schemas = db.scalars(select(Schema).where(Schema.name == "device_twin")).all()
+    assert sorted(t["device"] for t in twins) == sorted(devices)
+    assert len(schemas) == 1
