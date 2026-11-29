@@ -252,6 +252,9 @@ def test_search_and_reports_only_count_what_the_user_may_see(world):  # noqa: F8
     report = as_(world, "manager").get(API + "/reports/overview?scope=managed").json()
     assert report["tasks"]["open"] == 2 and report["tasks"]["overdue"] == 1
     assert report["tasks"]["overdue_rate"] == 1.0
+    # Each person's row carries their unit, so the screen can narrow the table to one department.
+    (staff_row,) = [r for r in report["tasks"]["by_assignee"] if r["assignee_id"] == users["staff"]]
+    assert staff_row["open"] == 2 and staff_row["department_id"] and staff_row["department_name"]
     assert as_(world, "outsider").get(API + "/reports/overview").json()["tasks"]["total"] == 0
     csv = as_(world, "manager").get(API + "/reports/tasks.csv")
     assert csv.status_code == 200 and "Kiểm kê thiết bị" in csv.text

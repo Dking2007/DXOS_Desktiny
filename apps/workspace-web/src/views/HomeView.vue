@@ -16,6 +16,7 @@ import {
   FolderClosed,
   ListChecks,
   PartyPopper,
+  Sparkles,
   UserPlus,
 } from 'lucide-vue-next'
 import { api } from '../api'
@@ -52,7 +53,9 @@ function placeOf(key: string) {
 }
 const sideBlocks = computed(() => ['quick.start', 'cases.recent'].filter(shows))
 const agenda = computed(() => overview.data.value?.agenda ?? [])
-const overdueCount = computed(() => agenda.value.filter((item) => item.overdue).length)
+const overdueCount = computed(
+  () => agenda.value.filter((item) => item.overdue).length,
+)
 
 type Filter = 'all' | 'overdue' | 'task' | 'approval' | 'mention'
 const filter = ref<Filter>('all')
@@ -70,7 +73,11 @@ function filterCount(key: Filter) {
 }
 const shown = computed(() =>
   agenda.value.filter((item) =>
-    filter.value === 'all' ? true : filter.value === 'overdue' ? item.overdue : item.kind === filter.value,
+    filter.value === 'all'
+      ? true
+      : filter.value === 'overdue'
+        ? item.overdue
+        : item.kind === filter.value,
   ),
 )
 const groups = computed(() => {
@@ -83,20 +90,33 @@ const groups = computed(() => {
     { key: 'none', label: 'Không đặt hạn', items: [] },
   ]
   for (const item of shown.value) {
-    const index = item.overdue ? 0 : !item.due_at ? 3 : new Date(item.due_at) <= end ? 1 : 2
+    const index = item.overdue
+      ? 0
+      : !item.due_at
+        ? 3
+        : new Date(item.due_at) <= end
+          ? 1
+          : 2
     buckets[index].items.push(item)
   }
   return buckets.filter((bucket) => bucket.items.length)
 })
 
-const ACTIONS: Record<AgendaItem['action'], { label: string; icon: typeof Check }> = {
+const ACTIONS: Record<
+  AgendaItem['action'],
+  { label: string; icon: typeof Check }
+> = {
   accept: { label: 'Nhận việc', icon: Check },
   assign: { label: 'Phân công', icon: UserPlus },
   review: { label: 'Nghiệm thu', icon: Eye },
   decide: { label: 'Xem và duyệt', icon: ClipboardCheck },
   open: { label: 'Mở', icon: ArrowRight },
 }
-const KIND_ICONS = { task: ListChecks, approval: ClipboardCheck, mention: AtSign }
+const KIND_ICONS = {
+  task: ListChecks,
+  approval: ClipboardCheck,
+  mention: AtSign,
+}
 const busyId = ref('')
 async function act(item: AgendaItem) {
   if (item.action !== 'accept') {
@@ -108,7 +128,12 @@ async function act(item: AgendaItem) {
     const task = await api.request<Task>(`/tasks/${item.id}`)
     await api.request(`/tasks/${item.id}/transitions`, {
       method: 'POST',
-      body: JSON.stringify({ expected_revision: task.revision, action: 'accept', reason: '', result: null }),
+      body: JSON.stringify({
+        expected_revision: task.revision,
+        action: 'accept',
+        reason: '',
+        result: null,
+      }),
     })
     toast.success(`Đã nhận việc “${item.title}”`, {
       label: 'Mở việc',
@@ -136,6 +161,52 @@ const cases = useQuery({
   queryKey: ['cases', 'home'],
   queryFn: () => api.request<Page<CaseItem>>('/cases?limit=5'),
 })
+// Figures that open the list behind them: the home page points at work, it does not hold all of it.
+const caseCounts = useQuery({
+  queryKey: ['cases', 'summary', 'home'],
+  queryFn: () =>
+    api.request<{ counts: Record<string, number> }>('/cases/summary'),
+})
+const mineWaiting = useQuery({
+  queryKey: ['cases', 'summary', 'home-mine'],
+  queryFn: () =>
+    api.request<{ counts: Record<string, number> }>('/cases/summary?mine=true'),
+})
+const figures = computed(() => {
+  const all = caseCounts.data.value?.counts ?? {}
+  const mine = mineWaiting.data.value?.counts ?? {}
+  return [
+    {
+      label: 'Chờ tôi duyệt',
+      value: filterCount('approval'),
+      to: '/approvals',
+      warn: false,
+    },
+    {
+      label: 'Việc quá hạn',
+      value: overdueCount.value,
+      to: '',
+      warn: overdueCount.value > 0,
+      filter: 'overdue' as Filter,
+    },
+    {
+      label: 'Hồ sơ tôi lập đang chờ',
+      value: (mine.processing ?? 0) + (mine.pending_workflow_start ?? 0),
+      to: '/cases?owner=me&status=processing',
+      warn: false,
+    },
+    {
+      label: 'Hồ sơ quá hạn',
+      value: all.overdue ?? 0,
+      to: '/cases?overdue=1&sort=due',
+      warn: (all.overdue ?? 0) > 0,
+    },
+  ]
+})
+// Each group shows a handful; the rest is one click away instead of a page-long list.
+const GROUP_SIZE = 5
+const openGroups = ref<Record<string, boolean>>({})
+const showDigest = ref(false)
 const summary = computed(() => {
   if (!overview.data.value) return 'Đang xem những việc cần bạn hôm nay…'
   const total = agenda.value.length
@@ -151,16 +222,55 @@ const summary = computed(() => {
       <h1>Chào {{ session.user?.display_name }}!</h1>
       <p>{{ summary }}</p>
     </div>
-    <div class="date-block"><CalendarDays :size="16" />{{ today }}</div>
+    <div class="welcome-side">
+      <button
+        v-if="ai.on('daily_digest') && shows('ai.digest')"
+        type="button"
+        class="button ghost small"
+        :aria-expanded="showDigest"
+        @click="showDigest = !showDigest"
+      >
+        <Sparkles :size="14" />{{
+          showDigest ? 'Ẩn tóm tắt' : 'Tóm tắt bằng AI'
+        }}
+      </button>
+      <div class="date-block"><CalendarDays :size="16" />{{ today }}</div>
+    </div>
   </section>
-  <DigestCard v-if="ai.on('daily_digest') && shows('ai.digest')" />
-  <div class="home-columns" :class="{ 'home-single': !shows('tasks.today') || !sideBlocks.length }">
-    <section v-if="shows('tasks.today')" class="card agenda-card" data-tour="agenda">
+  <nav class="figures" aria-label="Số liệu cần chú ý">
+    <component
+      :is="item.to ? RouterLink : 'button'"
+      v-for="item in figures"
+      :key="item.label"
+      :to="item.to || undefined"
+      :type="item.to ? undefined : 'button'"
+      class="figure"
+      :class="{ warn: item.warn }"
+      @click="item.filter ? (filter = item.filter) : undefined"
+    >
+      <strong>{{ item.value }}</strong
+      ><span>{{ item.label }}</span>
+    </component>
+  </nav>
+  <DigestCard
+    v-if="showDigest && ai.on('daily_digest') && shows('ai.digest')"
+  />
+  <div
+    class="home-columns"
+    :class="{ 'home-single': !shows('tasks.today') || !sideBlocks.length }"
+  >
+    <section
+      v-if="shows('tasks.today')"
+      class="card agenda-card"
+      data-tour="agenda"
+    >
       <header class="card-header">
         <div>
           <h2>Việc cần làm hôm nay</h2>
         </div>
-        <span v-if="overdueCount" class="overdue-pill"><AlarmClock :size="14" />{{ overdueCount }} quá hạn</span>
+        <span v-if="overdueCount" class="overdue-pill"
+          ><AlarmClock :size="14" />{{ overdueCount }} quá hạn</span
+        >
       </header>
       <div class="chip-row agenda-filters" role="group" aria-label="Lọc việc">
         <button
@@ -172,7 +282,8 @@ const summary = computed(() => {
           :aria-pressed="filter === item.key"
           @click="filter = item.key"
         >
-          {{ item.label }}<span class="chip-count">{{ filterCount(item.key) }}</span>
+          {{ item.label
+          }}<span class="chip-count">{{ filterCount(item.key) }}</span>
         </button>
       </div>
       <StatePanel
@@ -181,23 +292,61 @@ const summary = computed(() => {
         :rows="4"
         @retry="overview.refetch()"
       />
-      <div v-if="overview.data.value && !shown.length" class="state-panel agenda-done">
-        <span class="state-illustration" aria-hidden="true"><PartyPopper :size="28" /></span>
-        <strong>{{ filter === 'all' ? 'Bạn đã xong mọi việc đang chờ' : 'Không có việc trong mục này' }}</strong>
-        <span>Việc mới được giao, hồ sơ cần duyệt và lời nhắc sẽ hiện ở đây.</span>
-        <RouterLink v-if="session.can('tasks.create')" to="/tasks?create=1" class="button small secondary">Giao một việc</RouterLink>
+      <div
+        v-if="overview.data.value && !shown.length"
+        class="state-panel agenda-done"
+      >
+        <span class="state-illustration" aria-hidden="true"
+          ><PartyPopper :size="28"
+        /></span>
+        <strong>{{
+          filter === 'all'
+            ? 'Bạn đã xong mọi việc đang chờ'
+            : 'Không có việc trong mục này'
+        }}</strong>
+        <span
+          >Việc mới được giao, hồ sơ cần duyệt và lời nhắc sẽ hiện ở đây.</span
+        >
+        <RouterLink
+          v-if="session.can('tasks.create')"
+          to="/tasks?create=1"
+          class="button small secondary"
+          >Giao một việc</RouterLink
+        >
       </div>
       <div v-for="group in groups" :key="group.key" class="agenda-group">
-        <h3 :class="{ danger: group.key === 'overdue' }">{{ group.label }} <span>{{ group.items.length }}</span></h3>
-        <div v-for="item in group.items" :key="`${item.kind}:${item.id}`" class="agenda-row" :class="{ overdue: item.overdue }">
-          <span class="agenda-icon" :class="item.kind"><component :is="KIND_ICONS[item.kind]" :size="17" /></span>
+        <h3 :class="{ danger: group.key === 'overdue' }">
+          {{ group.label }} <span>{{ group.items.length }}</span>
+        </h3>
+        <div
+          v-for="item in openGroups[group.key]
+            ? group.items
+            : group.items.slice(0, GROUP_SIZE)"
+          :key="`${item.kind}:${item.id}`"
+          class="agenda-row"
+          :class="{ overdue: item.overdue }"
+        >
+          <span class="agenda-icon" :class="item.kind"
+            ><component :is="KIND_ICONS[item.kind]" :size="17"
+          /></span>
           <RouterLink :to="item.link" class="agenda-main" :title="item.title">
             <strong>{{ item.title }}</strong>
             <small
-              >{{ item.detail }}<template v-if="item.due_at"> · <span :class="{ 'overdue-text': item.overdue }">{{ dueText(item) }}</span></template></small
+              >{{ item.detail
+              }}<template v-if="item.due_at">
+                ·
+                <span :class="{ 'overdue-text': item.overdue }">{{
+                  dueText(item)
+                }}</span></template
+              ></small
             >
           </RouterLink>
-          <StatusBadge v-if="item.kind === 'task' && item.status" kind="task" :status="item.status" class="agenda-status" />
+          <StatusBadge
+            v-if="item.kind === 'task' && item.status"
+            kind="task"
+            :status="item.status"
+            class="agenda-status"
+          />
           <button
             type="button"
             class="button small"
@@ -211,19 +360,42 @@ const summary = computed(() => {
             }}
           </button>
         </div>
+        <button
+          v-if="group.items.length > GROUP_SIZE"
+          type="button"
+          class="agenda-more"
+          :aria-expanded="!!openGroups[group.key]"
+          @click="openGroups[group.key] = !openGroups[group.key]"
+        >
+          {{
+            openGroups[group.key]
+              ? 'Thu gọn'
+              : `Xem thêm ${group.items.length - GROUP_SIZE} việc`
+          }}
+        </button>
       </div>
     </section>
     <aside v-if="sideBlocks.length" class="stack home-aside">
-      <section v-if="shows('quick.start')" class="card" :style="{ order: placeOf('quick.start') }">
+      <section
+        v-if="shows('quick.start')"
+        class="card"
+        :style="{ order: placeOf('quick.start') }"
+      >
         <header class="card-header"><h2>Bắt đầu nhanh</h2></header>
-        <RouterLink v-if="session.can('tasks.create')" to="/tasks?create=1" class="home-launcher"
+        <RouterLink
+          v-if="session.can('tasks.create')"
+          to="/tasks?create=1"
+          class="home-launcher"
           ><span><ListChecks :size="21" /></span>
           <div>
             <strong>Giao một việc</strong
             ><small>Cho người hoặc phòng, đặt hạn và danh sách kiểm</small>
           </div>
           <ArrowRight :size="17" /></RouterLink
-        ><RouterLink v-if="session.can('cases.create')" to="/cases?create=1" class="home-launcher"
+        ><RouterLink
+          v-if="session.can('cases.create')"
+          to="/cases?create=1"
+          class="home-launcher"
           ><span><FilePlus2 :size="21" /></span>
           <div>
             <strong>Lập hồ sơ trình duyệt</strong
@@ -239,10 +411,16 @@ const summary = computed(() => {
           <ArrowRight :size="17"
         /></RouterLink>
       </section>
-      <section v-if="shows('cases.recent')" class="card" :style="{ order: placeOf('cases.recent') }">
+      <section
+        v-if="shows('cases.recent')"
+        class="card"
+        :style="{ order: placeOf('cases.recent') }"
+      >
         <header class="card-header">
           <h2>{{ term('Hồ sơ gần đây') }}</h2>
-          <RouterLink to="/cases" class="button ghost small">Tất cả <ArrowRight :size="15" /></RouterLink>
+          <RouterLink to="/cases" class="button ghost small"
+            >Tất cả <ArrowRight :size="15"
+          /></RouterLink>
         </header>
         <StatePanel
           :loading="cases.isPending.value"
@@ -253,11 +431,17 @@ const summary = computed(() => {
           description="Hồ sơ bạn lập hoặc được xem sẽ hiện ở đây."
           @retry="cases.refetch()"
         />
-        <div v-for="item in cases.data.value?.items" :key="item.id" class="list-row">
+        <div
+          v-for="item in cases.data.value?.items"
+          :key="item.id"
+          class="list-row"
+        >
           <div class="grow">
-            <RouterLink :to="`/cases/${item.id}`" class="row-link home-case-title" :title="item.title">{{
-              item.title
-            }}</RouterLink
+            <RouterLink
+              :to="`/cases/${item.id}`"
+              class="row-link home-case-title"
+              :title="item.title"
+              >{{ item.title }}</RouterLink
             ><small>{{ formatDate(item.updated_at || item.created_at) }}</small>
           </div>
           <StatusBadge :status="item.status" />
@@ -270,6 +454,84 @@ const summary = computed(() => {
   </div>
 </template>
 <style scoped>
+.welcome-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Four figures, each a door to the list it counts. Plain cells with a 1px line, no shadows or gradients. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.figure:first-child {
+  border-left: 0;
+}
+.figure:hover {
+  background: var(--surface-2);
+}
+.figure:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+.figure strong {
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.figure span {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.figure.warn strong {
+  color: var(--red-ink);
+}
+.agenda-more {
+  display: block;
+  width: 100%;
+  padding: 9px 18px;
+  border: 0;
+  border-top: 1px dashed var(--border);
+  background: none;
+  color: var(--teal-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.agenda-more:hover {
+  background: var(--surface-2);
+}
+@media (max-width: 760px) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .figure:nth-child(3) {
+    border-left: 0;
+  }
+  .figure:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+}
 .home-aside {
   align-content: start;
 }

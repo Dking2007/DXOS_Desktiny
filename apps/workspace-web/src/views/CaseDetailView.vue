@@ -501,6 +501,21 @@ watch(
   },
   { immediate: true },
 )
+// From the approvals inbox: "Duyệt" / "Trả lại" / "Từ chối" land here with that decision's confirmation open.
+let decideDone = false
+watch(
+  () => myTask.value,
+  (task) => {
+    const action = route.query.action
+    if (decideDone || !task || (action !== 'approve' && action !== 'return' && action !== 'reject')) return
+    decideDone = true
+    void router.replace({ query: { ...route.query, action: undefined } })
+    if (fillingIn.value) fill()
+    else if (action === 'approve') approve()
+    else if (offers.value.has(action)) ask(action)
+  },
+  { immediate: true },
+)
 function startEdit() {
   if (!detail.data.value) return
   editTitle.value = detail.data.value.title

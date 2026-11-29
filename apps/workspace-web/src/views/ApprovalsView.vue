@@ -2,14 +2,17 @@
 <!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <script setup lang="ts">
 import StepAnswerDialog from '../components/StepAnswerDialog.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
-  ArrowRight,
-  ClipboardCheck,
+  Check,
   ChevronRight,
+  ExternalLink,
+  Paperclip,
   RefreshCw,
+  RotateCcw,
+  Search,
   UserRoundCheck,
 } from 'lucide-vue-next'
 import { api } from '../api'
@@ -19,7 +22,8 @@ import { confirmDiscard } from '../ui/unsaved'
 import { delegationProblem } from '../components/workForms'
 import { errorText, formatDate, queryString } from '@dx/web-shared/api.ts'
 import type { Page } from '@dx/web-shared/api.ts'
-import type { ApprovalTask, User } from '@dx/web-shared/types.ts'
+import type { ApprovalTask, CaseDetail, User } from '@dx/web-shared/types.ts'
+import SchemaForm from '@dx/web-shared/components/SchemaForm.vue'
 import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import StatusBadge from '@dx/web-shared/components/StatusBadge.vue'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
@@ -150,6 +154,61 @@ const tasks = useQuery({
 function stepLate(task: { due_at?: string | null; state?: string; status?: string }) {
   return !!task.due_at && new Date(task.due_at).getTime() < Date.now() && (task.state || task.status) === 'pending'
 }
+// Inbox and reading pane side by side: pick a row on the left, read the dossier on the right, decide, move on.
+const search = ref('')
+const lateOnly = ref(false)
+const pending = computed(() => tasks.data.value?.items ?? [])
+const lateCount = computed(() => pending.value.filter(stepLate).length)
+const shown = computed(() => {
+  const words = search.value.trim().toLowerCase()
+  return pending.value.filter(
+    (task) =>
+      (!lateOnly.value || stepLate(task)) &&
+      (!words ||
+        `${task.case_title ?? ''} ${codeOf(task)} ${task.label ?? ''}`
+          .toLowerCase()
+          .includes(words)),
+  )
+})
+const selectedId = ref<string | null>(null)
+const selected = computed(
+  () =>
+    shown.value.find((task) => task.id === selectedId.value) ??
+    shown.value[0] ??
+    null,
+)
+watch(shown, (list) => {
+  if (!list.some((task) => task.id === selectedId.value))
+    selectedId.value = list[0]?.id ?? null
+})
+function codeOf(task: ApprovalTask) {
+  if (task.case_id)
+    return task.case_number
+      ? `HS-${String(task.case_number).padStart(6, '0')}`
+      : ''
+  return task.subject?.type === 'post' ? 'Bài viết' : 'Công việc'
+}
+/** Arrow keys walk the list the way a mail inbox does. */
+function move(step: number) {
+  const list = shown.value
+  const index = list.findIndex((task) => task.id === selected.value?.id)
+  const next = list[Math.min(list.length - 1, Math.max(0, index + step))]
+  if (!next) return
+  selectedId.value = next.id
+  document.getElementById(`approval-${next.id}`)?.focus()
+}
+const preview = useQuery({
+  queryKey: computed(() => ['cases', 'detail', selected.value?.case_id]),
+  queryFn: () => api.request<CaseDetail>(`/cases/${selected.value!.case_id}`),
+  enabled: computed(() => !!selected.value?.case_id),
+  staleTime: 30_000,
+})
+const offers = computed(
+  () => new Set(selected.value?.options ?? ['approve', 'return', 'reject']),
+)
+const fillingIn = computed(() =>
+  ['input', 'acknowledge'].includes(String(selected.value?.kind)),
+)
 const answering = ref<ApprovalTask | null>(null)
 async function answered() {
   answering.value = null
@@ -183,72 +242,179 @@ async function answered() {
       @retry="tasks.refetch()"
       ><RouterLink to="/cases" class="button small secondary">Xem tất cả hồ sơ</RouterLink></StatePanel
     >
-    <div v-if="tasks.data.value?.items.length" class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Hồ sơ</th>
-            <th>Bước xử lý</th>
-            <th>Thời gian nhận</th>
-            <th>Hạn xử lý</th>
-            <th>Trạng thái</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="task in tasks.data.value.items" :key="task.id">
-            <td>
-              <div class="primary-cell">
-                <span class="file-icon"><ClipboardCheck :size="20" /></span>
-                <div>
-                  <RouterLink
-                    v-if="task.case_id"
-                    class="row-link approval-title"
-                    :to="`/cases/${task.case_id}`"
-                    :title="task.case_title || ''"
-                    >{{ task.case_title || 'Hồ sơ cần phê duyệt' }}</RouterLink
-                  >
-                  <RouterLink
-                    v-else-if="task.subject?.link"
-                    class="row-link approval-title"
-                    :to="task.subject.link"
-                    :title="task.case_title || ''"
-                    >{{ task.case_title }}</RouterLink
-                  >
-                  <span v-else class="approval-title">{{ task.case_title }}</span>
-                  <small v-if="!task.case_id || task.case_number" class="mono">{{
-                    task.case_id
-                      ? `HS-${String(task.case_number).padStart(6, '0')}`
-                      : task.subject?.type === 'post'
-                        ? 'Bài viết'
-                        : 'Công việc'
-                  }}</small
-                  ><small v-if="task.on_behalf_of" class="delegated-note"
-                    ><UserRoundCheck :size="12" /> Duyệt thay {{ task.on_behalf_of }}</small
-                  >
-                </div>
-              </div>
-            </td>
-            <td>{{ task.label || task.step_label || 'Phê duyệt' }}</td>
-            <td class="muted nowrap">{{ formatDate(task.created_at, true) }}</td>
-            <td class="nowrap" :class="{ 'overdue-text': stepLate(task) }">
-              {{ task.due_at ? formatDate(task.due_at, true) : '—' }}<template v-if="stepLate(task)"> · quá hạn</template>
-            </td>
-            <td>
-              <StatusBadge :status="task.status || task.state || 'pending'" />
-            </td>
-            <td>
+    <div v-if="pending.length" class="inbox">
+      <div class="inbox-list">
+        <div class="inbox-tools">
+          <label class="search-box"
+            ><Search :size="16" /><input
+              v-model="search"
+              type="search"
+              placeholder="Tìm trong hộp duyệt…"
+              aria-label="Tìm hồ sơ cần duyệt"
+          /></label>
+          <label class="late-toggle" :class="{ on: lateOnly }"
+            ><input v-model="lateOnly" type="checkbox" />Quá hạn
+            <span class="count">{{ lateCount }}</span></label
+          >
+        </div>
+        <p v-if="!shown.length" class="muted inbox-empty">
+          Không có hồ sơ khớp bộ lọc.
+        </p>
+        <ul
+          role="listbox"
+          aria-label="Hồ sơ chờ bạn quyết định"
+          @keydown.down.prevent="move(1)"
+          @keydown.up.prevent="move(-1)"
+        >
+          <li v-for="task in shown" :key="task.id">
+            <button
+              :id="`approval-${task.id}`"
+              type="button"
+              role="option"
+              class="inbox-row"
+              :class="{
+                active: selected?.id === task.id,
+                late: stepLate(task),
+              }"
+              :aria-selected="selected?.id === task.id"
+              @click="selectedId = task.id"
+            >
+              <span class="row-top"
+                ><span class="mono">{{ codeOf(task) }}</span
+                ><span
+                  class="row-due"
+                  :class="{ 'overdue-text': stepLate(task) }"
+                  >{{
+                    task.due_at
+                      ? (stepLate(task) ? 'Quá hạn ' : 'Hạn ') +
+                        formatDate(task.due_at)
+                      : formatDate(task.created_at)
+                  }}</span
+                ></span
+              >
+              <strong class="row-title">{{
+                task.case_title || 'Hồ sơ cần phê duyệt'
+              }}</strong>
+              <span class="row-step"
+                >{{ task.label || task.step_label || 'Phê duyệt'
+                }}<template v-if="task.on_behalf_of">
+                  · thay {{ task.on_behalf_of }}</template
+                ></span
+              >
+            </button>
+          </li>
+        </ul>
+      </div>
+      <article v-if="selected" class="inbox-pane" aria-live="polite">
+        <header class="pane-head">
+          <div>
+            <small class="mono"
+              >{{ codeOf(selected)
+              }}<template v-if="preview.data.value">
+                · {{ preview.data.value.form.name }}</template
+              ></small
+            >
+            <h2>{{ selected.case_title || 'Hồ sơ cần phê duyệt' }}</h2>
+            <p class="muted">
+              {{ selected.label || selected.step_label || 'Phê duyệt'
+              }}<template v-if="preview.data.value?.owner_name">
+                · lập bởi {{ preview.data.value.owner_name }}</template
+              ><template v-if="selected.due_at">
+                ·
+                <span :class="{ 'overdue-text': stepLate(selected) }"
+                  >hạn {{ formatDate(selected.due_at, true) }}</span
+                ></template
+              >
+            </p>
+            <p v-if="selected.on_behalf_of" class="delegated-note">
+              <UserRoundCheck :size="13" /> Bạn duyệt thay
+              {{ selected.on_behalf_of }}
+            </p>
+          </div>
+        </header>
+        <div class="pane-actions">
+          <template v-if="selected.case_id">
+            <template v-if="fillingIn">
               <RouterLink
-                v-if="task.case_id"
-                :to="`/cases/${task.case_id}`"
+                :to="`/cases/${selected.case_id}?action=approve`"
+                class="button small"
+                ><Check :size="15" />{{
+                  selected.kind === 'acknowledge'
+                    ? 'Xác nhận đã đọc'
+                    : 'Nhập thông tin'
+                }}</RouterLink
+              >
+            </template>
+            <template v-else>
+              <RouterLink
+                v-if="offers.has('approve')"
+                :to="`/cases/${selected.case_id}?action=approve`"
+                class="button small"
+                ><Check :size="15" />{{
+                  selected.kind === 'opinion' ? 'Đồng ý' : 'Duyệt'
+                }}</RouterLink
+              ><RouterLink
+                v-if="offers.has('return')"
+                :to="`/cases/${selected.case_id}?action=return`"
                 class="button secondary small"
-                >Xem hồ sơ <ArrowRight :size="15"
-              /></RouterLink>
-              <button v-else class="button secondary small" @click="answering = task">Xử lý</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+                ><RotateCcw :size="14" />Trả lại</RouterLink
+              ><RouterLink
+                v-if="offers.has('reject')"
+                :to="`/cases/${selected.case_id}?action=reject`"
+                class="button secondary small danger-text"
+                >{{
+                  selected.kind === 'opinion' ? 'Không đồng ý' : 'Từ chối'
+                }}</RouterLink
+              >
+            </template>
+            <RouterLink
+              :to="`/cases/${selected.case_id}`"
+              class="button ghost small pane-open"
+              ><ExternalLink :size="14" />Mở đầy đủ</RouterLink
+            >
+          </template>
+          <button v-else class="button small" @click="answering = selected">
+            Xử lý
+          </button>
+        </div>
+        <p v-if="selected.instructions" class="pane-note">
+          {{ selected.instructions }}
+        </p>
+        <template v-if="selected.case_id">
+          <StatePanel
+            :loading="preview.isPending.value"
+            :error="preview.error.value"
+            :rows="5"
+            compact
+            @retry="preview.refetch()"
+          />
+          <template v-if="preview.data.value">
+            <SchemaForm
+              class="pane-form"
+              :model-value="preview.data.value.payload"
+              :fields="preview.data.value.form.fields"
+              readonly
+            />
+            <div v-if="preview.data.value.files?.length" class="pane-files">
+              <h3>Tài liệu kèm ({{ preview.data.value.files.length }})</h3>
+              <RouterLink
+                v-for="file in preview.data.value.files"
+                :key="file.id"
+                :to="`/cases/${selected.case_id}?tab=files`"
+                class="pane-file"
+                ><Paperclip :size="14" />{{ file.name }}</RouterLink
+              >
+            </div>
+          </template>
+        </template>
+        <p v-else class="muted">
+          Yêu cầu này gắn với một
+          {{ selected.subject?.type === 'post' ? 'bài viết' : 'công việc' }}.
+          <RouterLink v-if="selected.subject?.link" :to="selected.subject.link"
+            >Mở để xem</RouterLink
+          >
+        </p>
+      </article>
     </div>
     <div v-if="tasks.data.value?.has_more || cursor" class="pagination">
       <button
@@ -395,15 +561,170 @@ async function answered() {
   display: grid;
   gap: 4px;
 }
-.approval-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
+/* A mail-style inbox: a narrow list and a reading pane, separated by a single line. */
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  min-height: 560px;
+  border-top: 1px solid var(--border);
 }
-.nowrap {
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+.inbox-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.inbox-tools .search-box {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+}
+.late-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13.5px;
   white-space: nowrap;
+  cursor: pointer;
+}
+.late-toggle.on {
+  border-color: var(--red-line);
+  background: var(--red-soft);
+  color: var(--red-ink);
+}
+.late-toggle .count {
+  font-weight: 600;
+}
+.inbox-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 72vh;
+  overflow-y: auto;
+}
+.inbox-empty {
+  padding: 16px;
+}
+.inbox-row {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 14px 11px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-row:hover {
+  background: var(--surface-2);
+}
+.inbox-row.active {
+  background: var(--surface-3);
+  box-shadow: inset 3px 0 0 var(--teal-ink);
+}
+.inbox-row.late:not(.active) {
+  box-shadow: inset 3px 0 0 var(--red-ink);
+}
+.inbox-row:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+.row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.row-title,
+.row-step {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-title {
+  font-size: 14.5px;
+}
+.row-step {
+  color: var(--muted);
+  font-size: 13px;
+}
+.inbox-pane {
+  min-width: 0;
+  padding: 20px 24px 28px;
+}
+.pane-head h2 {
+  margin: 4px 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.pane-head p {
+  margin: 0;
+}
+.pane-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.pane-open {
+  margin-left: auto;
+}
+.danger-text {
+  color: var(--red-ink);
+}
+.pane-note {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--amber-ink);
+  background: var(--amber-soft);
+  font-size: 14px;
+}
+.pane-files {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+}
+.pane-files h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+.pane-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal-ink);
+  font-size: 14px;
+}
+/* On a phone there is no room for two panes: a row opens the dossier itself. */
+@media (max-width: 900px) {
+  .inbox {
+    grid-template-columns: 1fr;
+  }
+  .inbox-list {
+    border-right: 0;
+  }
+  .inbox-pane {
+    border-top: 1px solid var(--border);
+  }
 }
 </style>

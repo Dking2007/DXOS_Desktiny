@@ -1084,3 +1084,62 @@ def test_dossier_list_says_who_it_waits_for(world):
     current[0] = actors["staff"]
     waiting = client.get("/workspace/v1/cases").json()["items"][0]["waiting_on"]
     assert [(w["name"], w["label"]) for w in waiting] == [("Trưởng phòng A", "Trưởng phòng")]
+
+
+def test_case_list_filters_sorts_counts_and_pages(world):
+    """A long dossier list is worked through filters, a sort and pages, with the totals shown beside them."""
+    client, _, _, _, _, actors, current, users, _ = world
+    form = make_form(world)
+    current[0] = actors["manager"]
+    other = client.post("/workspace/v1/forms", json={
+        "name": "Đề nghị mua sắm", "fields": [{"key": "reason", "label": "Nội dung", "type": "textarea"}],
+        "approval_steps": [{"label": "Trưởng phòng", "resolver": "user", "user_id": users["manager"]}],
+    }).json()
+
+    made = []
+
+    def create(title, form_id, who="staff", **extra):
+        current[0] = actors[who]
+        payload = {"reason": "x", "amount": 1} if form_id == form["id"] else {"reason": "x"}
+        body = {"title": title, "form_id": form_id, "payload": payload, "file_ids": [], **extra}
+        response = client.post("/workspace/v1/cases", json=body, headers={"Idempotency-Key": f"c-{len(made)}"})
+        made.append(title)
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    create("Bình thường", form["id"])
+    create("Khẩn quá hạn", form["id"], priority="urgent", due_at="2026-01-01T00:00:00Z")
+    create("Cao còn hạn", form["id"], priority="high", due_at="2099-01-01T00:00:00Z")
+    create("Mua máy in", other["id"])
+    create("Của trưởng phòng", form["id"], who="manager")
+
+    current[0] = actors["manager"]
+    listed = lambda **q: client.get("/workspace/v1/cases", params=q).json()  # noqa: E731
+    everything = listed()
+    assert everything["total"] == 5 and len(everything["items"]) == 5
+    assert listed(form_id=other["id"])["total"] == 1
+    assert [c["title"] for c in listed(mine=True)["items"]] == ["Của trưởng phòng"]
+    assert listed(owner_id=users["staff"])["total"] == 4
+    assert [c["title"] for c in listed(overdue=True)["items"]] == ["Khẩn quá hạn"]
+    assert [c["title"] for c in listed(priority="high")["items"]] == ["Cao còn hạn"]
+    assert [c["title"] for c in listed(sort="-priority")["items"]][:2] == ["Khẩn quá hạn", "Cao còn hạn"]
+    assert [c["title"] for c in listed(sort="due")["items"]][:2] == ["Khẩn quá hạn", "Cao còn hạn"]  # no due date last
+    assert [c["title"] for c in listed(sort="title")["items"]][0] == "Bình thường"
+    first = listed(limit=2, sort="number")
+    second = client.get("/workspace/v1/cases", params={"limit": 2, "sort": "number", "cursor": first["next_cursor"]}).json()
+    assert first["total"] == second["total"] == 5 and first["has_more"]
+    assert {c["id"] for c in first["items"]}.isdisjoint({c["id"] for c in second["items"]})
+
+    summary = client.get("/workspace/v1/cases/summary").json()
+    assert summary["counts"]["all"] == 5 and summary["counts"]["draft"] == 5
+    assert summary["counts"]["overdue"] == 1 and summary["counts"]["mine"] == 1
+    assert [(f["name"], f["count"]) for f in summary["forms"]] == [("Đề nghị công tác", 4), ("Đề nghị mua sắm", 1)]
+    assert {o["id"] for o in summary["owners"]} == {users["staff"], users["manager"]}
+    # Counts follow the filters; the facets stay whole so the other choices remain visible.
+    narrowed = client.get("/workspace/v1/cases/summary", params={"form_id": other["id"]}).json()
+    assert narrowed["counts"]["all"] == 1 and len(narrowed["forms"]) == 2
+
+    # Someone who may not see these dossiers gets none of them, and no names in the facets.
+    current[0] = actors["outsider"]
+    assert client.get("/workspace/v1/cases").json()["total"] == 0
+    assert client.get("/workspace/v1/cases/summary").json()["owners"] == []

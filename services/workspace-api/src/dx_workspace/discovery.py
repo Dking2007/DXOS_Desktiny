@@ -413,6 +413,10 @@ def build_router(app):
         for row in people.values():
             person = db.get(m.User, row["assignee_id"]) if row["assignee_id"] else None
             row["display_name"] = person.display_name if person else "Chờ phân công"
+            # Which unit the person sits in, so the report can be narrowed to one department.
+            dept = db.get(m.Department, person.department_id) if person and person.department_id else None
+            row["department_id"] = dept.id if dept else None
+            row["department_name"] = dept.name if dept else None
         cases = list(db.scalars(select(m.Case).where(case_filter(db, user))))
         case_status: dict[str, int] = {}
         for case in cases:
