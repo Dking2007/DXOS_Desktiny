@@ -34,6 +34,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+**MINOR**: tên cơ quan nhiều dòng trên trang đăng nhập (tính năng mới tương thích ngược), sửa bảo mật image dịch vụ
+(#74), các lỗi IT/OT và hồ dữ liệu từ review #47 (#50–#52), ONLYOFFICE chế độ chỉ xem (#66), plugin `vn-document-format`
+0.1.1 (#56). API và migration không đổi so với 0.5.1.
+
 ### Security
 - Nâng bản vá image dịch vụ sau khi tra NVD lúc tự rà soát (#74): PostgreSQL `17.12` (CVE-2026-14662, -14663),
   Keycloak `26.8.2` (nhiều CVE của dòng 26, ví dụ CVE-2026-15572), Valkey `8.1.12` (CVE-2026-56684, -63639,
@@ -294,7 +300,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.3.0...v0.4.0
