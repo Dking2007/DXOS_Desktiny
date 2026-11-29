@@ -38,7 +38,7 @@ const pyRows = [
   py('anyio', '4.15.1', 'MIT'),
   py('attrs', '26.1.0', 'MIT'), py('boto3', '1.40.44', 'Apache-2.0'), py('botocore', '1.40.76', 'Apache-2.0'),
   py('certifi', '2026.7.22', 'MPL-2.0'), py('cffi', '2.1.1', 'MIT'), py('click', '8.5.0', 'BSD-3-Clause'),
-  py('colorama', '0.4.6', 'BSD-3-Clause'), py('cryptography', '46.0.2', 'Apache-2.0 OR BSD-3-Clause'),
+  py('colorama', '0.4.6', 'BSD-3-Clause'), py('coverage', '7.17.5', 'Apache-2.0'), py('cryptography', '46.0.2', 'Apache-2.0 OR BSD-3-Clause'),
   py('docstring_parser', '0.18.0', 'MIT'), py('duckdb', '1.4.1', 'MIT'),
   py('fastapi', '0.118.0', 'MIT'), py('greenlet', '3.5.6', 'MIT AND PSF-2.0'), py('h11', '0.16.0', 'MIT'),
   py('httpcore', '1.0.9', 'BSD-3-Clause'), py('httpcore2', '2.16.0', 'BSD-3-Clause'), py('httptools', '0.9.0', 'MIT'),
