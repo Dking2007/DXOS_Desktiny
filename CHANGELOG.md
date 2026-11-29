@@ -37,6 +37,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ### Fixed
 - Trình soạn thảo ONLYOFFICE ở chế độ chỉ xem (tài liệu trong hồ sơ, tệp chỉ được chia sẻ quyền đọc) ghi "Chế độ chỉ xem"
   thay cho "Đang mở phiên chỉnh sửa" và không còn nhắc "Sau khi sửa xong…".
+- IT/OT: hai số đo đầu tiên của một thiết bị đến cùng lúc không còn tạo hai bản sao số (#50); bản sao số và schema
+  `device_twin` được khóa theo thiết bị trên PostgreSQL (`pg_advisory_xact_lock`).
 
 ## [0.5.1] - 2026-11-29
 
