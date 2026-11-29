@@ -488,7 +488,8 @@ Kịch bản demo 15 phút: [docs/demo.md](docs/demo.md).
 
 ## Demo
 
-Chưa có bản chạy trực tuyến; chạy theo [Dùng thử nhanh](#dùng-thử-nhanh).
+Bản chạy trực tuyến: <https://desktiny.cloud/>. Chạy trên máy: [Dùng thử nhanh](#dùng-thử-nhanh); kịch bản trình diễn
+15 phút: [docs/demo.md](docs/demo.md).
 
 <table>
   <tr>

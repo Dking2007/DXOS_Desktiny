@@ -496,7 +496,8 @@ no fixed passwords. Seed data is labelled synthetic data.
 
 ## Demo
 
-There is no online instance; follow [Quick start](#quick-start).
+Live instance: <https://desktiny.cloud/>. To run it locally: [Quick start](#quick-start); 15-minute walkthrough:
+[docs/demo.md](docs/demo.md) (Vietnamese).
 
 <table>
   <tr>
