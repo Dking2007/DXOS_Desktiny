@@ -35,6 +35,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Fixed
+- Compose đọc `COOKIE_SECURE` từ `.env` (`${COOKIE_SECURE:-false}`) như `.env.example` và `bootstrap.py` đã ghi;
+  trước đây ghi cứng `"false"` nên bản triển khai HTTPS phải sửa tay `compose.yaml`.
 - Gateway giữ `X-Forwarded-Proto` do reverse proxy phía trước gửi vào (Caddy, Traefik, cân bằng tải) thay vì ghi
   đè bằng `http`; trước đây ONLYOFFICE sau proxy TLS tạo địa chỉ `http://` và trình duyệt chặn (Mixed Content).
 - Trình soạn thảo ONLYOFFICE ở chế độ chỉ xem (tài liệu trong hồ sơ, tệp chỉ được chia sẻ quyền đọc) ghi "Chế độ chỉ xem"
