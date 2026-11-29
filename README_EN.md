@@ -379,8 +379,8 @@ simulated. **Compatibility:** the Expansion Pack (not released yet; the first re
 or later; the sensor-to-incident flow and the intake register linking dossiers need fixes waiting for 0.5.0.
 
 <p align="center">
-  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Two images side by side: the default look and the look after installing the one-stop pack"><br>
-  <sub>The same Desktiny before and after installing the “commune one-stop” pack: colours, terms, menus and processes follow the business</sub>
+  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Numbered comparison: home, case detail and sign-in page before and after installing the commune one-stop pack, orange boxes mark each difference"><br>
+  <sub>Before and after installing the “commune one-stop” pack: 8 numbered differences (agency name and logo, terms, hidden menu item, Apps section added by plugins, colour, plugin buttons and tabs on the case, Incoming register panel) plus the pack’s own sign-in page. Labels are in Vietnamese.</sub>
 </p>
 
 <table>
@@ -498,27 +498,27 @@ There is no online instance; follow [Quick start](#quick-start).
 <table>
   <tr>
     <th width="50%">A staff member submits a case, the head of department approves, the log records it</th>
-    <th width="50%">An administrator draws a new process and test-runs it</th>
+    <th width="50%">An administrator opens a process on the canvas: zoom, pan, select a step</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-trinh-duyet.gif" width="100%" alt="Animation: create a case, submit, sign in as head of department, approve, view history"></td>
-    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Animation: drag approval and condition steps on the canvas, test-run with sample data"></td>
+    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Animation: open the marital-status certificate process on the canvas, zoom in, pan and select a step to see its settings"></td>
   </tr>
   <tr>
-    <th>Switch the theme pack: the whole app turns into one-stop or HR</th>
+    <th>Switch the theme pack: default Desktiny becomes one-stop, HR, records office</th>
     <th>A citizen applies online, the one-stop desk receives it</th>
   </tr>
   <tr>
-    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Animation: pick a theme pack in Administration; colours, terms and menus change to one-stop, then HR"></td>
+    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Animation: the home page in the default look, then switched to the commune one-stop, company HR and records office packs"></td>
     <td><img src="docs/media/gif-cong-dan-nop.gif" width="100%" alt="Animation: fill in the online application form, the case appears in the intake register"></td>
   </tr>
   <tr>
     <th>A device crosses a threshold; a flow opens an incident case</th>
-    <th>Staff update a task on a phone</th>
+    <th>A department head checks tasks on a phone</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-canh-bao-cam-bien.gif" width="100%" alt="Animation: a sensor reading crosses the threshold, the plugin logs an incident and a flow creates an incident case"></td>
-    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Animation: open a task on a phone and update its progress"></td>
+    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Animation: on a phone, open the home page, the task list, then one task"></td>
   </tr>
 </table>
 
