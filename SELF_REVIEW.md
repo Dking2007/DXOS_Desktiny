@@ -74,7 +74,14 @@ trong CI. Điểm cần chú ý:
 - Release: `v0.1.0` (chỉ tag), `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0`, **`v0.5.0` (Latest, có SBOM)**, giữ ngày đăng gốc, số đánh
   lại theo SemVer ngày 28/11 (bảng đối chiếu tag cũ ở CHANGELOG). Mỗi bản kèm `.tar.gz` và `SHA256SUMS`.
 - Bug tracker: 32 issue; 29/11 đóng 9 issue đã xong hoặc lỗi thời kèm lý do, gom việc còn mở vào milestone nộp bài, nhãn theo loại việc; 21 PR đã merge (29/11, API GitHub).
-- **Chưa kiểm**: chạy lại từ đầu trên Ubuntu sạch theo `BUILD.md` từ tag mới; ScanCode; `make dist` từ `main`.
+- **Đã kiểm 29/11 (Release `v0.5.0`):** `BUILD.md` cách B trong container `ubuntu:24.04` sạch, từ tệp phát hành
+  `dxos-0.5.0.tar.gz` (`sha256sum -c SHA256SUMS` đạt): Python 3.13.18 (deadsnakes), Node 22.23.5, GNU Make 4.3;
+  `make venv deps`, `make build` (`apps/core-admin/dist`, `apps/workspace-web/dist`), `make test` (pytest 419 đạt,
+  3 bỏ qua; vitest 210/210), `make install PREFIX=/opt/desktiny`; xóa thư mục mã nguồn, `desktiny-migrate core` trên
+  PostgreSQL tạo 24 bảng, `dx_core` và `dx_workspace` báo 0.5.0, `uvicorn dx_core.main:app` chạy từ bản đã cài,
+  `/health/live` trả 200.
+- **Đã kiểm 29/11:** ONLYOFFICE `10.0.0.1` chạy thật (tạo, sửa, lưu phiên bản 2, mở lại), chi tiết `docs/acceptance.md`.
+- **Chưa kiểm**: ScanCode.
 
 ## 4. Rủi ro còn lại và cách xử lý
 
