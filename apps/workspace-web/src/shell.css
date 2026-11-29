@@ -178,13 +178,10 @@ kbd {
   font-size: 1rem;
 }
 .chip-row {
-  /* Never shrinks in the panel's column: with overflow-x set it could, and a long list squeezed it to half. */
-  flex: none;
   display: flex;
   gap: var(--space-2);
   padding: 0 16px 12px;
   overflow-x: auto;
-  overflow-y: hidden;
   border-bottom: 1px solid var(--border);
 }
 .chip {
@@ -1038,7 +1035,11 @@ main:focus {
   box-shadow: 0 -6px 18px #0f2a4112;
 }
 .notification-panel .chip-row {
+  /* Never shrinks in the panel's column: with overflow-x set it could, and a long list squeezed it to half.
+     Scoped here: .chip-row is shared with Home and the pack builder, where overflow-y: hidden clips focus rings. */
+  flex: none;
   flex-wrap: wrap;
+  overflow-y: hidden;
 }
 
 /* ---- Appearance ---- */
