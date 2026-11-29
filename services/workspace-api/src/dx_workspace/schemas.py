@@ -334,6 +334,11 @@ def validate_payload(form, payload):
     Returns the payload with defaults applied, which is what must be persisted: a field the
     client left out is stored with the value the form intends, not as absent.
     """
+    # The web form starts text-like fields at "" (apps/shared/src/forms.ts). For a date or a choice
+    # an empty string can never be valid, so a blank optional one means "not provided", the same
+    # as null; a required one still fails below with "là bắt buộc".
+    blank_is_absent = {field["key"] for field in form.fields if field["type"] in ("date", "select")}
+    payload = {key: value for key, value in payload.items() if not (value == "" and key in blank_is_absent)}
     filled = apply_defaults(form.fields, payload)
     # A blank optional field arrives as null (the web form starts numbers at null); it means
     # "not provided", which the schema expresses by omitting the key, not by a null value.

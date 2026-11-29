@@ -41,7 +41,7 @@ x-api-env: &api-env
   SMTP_TLS: ${SMTP_TLS:-true}
   ASSISTANT_ALLOWED_HOSTS: ${ASSISTANT_ALLOWED_HOSTS:-}
   BROKER_URL: redis://broker:6379/0
-  COOKIE_SECURE: "false"
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
 
 # IT/OT: limits above which a device twin turns to alert, and the Core workflow opened for it.
 x-ot-env: &ot-env

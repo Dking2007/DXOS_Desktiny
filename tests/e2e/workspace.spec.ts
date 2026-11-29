@@ -3,6 +3,17 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function signIn(page: Page, username: string, password: string) {
+  // The welcome tour opens on the first visit of each browser profile (it is remembered in
+  // localStorage only) and Playwright starts every test with a fresh profile, so the tour would
+  // cover the buttons a test clicks. Treat it as already seen.
+  await page.addInitScript(() => {
+    const getItem = Storage.prototype.getItem
+    Storage.prototype.getItem = function (key: string) {
+      return key.startsWith('dx-workspace-tour-v1:')
+        ? '1'
+        : getItem.call(this, key)
+    }
+  })
   await page.goto('/login')
   await page.getByRole('button', { name: 'Đăng nhập bằng SSO' }).click()
   await page.locator('#username').fill(username)
@@ -53,6 +64,15 @@ test('seeded staff creates a dossier and sees a persisted revision', async ({
           ? '2026-10-18'
           : 'Nội dung kiểm thử',
     )
+  }
+  // A sector pack's form may also require a choice or a longer text (the Văn thư pack does).
+  const choices = page.locator('dialog .schema-form select[required]')
+  for (let index = 0; index < (await choices.count()); index++) {
+    await choices.nth(index).selectOption({ index: 1 })
+  }
+  const texts = page.locator('dialog .schema-form textarea[required]')
+  for (let index = 0; index < (await texts.count()); index++) {
+    await texts.nth(index).fill('Nội dung kiểm thử')
   }
   await page.getByRole('button', { name: 'Tạo bản nháp' }).click()
   await expect(page).toHaveURL(/\/cases\/[a-z0-9-]+/)

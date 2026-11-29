@@ -123,7 +123,9 @@ const SPECKS = [
 
     <section class="entry-card" aria-labelledby="entry-title">
       <p class="entry-org rise" style="--d: 0.15s">
-        <span>{{ brand.org ? brand.org.toLocaleUpperCase('vi') : 'VĂN PHÒNG ĐIỆN TỬ' }}</span>
+        <span v-if="brand.orgLines.length" class="entry-org-lines"
+          ><span v-for="(line, index) in brand.orgLines" :key="index">{{ line.toLocaleUpperCase('vi') }}</span></span
+        ><span v-else>VĂN PHÒNG ĐIỆN TỬ</span>
       </p>
 
       <div class="entry-emblem rise" style="--d: 0.3s" aria-hidden="true">
@@ -605,6 +607,12 @@ const SPECKS = [
 }
 .entry-org {
   font-size: clamp(11px, calc(var(--u) * 1.5), 15px);
+}
+/* Each line of a multi-line organisation name, centred between the same two hairlines. */
+.entry-org-lines {
+  display: grid;
+  gap: 0.45em;
+  text-align: center;
 }
 .entry-emblem {
   position: relative;

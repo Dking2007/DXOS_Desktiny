@@ -15,27 +15,39 @@ const root = path.join(__dirname, "..");
 const TW = 1440 / 25.4;
 const tw = (mm) => Math.round(mm * TW);
 
-function fakeRun(text, { font = "Times New Roman", sizeHp = 28, bold = false, color = null } = {}) {
+function fakeRun(text, { font = "Times New Roman", sizeHp = 28, bold = false, color = null, style = null } = {}) {
+  const textPr = {
+    GetFontFamily: () => font,
+    GetFontSize: () => sizeHp,
+    GetBold: () => bold,
+    GetColor: () => color,
+  };
+  if (style) textPr.GetStyle = () => style;
   return {
     GetClassType: () => "run",
     GetText: () => text,
-    GetTextPr: () => ({
-      GetFontFamily: () => font,
-      GetFontSize: () => sizeHp,
-      GetBold: () => bold,
-      GetColor: () => color,
-    }),
+    GetTextPr: () => textPr,
   };
 }
-function fakeParagraph(runs) {
+// Text properties as a style or the document defaults hold them: unset values are undefined.
+function fakeTextPr({ font, sizeHp } = {}) {
+  return { GetFontFamily: () => font, GetFontSize: () => sizeHp };
+}
+function fakeStyle(props, basedOn = null) {
+  return { GetTextPr: () => fakeTextPr(props), GetBasedOn: () => basedOn };
+}
+// A run with no direct font or size, as GetTextPr() returns it when the style sets them.
+const plain = { font: null, sizeHp: null };
+function fakeParagraph(runs, { style } = {}) {
   return {
     GetClassType: () => "paragraph",
+    GetParaPr: () => ({ GetStyle: () => style }),
     GetText: () => runs.map((r) => r.GetText()).join(""),
     GetElementsCount: () => runs.length,
     GetElement: (i) => runs[i],
   };
 }
-function fakeApi(paragraphs, { margins = true, fail = false } = {}) {
+function fakeApi(paragraphs, { margins = true, fail = false, defaultStyle, defaultTextPr } = {}) {
   const section = { GetPageWidth: () => tw(210), GetPageHeight: () => tw(297) };
   // Editors up to 8.3.3 have no margin getters at all.
   if (margins)
@@ -52,8 +64,12 @@ function fakeApi(paragraphs, { margins = true, fail = false } = {}) {
     // A table or other non-paragraph block must be skipped, not crash the reader.
     GetElement: (i) => (i < paragraphs.length ? paragraphs[i] : { GetClassType: () => "table" }),
   };
+  if (defaultStyle !== undefined) doc.GetDefaultStyle = (type) => (type === "paragraph" ? defaultStyle : null);
+  if (defaultTextPr !== undefined) doc.GetDefaultTextPr = () => defaultTextPr;
   return { GetDocument: () => doc };
 }
+
+const pick = (run) => [run.fontFamily, run.sizeHp];
 
 function load(lang, fakeParagraphs, apiOptions) {
   const elements = {};
@@ -116,6 +132,66 @@ test("an editor without margin getters still reads the document and says margins
   assert.equal(model.sections[0].marginLeftTw, undefined);
   assert.match(elements.summary.textContent, /Errors: 0, warnings: 0, notes: 1/);
   assert.ok(elements.findings.children[0].textContent.includes("margins were not checked"));
+});
+
+test("font and size set only in styles are resolved, not read as 0 pt (#56)", () => {
+  const title = fakeStyle({ sizeHp: 26 }, fakeStyle({ font: "Times New Roman" }));
+  const { model, elements } = load("vi-VN", [
+    fakeParagraph([fakeRun("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", { ...plain, bold: true })], { style: title }),
+    fakeParagraph([fakeRun("Độc lập - Tự do - Hạnh phúc", { ...plain, bold: true })], { style: fakeStyle({ sizeHp: 28 }) }),
+  ], { defaultTextPr: fakeTextPr({ font: "Times New Roman", sizeHp: 24 }) });
+  assert.equal(model.paragraphs[0].runs[0].sizeHp, 26, "paragraph style");
+  assert.equal(model.paragraphs[0].runs[0].fontFamily, "Times New Roman", "base of the paragraph style");
+  assert.equal(model.paragraphs[1].runs[0].sizeHp, 28);
+  assert.equal(elements.summary.textContent, "Không phát hiện lỗi thể thức.");
+});
+
+test("inherited values follow the order run, run style, paragraph style, default style, document defaults", () => {
+  const defaults = fakeTextPr({ font: "Document Default", sizeHp: 20 });
+  const read = (run, paragraphStyle, options = {}) =>
+    load("en-US", [fakeParagraph([run], { style: paragraphStyle })], { defaultTextPr: defaults, ...options })
+      .model.paragraphs[0].runs[0];
+  const paraStyle = fakeStyle({ font: "Para Style", sizeHp: 22 });
+  const runStyle = fakeStyle({ font: "Run Style", sizeHp: 24 });
+
+  assert.deepEqual(pick(read(fakeRun("x", { font: "Direct", sizeHp: 26, style: runStyle }), paraStyle)), ["Direct", 26]);
+  assert.deepEqual(pick(read(fakeRun("x", { ...plain, style: runStyle }), paraStyle)), ["Run Style", 24]);
+  assert.deepEqual(pick(read(fakeRun("x", plain), paraStyle)), ["Para Style", 22]);
+  assert.deepEqual(pick(read(fakeRun("x", plain), null, { defaultStyle: fakeStyle({ sizeHp: 18 }) })), ["Document Default", 18]);
+  assert.deepEqual(pick(read(fakeRun("x", plain), null)), ["Document Default", 20]);
+  // Each source fills in only what the nearer ones leave unset.
+  assert.deepEqual(pick(read(fakeRun("x", { ...plain, sizeHp: 30 }), fakeStyle({ font: "Para Style" }))), ["Para Style", 30]);
+});
+
+test("a style chain that loops or an editor without style getters does not hang or crash", () => {
+  const looping = { GetTextPr: () => fakeTextPr({}), GetBasedOn: () => looping };
+  const { model, elements } = load("en-US", [fakeParagraph([fakeRun("Nội dung", plain)], { style: looping })]);
+  assert.deepEqual(pick(model.paragraphs[0].runs[0]), [null, null]);
+  const texts = elements.findings.children.map((c) => c.textContent);
+  assert.equal(texts.some((t) => /\b0 pt\b/.test(t)), false, texts.join("\n"));
+  assert.ok(texts.some((t) => t.includes("font size of 1 text runs could not be determined")), texts.join("\n"));
+
+  const bare = fakeParagraph([fakeRun("Nội dung", plain)]);
+  delete bare.GetParaPr;
+  assert.deepEqual(pick(load("en-US", [bare]).model.paragraphs[0].runs[0]), [null, null]);
+});
+
+test("ONLYOFFICE 10 has no ApiStyle.GetBasedOn: a style's unknown base is skipped, never guessed from the defaults", () => {
+  // Measured in Document Server 10.0.0.1 (docbuilder): GetTextPr exists on styles, GetBasedOn does not.
+  const style = (props, name) => ({ GetTextPr: () => fakeTextPr(props), GetName: () => name });
+  const normal = style({}, "Normal");
+  const defaults = fakeTextPr({ font: "Arial", sizeHp: 22 });
+  const read = (paragraphStyle, run = fakeRun("x", plain)) =>
+    load("en-US", [fakeParagraph([run], { style: paragraphStyle })], { defaultStyle: normal, defaultTextPr: defaults })
+      .model.paragraphs[0].runs[0];
+
+  // "Tiêu ngữ" sets only the size and is based on a Times New Roman style the API cannot reach.
+  assert.deepEqual(pick(read(style({ sizeHp: 28 }, "Tieu ngu"))), [null, 28]);
+  // The default paragraph style has no base, so the document defaults do apply.
+  assert.deepEqual(pick(read(null)), ["Arial", 22]);
+  assert.deepEqual(pick(read(style({}, "Normal"))), ["Arial", 22]);
+  // A character style with an unknown base stops the lookup too.
+  assert.deepEqual(pick(read(null, fakeRun("x", { ...plain, style: style({ sizeHp: 26 }, "Nhan manh") }))), [null, 26]);
 });
 
 test("a failure inside the editor is shown as an error, never as a clean result", () => {

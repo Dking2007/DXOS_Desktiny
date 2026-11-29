@@ -18,7 +18,7 @@
   <a href="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Dking2007/DXOS_Desktiny?label=version"></a>
   <a href="https://api.reuse.software/info/github.com/Dking2007/DXOS_Desktiny"><img alt="REUSE" src="https://api.reuse.software/badge/github.com/Dking2007/DXOS_Desktiny"></a>
-  <a href="https://desktiny.cloud/"><img alt="Live instance desktiny.cloud" src="https://img.shields.io/website?url=https%3A%2F%2Fdesktiny.cloud%2Fhealth&label=desktiny.cloud&up_message=online&down_message=offline"></a>
+  <a href="https://desktiny.cloud/"><img alt="Live instance desktiny.cloud" src="https://img.shields.io/website?url=https%3A%2F%2Fdesktiny.cloud%2Fidentity%2Frealms%2Fdx%2F.well-known%2Fopenid-configuration&label=desktiny.cloud&up_message=online&down_message=offline"></a>
 </p>
 
 <p align="center">
@@ -499,6 +499,18 @@ no fixed passwords. Seed data is labelled synthetic data.
 Live instance: <https://desktiny.cloud/>. To run it locally: [Quick start](#quick-start); 15-minute walkthrough:
 [docs/demo.md](docs/demo.md) (Vietnamese).
 
+**Accounts:** judges use `staff` (staff member), `manager` (head of department), `director` (management, sees Reports).
+Passwords come with the submission and are not in the repository. The live instance has its own passwords, different
+from every development machine.
+
+| On the live instance | Available | Not available (run on the demo machine or your own) |
+|---|---|---|
+| Digital office | Cases, approvals, tasks, document store, chat, news feed; synthetic data of a fictional company | Keycloak admin console (blocked from the Internet) |
+| Editing | ONLYOFFICE Document Server 10.0.0.1 (DOCX, XLSX, PPTX) | |
+| Expansions | *Records office* pack with the Document register, Incoming register, Signing (simulated), Deadline plugins | *Commune one-stop*, *HR*, *Operations* packs |
+| Four principles | | `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit` (profile `ot`), malware scanning (profile `security`) |
+| AI assistant | | Off by default; no model is bundled |
+
 <table>
   <tr>
     <th width="50%">A staff member submits a case, the head of department approves, the log records it</th>
@@ -601,7 +613,9 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
 ## Limitations
 
 - **Pilot:** the Compose setup is a development configuration, not production; no performance or RPO/RTO commitment
-  until measured.
+  until measured. The live instance runs this configuration behind a TLS reverse proxy: Keycloak is still
+  `start-dev` (realm `dx` set to `sslRequired: external`), the Keycloak admin console is blocked from the Internet,
+  and the records-office plugins run on port 8443 as a separate origin.
 - **One organisation** per deployment; no multi-tenant SaaS, no support for one person in several units.
 - **No legally valid digital signature.** Approval rights and the audit log do not replace one; the Digital signature
   plugin in the One-stop pack is simulated.

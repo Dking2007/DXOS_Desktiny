@@ -47,11 +47,20 @@ export const STOCK_LOGO = '/logo.svg'
 export const appearance = ref<AppearanceLook | null>(null)
 export const appearancePack = ref<string | null>(null)
 
-export const brand = computed(() => ({
-  name: appearance.value?.app_name || 'Desktiny',
-  org: appearance.value?.org_name || '',
-  logo: appearance.value?.logo_url || null,
-}))
+export const brand = computed(() => {
+  // The organisation name may span lines (a contest above the team's name): the sign-in page shows
+  // each line on its own, everywhere else they read as one name joined by " · ".
+  const orgLines = (appearance.value?.org_name || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  return {
+    name: appearance.value?.app_name || 'Desktiny',
+    org: orgLines.join(' · '),
+    orgLines,
+    logo: appearance.value?.logo_url || null,
+  }
+})
 
 // ---- Colours and contrast (mirrors DEFAULT_COLORS / CONTRAST_PAIRS in packs.py) ----
 

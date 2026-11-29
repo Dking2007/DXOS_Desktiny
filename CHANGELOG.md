@@ -34,7 +34,23 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- Tên cơ quan của gói giao diện viết được nhiều dòng (xuống dòng trong ô *Tên cơ quan*): trang đăng nhập hiện mỗi
+  dòng một hàng giữa hai đường kẻ, nơi khác nối bằng " · ".
+
+### Changed
+- README mục Demo ghi tài khoản cho ban giám khảo và những gì có, không có trên bản trực tuyến; huy hiệu
+  desktiny.cloud và lệnh kiểm trong `docs/tu-ra-soat/KICH_BAN.md` gọi `/identity/realms/dx/.well-known/openid-configuration`
+  thay cho `/health` (trang web trả `/health` nên API chết vẫn báo đang chạy).
 ### Fixed
+- Compose đọc `COOKIE_SECURE` từ `.env` (`${COOKIE_SECURE:-false}`) như `.env.example` và `bootstrap.py` đã ghi;
+  trước đây ghi cứng `"false"` nên bản triển khai HTTPS phải sửa tay `compose.yaml`.
+- Gateway giữ `X-Forwarded-Proto` do reverse proxy phía trước gửi vào (Caddy, Traefik, cân bằng tải) thay vì ghi
+  đè bằng `http`; trước đây ONLYOFFICE sau proxy TLS tạo địa chỉ `http://` và trình duyệt chặn (Mixed Content).
+- Ô ngày hoặc ô chọn không bắt buộc để trống không còn chặn tạo hồ sơ (`ngay_van_ban: '' is not a 'date'`); chuỗi rỗng
+  của hai loại ô này được coi là chưa nhập, ô bắt buộc vẫn báo "là bắt buộc".
+- E2E: coi hướng dẫn lần đầu đã xem (Playwright mở hồ sơ trình duyệt mới mỗi lần nên hộp thoại hướng dẫn che nút
+  *Tạo hồ sơ*) và điền cả ô chọn, ô văn bản dài bắt buộc, để chạy được trên bản có gói ngành.
 - Trình soạn thảo ONLYOFFICE ở chế độ chỉ xem (tài liệu trong hồ sơ, tệp chỉ được chia sẻ quyền đọc) ghi "Chế độ chỉ xem"
   thay cho "Đang mở phiên chỉnh sửa" và không còn nhắc "Sau khi sửa xong…".
 - IT/OT: số đo bị broker MQTT gửi lại (QoS 1, cùng thời điểm, cùng giá trị) không còn tạo thêm phiên bản bản sao số
@@ -43,6 +59,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   `device_twin` được khóa theo thiết bị trên PostgreSQL (`pg_advisory_xact_lock`).
 - Hồ dữ liệu: lần xuất không còn sót dòng có cùng mốc với lần xuất trước hoặc dòng commit muộn mà mốc sớm hơn (#51);
   mỗi lần đọc lùi 5 phút trước mốc, dòng đã xuất được nhớ trong sự kiện phả hệ nên không xuất trùng.
+- Plugin ONLYOFFICE `vn-document-format` 0.1.1: đọc cỡ chữ và phông kế thừa từ style, không còn báo "Quốc hiệu 0 pt";
+  cỡ chữ không xác định được thì bỏ qua (#56).
 
 ## [0.5.1] - 2026-11-29
 

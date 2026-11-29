@@ -164,6 +164,48 @@ test("runs with unknown font are counted as info, not guessed", () => {
   assert.deepEqual(info.params, { runs: 1 });
 });
 
+test("sizes resolved from a style are checked like direct sizes (#56)", () => {
+  // plugin.js hands the checker the size it resolved through the style chain, so a
+  // style-sized document looks the same as a directly formatted one.
+  const doc = goodDocument();
+  doc.paragraphs[0] = paragraph("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", { sizeHp: 26, bold: true });
+  assert.deepEqual(checkDocument(doc).filter((f) => f.severity !== "info"), []);
+  doc.paragraphs[1] = paragraph("Độc lập - Tự do - Hạnh phúc", { sizeHp: 24, bold: true });
+  const motto = checkDocument(doc).find((f) => f.code === "motto_size");
+  assert.deepEqual(motto.params.sizes, [12]);
+});
+
+test("a run whose size cannot be determined is skipped, never reported as 0 pt (#56)", () => {
+  for (const missing of [null, undefined, NaN]) {
+    const doc = goodDocument();
+    doc.paragraphs[0] = paragraph("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", { sizeHp: missing, bold: true });
+    doc.paragraphs[1] = paragraph("Độc lập - Tự do - Hạnh phúc", { sizeHp: missing, bold: true });
+    doc.paragraphs.push(paragraph("Một đoạn nội dung đủ dài để được coi là phần thân văn bản hành chính.", { sizeHp: missing }));
+    const found = checkDocument(doc);
+    assert.deepEqual(found.filter((f) => f.severity !== "info"), [], String(missing));
+    for (const item of found)
+      for (const lang of ["vi", "en"]) assert.doesNotMatch(formatFinding(item, lang), /\b0 ?(pt)?\b|cỡ 0/, String(missing));
+    assert.deepEqual(found.find((f) => f.code === "size_unknown").params, { runs: 3 });
+  }
+});
+
+test("only the runs with a known size count toward the heading size", () => {
+  const doc = goodDocument();
+  doc.paragraphs[0] = {
+    text: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+    runs: [run("CỘNG HÒA XÃ HỘI ", { sizeHp: 26, bold: true }), run("CHỦ NGHĨA VIỆT NAM", { sizeHp: null, bold: true })],
+  };
+  assert.deepEqual(checkDocument(doc).filter((f) => f.severity !== "info"), []);
+});
+
+test("an unknown font name is a note, not a wrong-font error", () => {
+  const doc = goodDocument();
+  doc.paragraphs.push(paragraph("Không rõ phông", { fontFamily: null }));
+  const found = checkDocument(doc);
+  assert.equal(found.some((f) => f.code === "font_family" || f.code === "legacy_font"), false);
+  assert.ok(found.some((f) => f.code === "font_inherited"));
+});
+
 test("findings are ordered errors, warnings, then info", () => {
   const doc = goodDocument();
   doc.sections = [goodSection({ marginLeftTw: tw(10) })];

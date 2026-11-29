@@ -385,7 +385,13 @@ const previewLinks = computed(() =>
               </div>
               <div class="field">
                 <label for="look-org">Tên cơ quan</label
-                ><input id="look-org" v-model="form.org_name" maxlength="120" placeholder="Không bắt buộc" />
+                ><textarea
+                  id="look-org"
+                  v-model="form.org_name"
+                  rows="2"
+                  maxlength="120"
+                  placeholder="Không bắt buộc; xuống dòng để tách hai dòng trên trang đăng nhập"
+                />
               </div>
             </div>
             <div class="pack-assets">
