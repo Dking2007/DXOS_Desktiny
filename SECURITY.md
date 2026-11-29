@@ -5,12 +5,12 @@ dữ liệu nghiệp vụ. Vui lòng **không** mở issue công khai cho lỗ h
 
 ## Phiên bản được hỗ trợ
 
-Chính sách của nhóm: chỉ dòng phiên bản mới nhất và dòng sắp phát hành nhận bản vá bảo mật.
+Chính sách của nhóm: chỉ dòng phiên bản mới nhất nhận bản vá bảo mật.
 
 | Phiên bản | Nhận bản vá |
 |---|---|
-| 0.5.x (sắp phát hành) | Có |
-| 0.4.x | Có |
+| 0.5.x (mới nhất: 0.5.1) | Có |
+| 0.4.x | Không; hãy nâng lên 0.5.1 |
 | < 0.4 | Không; hãy nâng cấp |
 
 Compose trong kho là cấu hình **phát triển**, không phải production ([docs/security.md](docs/security.md)).
@@ -76,7 +76,7 @@ thêm mục Giới hạn trong [README](README.md#giới-hạn).
 
 Lỗ hổng đã biết của thành phần bên ngoài: bản 0.5.0 dùng ONLYOFFICE Document Server `8.3.3` (profile `office`, mặc
 định tắt), nằm trong dải ảnh hưởng của CVE-2026-110385 (chạy lệnh từ xa khi có JWT hợp lệ) và CVE-2026-110652 (SSRF, chỉ
-khi tắt JWT; compose bật JWT). Từ bản sau 0.5.0, compose dùng `10.0.0.1`, đã có bản sửa ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)).
+khi tắt JWT; compose bật JWT). Từ bản 0.5.1, compose dùng `10.0.0.1`, đã có bản sửa ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)).
 Ai đang chạy 0.5.0 với profile `office`: đổi image sang `onlyoffice/documentserver:10.0.0.1` rồi `up -d`.
 
 ## Không commit bí mật

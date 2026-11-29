@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-29
+
+**PATCH**: sửa lỗ hổng của thành phần bên ngoài; API, migration và chức năng không đổi so với 0.5.0.
+
 ### Security
 - ONLYOFFICE Document Server `8.3.3` → `10.0.0.1` (profile `office`): bản sửa của CVE-2026-110385 và CVE-2026-110652
   (#57). Chạy thật 29/11/2026 trên Docker Desktop: `/office/healthcheck` trả `true`; tạo DOCX trống, mở trình soạn thảo,
@@ -251,7 +255,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.2.0...v0.3.0
