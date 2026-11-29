@@ -33,7 +33,7 @@
 </p>
 
 Entry for the OLP Open Source Software contest 2026, topic: the DX-OS Open-Core digital office platform. Latest
-release: **v3.1.0**; changes waiting for 3.2.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
+release: **v0.4.0**; changes waiting for 0.5.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
@@ -375,7 +375,8 @@ flowchart TB
 | **Records and administration** | Records office: incoming and outgoing documents, archiving | Incoming register; shares Document register, Digital signature, Deadline calculator |
 
 These are samples: agency names are fictitious, deadlines and amounts are illustrative, and the digital signature is
-simulated. **Compatibility:** expansion packs 1.1.0 need Desktiny **3.1.0** or later.
+simulated. **Compatibility:** the Expansion Pack (not released yet; the first release is planned as 1.0.0) needs Desktiny **0.4.0**
+or later; the sensor-to-incident flow and the intake register linking dossiers need fixes waiting for 0.5.0.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Two images side by side: the default look and the look after installing the one-stop pack"><br>
@@ -396,8 +397,8 @@ simulated. **Compatibility:** expansion packs 1.1.0 need Desktiny **3.1.0** or l
 
 The brief asks for a platform built on four principles. The table shows what exists, how to check it yourself and
 what is still missing. `pytest` commands run from the repository root after installing `requirements-dev.txt`. The two
-sample plugins for (i), (ii) and (iii) live on the `tich-hop/olp-2026-11-28` branch of the Expansion Pack repository
-and are not yet in release 1.1.0.
+sample plugins for (i), (ii) and (iii) are on the `main` branch of the Expansion Pack repository, not yet in any release
+(the first is planned as 1.0.0).
 
 | Principle | In place | How to check | Still missing |
 |---|---|---|---|
@@ -438,7 +439,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Security | ClamAV | 1.4.3 | GPL-2.0-only | Malware scan of uploads | optional, off by default, separate service |
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
-| Extension | desktiny-plugin (this project) | 0.3.0 | Apache-2.0 | Plugin SDK and checker CLI | package in this repo |
+| Extension | desktiny-plugin (this project) | 0.3.1 | Apache-2.0 | Plugin SDK and checker CLI | package in this repo |
 | Operations | Node.js | 22.17.0 | MIT | Frontend build | build time only |
 | Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
@@ -671,7 +672,7 @@ The team chose to publish only GitHub accounts. Areas come from the commit histo
 4. **Pull requests** with a checklist; the convention is cross review by another member.
 5. **CI** runs lint, tests, build, SPDX, REUSE and `THIRD_PARTY.md` checks on every pull request.
 6. **Releases** from a `vX.Y.Z` tag: [`release.yml`](.github/workflows/release.yml) packs a `.tar.gz` with
-   `SHA256SUMS`; from 3.2.0 it also checks the version number against SemVer and attaches a CycloneDX SBOM.
+   `SHA256SUMS`; from 0.5.0 it also checks the version number against SemVer and attaches a CycloneDX SBOM.
 7. **Upstream bugs** go back to the upstream project ([Contributing back](#contributing-back-to-open-source)).
 
 ## Contact

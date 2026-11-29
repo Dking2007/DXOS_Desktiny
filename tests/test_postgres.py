@@ -59,3 +59,44 @@ def test_postgres_compare_and_swap_one_winner(pg_engine):
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(write, ["one", "two"])) == [0, 1]
+
+
+@pytest.mark.parametrize(
+    ("service", "package"), [("core-api", "dx_core"), ("workspace-api", "dx_workspace")]
+)
+def test_migrations_build_the_schema_the_models_describe(service, package):
+    """Every test builds its tables from the models; installs build them with the migrations. On PostgreSQL the two
+    must agree, or an install runs on a schema the tests never saw (an index declared only in a migration, say)."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    from uuid import uuid4
+
+    from alembic.autogenerate import compare_metadata
+    from alembic.migration import MigrationContext
+    from dx_platform.auth import AuthBase
+    from sqlalchemy.engine import make_url
+
+    if not URL.startswith("postgresql") or "test" not in URL.rsplit("/", 1)[-1].lower():
+        pytest.fail("DX_TEST_POSTGRES_URL must point to an explicitly named test database")
+    name = f"dx_test_mig_{uuid4().hex[:12]}"
+    admin = make_engine(URL).execution_options(isolation_level="AUTOCOMMIT")
+    with admin.connect() as connection:
+        connection.execute(text(f'CREATE DATABASE "{name}"'))
+    url = make_url(URL).set(database=name).render_as_string(hide_password=False)
+    root = Path(__file__).resolve().parents[1]
+    try:
+        done = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=root / "services" / service,
+                              env={**os.environ, "DATABASE_URL": url}, capture_output=True, text=True)  # fmt: skip
+        assert done.returncode == 0, done.stderr[-2000:]
+        models = __import__(f"{package}.models", fromlist=["Base"])
+        engine = make_engine(url)
+        with engine.connect() as connection:
+            context = MigrationContext.configure(connection, opts={"compare_type": True})
+            differences = compare_metadata(context, [models.Base.metadata, AuthBase.metadata])
+        engine.dispose()
+        assert differences == [], differences
+    finally:
+        with admin.connect() as connection:
+            connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+        admin.dispose()

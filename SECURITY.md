@@ -9,9 +9,9 @@ Chính sách của nhóm: chỉ dòng phiên bản mới nhất và dòng sắp 
 
 | Phiên bản | Nhận bản vá |
 |---|---|
-| 3.2.x (sắp phát hành) | Có |
-| 3.1.x | Có |
-| < 3.1 | Không; hãy nâng cấp |
+| 0.5.x (sắp phát hành) | Có |
+| 0.4.x | Có |
+| < 0.4 | Không; hãy nâng cấp |
 
 Compose trong kho là cấu hình **phát triển**, không phải production ([docs/security.md](docs/security.md)).
 
@@ -63,7 +63,7 @@ Người báo được ghi công nếu đồng ý.
   `latest`.
 - CI ([`ci.yml`](.github/workflows/ci.yml)) chạy test, kiểm header SPDX, `reuse lint`, kiểm `THIRD_PARTY.md` khớp
   lockfile và quét kho tìm secret (`scripts/audit_repo.mjs`).
-- Release kèm `SHA256SUMS`; từ bản 3.2.0 kèm SBOM CycloneDX (`sbom-*.cdx.json`). Kiểm bằng `sha256sum -c SHA256SUMS`.
+- Release kèm `SHA256SUMS`; từ bản 0.5.0 kèm SBOM CycloneDX (`sbom-*.cdx.json`). Kiểm bằng `sha256sum -c SHA256SUMS`.
 
 ## Cơ chế bảo vệ và giới hạn đã biết
 

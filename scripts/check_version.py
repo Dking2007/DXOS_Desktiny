@@ -3,8 +3,8 @@
 """Kiểm số phiên bản Desktiny theo SemVer (MAJOR.MINOR.PATCH).
 
   python scripts/check_version.py                               mọi nơi khai cùng một số
-  python scripts/check_version.py --tag v3.2.0                  + tag khớp, CHANGELOG có mục [3.2.0] - ngày
-  python scripts/check_version.py --tag v3.2.0 --since v3.1.0   + loại tăng số đủ cho thay đổi API
+  python scripts/check_version.py --tag v0.5.0                  + tag khớp, CHANGELOG có mục [0.5.0] - ngày
+  python scripts/check_version.py --tag v0.5.0 --since v0.4.0   + loại tăng số đủ cho thay đổi API
 
 API công khai là ba hợp đồng trong contracts/. Xóa thao tác, bỏ thuộc tính hoặc thêm trường bắt buộc mới
 là phá tương thích (MAJOR); thêm thao tác là tính năng (MINOR); còn lại là sửa lỗi (PATCH).
@@ -57,8 +57,8 @@ def declared(root: Path = ROOT) -> dict[str, str]:
         for dep in project.get("dependencies", []):
             if dep.startswith("dx-platform-kit=="):
                 found[f"{rel} (dx-platform-kit)"] = dep.split("==", 1)[1]
-    for rel in ["services/core-api/src/dx_core/main.py", "services/workspace-api/src/dx_workspace/main.py"]:
-        match = re.search(r'^\s*version="([^"]+)"', (root / rel).read_text(encoding="utf-8"), re.M)
+    for rel in ["services/core-api/src/dx_core/__init__.py", "services/workspace-api/src/dx_workspace/__init__.py"]:
+        match = re.search(r'^__version__ = "([^"]+)"', (root / rel).read_text(encoding="utf-8"), re.M)
         found[rel] = match.group(1) if match else "?"
     for rel in CONTRACTS:
         found[rel] = json.loads((root / rel).read_text(encoding="utf-8"))["info"]["version"]
@@ -136,8 +136,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--tag", help="tag sắp phát hành, ví dụ v3.2.0")
-    parser.add_argument("--since", help="tag phát hành trước đó để so API, ví dụ v3.1.0")
+    parser.add_argument("--tag", help="tag sắp phát hành, ví dụ v0.5.0")
+    parser.add_argument("--since", help="tag phát hành trước đó để so API, ví dụ v0.4.0")
     args = parser.parse_args()
 
     found = declared()

@@ -33,7 +33,7 @@ Tiếng Việt | [English](README_EN.md)
 </p>
 
 Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, chủ đề nền tảng văn phòng số DX-OS Open-Core. Bản phát hành mới nhất:
-**v3.1.0**; các thay đổi chờ bản 3.2.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.4.0**; các thay đổi chờ bản 0.5.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. Kết quả nghiệm thu và những bước còn
@@ -367,8 +367,9 @@ flowchart TB
 | **Vận hành – giám sát thiết bị** | Thiết bị gửi số đo qua HTTP; vượt ngưỡng thì luồng tạo hồ sơ sự cố, giao người phụ trách | Cảm biến thiết bị |
 | **Quản trị dữ liệu** (minh họa) | Hồ sơ đã kết thúc chép ra tệp JSONL theo tháng, nối chuỗi sha256, che dữ liệu cá nhân, truy về hồ sơ gốc; đánh dấu tháng cần chuyển kho lạnh | Lưu trữ lịch sử |
 
-Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** bản
-mở rộng 1.1.0 cần Desktiny **3.1.0** trở lên.
+Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** Expansion
+Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **0.4.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp
+nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 0.5.0.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Hai ảnh cạnh nhau: giao diện mặc định và giao diện sau khi cài gói Một cửa"><br>
@@ -389,7 +390,7 @@ mở rộng 1.1.0 cần Desktiny **3.1.0** trở lên.
 
 Đề yêu cầu nền tảng xây trên bốn nguyên lý. Bảng ghi cái đã có, cách tự kiểm và cái còn thiếu. Lệnh `pytest` chạy ở
 thư mục gốc sau khi cài `requirements-dev.txt`. Hai plugin minh họa cho (i), (ii), (iii) nằm ở nhánh
-`tich-hop/olp-2026-11-28` của repo Expansion Pack, chưa có trong bản phát hành 1.1.0.
+`main` của repo Expansion Pack, chưa có trong bản phát hành nào (bản đầu dự kiến 1.0.0).
 
 | Nguyên lý | Đã có | Cách kiểm | Còn thiếu |
 |---|---|---|---|
@@ -430,7 +431,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | An ninh | ClamAV | 1.4.3 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
-| Mở rộng | desktiny-plugin (của dự án) | 0.3.0 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
+| Mở rộng | desktiny-plugin (của dự án) | 0.3.1 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
 | Vận hành | Node.js | 22.17.0 | MIT | Build frontend | chỉ lúc build |
 | Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |
@@ -658,7 +659,7 @@ Nhóm chọn chỉ công khai tài khoản GitHub. Mảng phụ trách lấy t�
 4. **Pull request** có checklist; quy ước là một thành viên khác duyệt chéo.
 5. **CI** chạy lint, test, build, kiểm SPDX, REUSE và `THIRD_PARTY.md` trên mỗi PR.
 6. **Phát hành** bằng tag `vX.Y.Z`: workflow [`release.yml`](.github/workflows/release.yml) đóng gói `.tar.gz` kèm
-   `SHA256SUMS`; từ bản 3.2.0 kiểm thêm số phiên bản theo SemVer và đính kèm SBOM CycloneDX.
+   `SHA256SUMS`; từ bản 0.5.0 kiểm thêm số phiên bản theo SemVer và đính kèm SBOM CycloneDX.
 7. **Lỗi của dự án thượng nguồn** thì gửi về dự án đó (mục [Đóng góp ngược](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)).
 
 ## Liên hệ

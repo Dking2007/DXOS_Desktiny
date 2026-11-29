@@ -10,14 +10,14 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 
 ## Đã xong
 
-**Đã phát hành (đến 3.1.0)**
+**Đã phát hành (đến 0.4.0)**
 - Core headless `/core/v1/`: principal/ACL, schema/record có phiên bản, tệp có phiên bản kèm SHA-256, workflow,
   nhật ký kiểm toán nối chuỗi băm.
 - Workspace: giao việc, hồ sơ và phê duyệt, quy trình vẽ trên canvas, kho tài liệu, nhắn tin, bảng tin, báo cáo,
   19 tính năng AI mặc định tắt.
-- Gói giao diện `desktiny-pack/1`, plugin kết nối `desktiny-plugin/1` (3.0.0), plugin đóng gói `desktiny-plugin/2` (3.1.0).
+- Gói giao diện `desktiny-pack/1`, plugin kết nối `desktiny-plugin/1` (0.3.0), plugin đóng gói `desktiny-plugin/2` (0.4.0).
 
-**Đã vào mã, chờ phát hành 3.2.0** (mục `[Unreleased]` của CHANGELOG)
+**Đã vào mã, chờ phát hành 0.5.0** (mục `[Unreleased]` của CHANGELOG)
 - Quét mã độc tệp tải lên bằng ClamAV (tùy chọn, profile `security`).
 - Cảnh báo và che dữ liệu cá nhân trong tệp (`dx-piivn`).
 - Sao lưu, khôi phục kèm manifest SHA-256 (`scripts/backup.py`, `scripts/restore.py`).

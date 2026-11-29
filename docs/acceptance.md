@@ -6,6 +6,24 @@ Một phần 28/10: E2E tạo hồ sơ nháp và tải lại; luồng gửi/tr�
 release phải ghi commit/source snapshot, dependency lock, image digest, cấu hình,
 lệnh, ngày chạy và kết quả. Không suy ra test đạt chỉ vì đã có endpoint hoặc UI.
 
+### Cập nhật 28/11/2026 (Ubuntu, Docker Engine 29.8, mã `main` `b582216`)
+
+Project Compose riêng dựng bằng `up --build` từ `main`, PostgreSQL 17.5, cơ sở dữ liệu trống; dùng `.env` và realm đã
+sinh từ trước (không phải bootstrap mới), nên **chưa thay** I01 (cài sạch do người ngoài nhóm làm).
+
+- PostgreSQL: migration Core và Workspace chạy từ đầu đến `core_0003`, `workspace_0028` không lỗi. So schema sau
+  migration với model bằng `alembic.autogenerate.compare_metadata`: Workspace khớp hoàn toàn; Core thiếu trong model
+  index duy nhất `ux_audit_logs_application_seq` (đã sửa; `tests/test_postgres.py` nay kiểm điều này trong CI).
+- Đăng nhập qua Keycloak và thao tác trên giao diện (Playwright, Chromium, 1366 px):
+  - Hồ sơ của gói Một cửa: lãnh đạo phòng và giám đốc bấm "Phê duyệt" → `approved` (B1).
+  - Hồ sơ có tệp đính kèm: trình → lãnh đạo bấm "Trả lại" kèm lý do → sửa, đính tệp mới, trình lại → "Phê duyệt" →
+    `approved`, 2 lần trình. Tab Lịch sử hiện quyết định "Trả lại" kèm lý do, mỗi tệp có "phiên bản đã chốt khi
+    trình" và mã kiểm tra.
+  - Xóa biểu mẫu: biểu mẫu quy trình đang dùng bị từ chối, thông báo nêu tên quy trình; biểu mẫu không dùng xóa được.
+- Khôi phục (I15): sao lưu 2,6 s → `down -v` → khôi phục 4,9 s → đăng nhập `staff` qua Keycloak được, đủ 15 hồ sơ,
+  tải tệp qua API (vé Core 200, tải 200).
+- Chưa chạy: cài sạch trên máy mới theo README từ tag phát hành (I01); hai người cùng sửa ONLYOFFICE (I11–I13).
+
 ### Cập nhật 28/10/2026 (stack Docker Compose thật)
 
 Chạy trên Docker Desktop (Windows), stack 11 container từ một bản sao cục bộ (image dựng trước
@@ -20,7 +38,7 @@ nhiều dòng "chưa chạy" ở phần lịch sử bên dưới; phần lịch 
 - I03 (Core độc lập): dừng `workspace-web`, `workspace-api`, `workspace-worker`; tuyến `/workspace/`
   trả 502 nhưng `examples/core-client/main.py` (client `core-example`, namespace `equipment`) tạo
   schema, record, file và chạy workflow thành công qua gateway. Sau đó khởi động lại Workspace.
-- Lượt 31/10/2026 (v0.2.2, Docker Desktop trên Windows, Document Server 8.3.3 thật, profile `office`, `ONLYOFFICE_ENABLED=true`): `GET /office/healthcheck` qua gateway trả `true`; đăng nhập `staff` qua Keycloak, tạo DOCX trống từ Kho tài liệu, mở trình soạn thảo thật (iframe `documenteditor`, giao diện tiếng Việt), gõ một câu tiếng Việt có dấu rồi đóng bằng "Về kho tài liệu". Sau vài giây Drive có phiên bản 2 (25 310 byte so với 929 byte của bản 1) và log `workspace-api` ghi `office/content` rồi `office/callback` trả 200. Chỉ một người dùng và một lần lưu; chưa kiểm hai người cùng sửa (I11), callback trùng/muộn/JWT sai với Document Server thật (I12), force-save và thu hồi quyền khi đang mở (I13), phông chữ tiếng Việt khi xuất. Chưa mở lại tệp để đối chiếu nội dung đã lưu. Playwright E2E cũ: 2/3 đạt; ca tạo hồ sơ bỏ qua điều kiện đầu vào vì DB mới chưa có biểu mẫu đã phát hành, không phải lỗi ứng dụng đã được xác nhận.
+- Lượt 31/10/2026 (v0.2.0, Docker Desktop trên Windows, Document Server 8.3.3 thật, profile `office`, `ONLYOFFICE_ENABLED=true`): `GET /office/healthcheck` qua gateway trả `true`; đăng nhập `staff` qua Keycloak, tạo DOCX trống từ Kho tài liệu, mở trình soạn thảo thật (iframe `documenteditor`, giao diện tiếng Việt), gõ một câu tiếng Việt có dấu rồi đóng bằng "Về kho tài liệu". Sau vài giây Drive có phiên bản 2 (25 310 byte so với 929 byte của bản 1) và log `workspace-api` ghi `office/content` rồi `office/callback` trả 200. Chỉ một người dùng và một lần lưu; chưa kiểm hai người cùng sửa (I11), callback trùng/muộn/JWT sai với Document Server thật (I12), force-save và thu hồi quyền khi đang mở (I13), phông chữ tiếng Việt khi xuất. Chưa mở lại tệp để đối chiếu nội dung đã lưu. Playwright E2E cũ: 2/3 đạt; ca tạo hồ sơ bỏ qua điều kiện đầu vào vì DB mới chưa có biểu mẫu đã phát hành, không phải lỗi ứng dụng đã được xác nhận.
 - Còn chưa chạy: hai người cùng sửa (I11–I13),
   outbox fault injection (I10), đo thu hồi quyền (I14). Backup/restore (I15) đã diễn tập một phần ngày 31/10, xem `docs/operations.md`.
 
@@ -178,7 +196,7 @@ nhiều dòng "chưa chạy" ở phần lịch sử bên dưới; phần lịch 
 | I12 | Office callback | JWT sai bị từ chối, trùng không thêm version, muộn không overwrite | SQLite/HTTP contract đã kiểm; cần Docs thật |
 | I13 | Submit/save barrier | Đóng editor và nhận callback cuối trước submit; không âm thầm dùng bản cũ | Open-session barrier đã kiểm; chưa force-save, cần Docs thật |
 | I14 | Grant revocation | Download/API chặn theo cửa sổ đã công bố; không giả chặn URL tức thì | Cần đo |
-| I15 | Restore | Restore DB/objects/keys, references đúng, không replay action mù | Một phần 31/10: dump/restore 3 DB và objects sang project riêng, số dòng và hash khớp, API lên healthy; chưa kiểm SSO, tải file qua API, workflow resume, outbox (xem docs/operations.md) |
+| I15 | Restore | Restore DB/objects/keys, references đúng, không replay action mù | Đạt 28/11: xóa mọi volume rồi khôi phục (sao lưu 2,6 s, khôi phục 4,9 s), đăng nhập SSO và tải tệp qua API được; chưa thử sang máy khác, workflow đang chờ, outbox |
 
 Backend test dùng SQLite hoặc in-process mock chỉ chứng minh đúng hành vi được
 kiểm trong môi trường đó; PostgreSQL concurrency cần kiểm riêng. Office mock callback

@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "authors": ["Desktiny contributors"],
   "description": "Gói mẫu cho trường phổ thông: giao diện xanh dương, từ ngữ của nhà trường, quy trình giáo viên xin nghỉ phép, mẫu góp ý của tổ chuyên môn và quy định nghỉ phép cho trợ lý AI. Tên trường là tên giả.",
-  "requires": { "desktiny": ">=0.2.0" },
+  "requires": { "desktiny": ">=0.3.0" },
   "appearance": {
     "app_name": "Desktiny Trường học",
     "org_name": "Trường THPT Mẫu",
