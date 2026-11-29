@@ -3,59 +3,125 @@ SPDX-License-Identifier: Apache-2.0
 SPDX-FileCopyrightText: 2026 Desktiny contributors
 -->
 
-# Đối chiếu yêu cầu đề thi
+# Đối chiếu đề thi DX-OS Open-Core
 
-Đề: OLP Phần mềm nguồn mở 2026 (VFOSSA), nền tảng văn phòng số mã nguồn mở. Bảng dưới nối từng yêu cầu với chỗ
-đáp ứng trong mã, cách kiểm nhanh trên bản cài local và giới hạn. Mục nào chưa làm thì ghi **chưa**.
+Đề: [Xây dựng Hệ điều hành Chuyển đổi số bằng Công nghệ Lõi nguồn mở (DX-OS Open-Core)](https://vfossa.vn/tin-tuc/de-thi-phan-mem-nguon-mo-olp-2026-798.html),
+OLP Phần mềm nguồn mở 2026, VFOSSA. Tài liệu đi theo đúng thứ tự của đề. Mỗi dòng ghi chỗ đáp ứng trong mã,
+cách kiểm và một trong bốn mức:
 
-Chuẩn bị một lần (xem [installation.md](installation.md)): `python scripts/bootstrap.py`, chạy compose profile `workspace`,
-rồi `python scripts/seed.py --confirm-demo`. Địa chỉ gốc: <http://localhost:8080>. Tài khoản demo nằm trong file
-credential do bootstrap sinh (đừng đưa lên màn hình chiếu). API Core cần token OIDC; không có token thì kiểm qua
-giao diện hoặc chạy test bằng `make test`.
+| Mức | Nghĩa |
+|---|---|
+| **Hoàn thiện** | chạy thật, có test tự động, dùng được trong nghiệp vụ |
+| **Dùng được** | chạy thật, có test, phạm vi còn hẹp (ghi ở cột Giới hạn) |
+| **Minh họa** | bản tối thiểu chạy được để chứng minh nguyên lý, chưa đủ cho vận hành |
+| **Chưa** | chưa làm |
 
-## 1. Core headless (`/core/v1/`)
+Chuẩn bị: `make up` (tự sinh `.env`, dựng stack, nạp dữ liệu mẫu); thêm `make up-ot` (broker MQTT) và `make up-secure`
+(ClamAV) khi cần. Địa chỉ: <http://localhost:8080>. Tài khoản demo nằm trong tệp credential do bootstrap sinh.
 
-Core không có giao diện nghiệp vụ; mọi thứ qua API ([contracts/core.openapi.json](../contracts/core.openapi.json)) và
-console quản trị `/console/`. Core thực tế chia 4 nhóm đúng đề, thêm nhật ký kiểm toán.
+## 1. Yêu cầu bắt buộc (mục 3 của đề)
 
-| Yêu cầu | Đáp ứng ở đâu | Cách kiểm trong 1 phút | Giới hạn |
+> “… một nền tảng dịch vụ lõi chạy ngầm (headless) ở Tầng 1 và ít nhất một ứng dụng minh họa giao diện nằm trong
+> không gian H-P-D-I ở Tầng 2.”
+
+| Yêu cầu | Đáp ứng | Mức | Cách kiểm |
 |---|---|---|---|
-| Danh tính, phân quyền | OIDC qua Keycloak: `/core/v1/auth/login`, `/auth/callback`, `/principals/me`; `/applications` (mỗi ứng dụng một namespace); `/authorization/check`, `/authorization/explain`, `/resources/{id}/grants` (ACL theo tài nguyên). Mã: `services/core-api/src/dx_core/policy.py`, `main.py` | Mở <http://localhost:8080/>, đăng nhập `staff`, rồi `manager` ở cửa sổ ẩn danh; người phòng khác không thấy hồ sơ không được chia sẻ. Console: <http://localhost:8080/console/> | MFA (TOTP) mới bắt buộc cho tài khoản demo `lanh-dao-mfa` (required action `CONFIGURE_TOTP` do `scripts/bootstrap.py` đặt khi cài mới); các tài khoản demo khác chưa có yếu tố thứ hai để seed, e2e chạy được ([security.md](security.md)). Chưa mTLS giữa các dịch vụ. |
-| Dữ liệu có cấu trúc (record) | `/schemas` (tạo, `publish`), `/records` (tạo, `PATCH`), `/records/{id}/versions`. Mỗi lần sửa thêm một dòng `record_versions` kèm tác giả | Console `/console/`: tạo schema, ghi record, sửa, xem lịch sử phiên bản | Phiên bản record lưu `revision` và `author`, **không** có hash nội dung riêng. |
-| Tệp, tài liệu | `/storage/uploads` (tạo, `PUT content`, `complete`), `/storage/files/{id}/versions`, `download-tickets`, `holds`. Mỗi phiên bản có `checksum` SHA-256 (`storage.py`), kiểm lại khi hoàn tất (`checksum_mismatch`) | Workspace › Kho tài liệu (<http://localhost:8080/drive>): tải tệp lên, tải bản mới, xem lịch sử phiên bản | Chỉ nhận đuôi tệp trong danh sách cho phép (mục 3). Kho local hoặc S3. |
-| Quy trình | `/workflows` (tạo, `validate`, `publish`, `runs`), `/workflow-simulations`, `/workflow-runs`, `/human-tasks/{id}/complete`, `/workflow-runs/{id}/decision-traces`. Mã: `workflow.py`, `worker.py` | Workspace › Quy trình (<http://localhost:8080/processes>): chạy thử một quy trình; hoặc tạo hồ sơ ở `/cases` rồi duyệt ở `/approvals` | Bộ node là tập cố định (`/node-types`), không phải BPMN. |
-| (Thêm) Nhật ký kiểm toán | `/audit-logs`, `/audit-logs/verify`; chuỗi băm SHA-256, mỗi dòng nối dòng trước (`audit_chain.py`, `verify_chain`) | Console › **Nhật ký hệ thống** (<http://localhost:8080/console/>). Kiểm chuỗi: `GET /core/v1/audit-logs/verify` bằng token quản trị, hoặc test `services/core-api/tests/test_audit_chain.py` | Chỉ phát hiện sửa trực tiếp bằng SQL; ai ghi lại được cả bảng thì tính lại được hash (ghi rõ đầu `audit_chain.py`). Dòng cũ trước migration `core_0003` báo `unchained`. |
+| Core headless, chỉ hoạt động như PaaS | `services/core-api`: chỉ API `/core/v1/` ([contract](../contracts/core.openapi.json)), không có giao diện nghiệp vụ. Profile compose `core` chạy riêng Core | Hoàn thiện | `docker compose … --profile core up -d`; `/core/v1/docs` chỉ là tài liệu API |
+| Định danh bảo mật (Identity/SSO) | Keycloak 26 (OIDC), BFF giữ phiên mã hóa phía máy chủ, mỗi ứng dụng một `application` (namespace) trong token | Hoàn thiện | Đăng nhập <http://localhost:8080>; test `services/core-api/tests/test_auth.py` |
+| Cổng API (API Gateway) | Nginx: một cổng vào duy nhất, chỉ nghe `127.0.0.1`, giới hạn tần suất, CSP chặt, `/internal/` trả 404 (`infra/gateway/nginx.conf`) | Dùng được | `curl -i localhost:8080/internal/x` → 404; `curl -sI localhost:8080/` có `Content-Security-Policy` |
+| Dữ liệu có cấu trúc / phi cấu trúc | `/schemas` + `/records` (JSON Schema, phiên bản theo lần sửa, ACL theo tài nguyên); `/storage` (RustFS S3, phiên bản tệp có SHA-256, giữ tệp theo `holds`) | Hoàn thiện | Console <http://localhost:8080/console/>; test `test_core.py` |
+| Động cơ luồng công việc | `/workflows`, `/workflow-runs`, `/human-tasks`, vết quyết định từng nút (`workflow.py`, `dx-flowkit`) | Dùng được | Workspace › Quy trình; bộ nút cố định (start, map, if, human_task, end), không phải BPMN |
+| Ít nhất một ứng dụng H-P-D-I ở Tầng 2 | Workspace (`apps/workspace-web`, `services/workspace-api`): chỉ gọi Core qua `/core/v1/` bằng token, không đọc CSDL của Core | Hoàn thiện | Mục 3 |
+| Tầng 3 cắm–rút | Gói `.zip` và plugin ([packs.md](packs.md), [plugins.md](plugins.md)); 5 bản mở rộng mẫu ở [kho Pack](https://github.com/Dking2007/Desktiny_expansion_pack) | Hoàn thiện | Workspace › Gói mở rộng: cài một `.zip`, xem trước rồi gỡ |
+| Core dùng được không cần Workspace | Ứng dụng ngoài `examples/core-client` (namespace `equipment`, client `core-example`) tạo schema, record, tệp, chạy workflow chỉ qua API | Dùng được | `python examples/core-client/main.py` |
 
-## 2. Ứng dụng giao diện: Workspace (H-P-D-I)
+## 2. Bảy cụm dịch vụ Tầng 1 (mục 2 của đề)
 
-Mã: `apps/workspace-web`, `services/workspace-api`. Workspace chỉ gọi Core qua API, không đọc DB của Core.
+Đề mô tả 7 cụm làm kiến trúc tham chiếu, không bắt buộc đủ. Bảng ghi thật từng ý.
 
-| Yêu cầu | Đáp ứng ở đâu | Cách kiểm trong 1 phút | Giới hạn |
+| Cụm | Ý trong đề | Desktiny | Mức |
 |---|---|---|---|
-| H, cộng tác người | Nhắn tin `/chat`, bảng tin `/feed`, công việc `/tasks` | Đăng nhập `staff`: <http://localhost:8080/chat>, <http://localhost:8080/feed>, <http://localhost:8080/tasks> | Chưa đo tải nhiều người dùng đồng thời. |
-| P, quy trình | Hồ sơ `/cases`, duyệt `/approvals`, thiết kế quy trình và tự động hóa `/processes`; chạy trên workflow của Core | Tạo hồ sơ ở `/cases`, đăng nhập `manager`, duyệt hoặc trả lại ở `/approvals`; xem lịch sử bước trong trang hồ sơ | Luồng gửi, trả lại, duyệt kiểm bằng pytest; E2E trình duyệt mới phủ một phần (`docs/acceptance.md`). |
-| D, dữ liệu, báo cáo | Kho tài liệu `/drive` (soạn thảo ONLYOFFICE khi bật profile `office`), tìm kiếm `/search`, báo cáo `/reports` | <http://localhost:8080/reports> sau khi seed; <http://localhost:8080/search> | ONLYOFFICE là tùy chọn, bật riêng. |
-| I, trí tuệ (AI) | 19 tính năng, **mặc định tắt**, tắt thì không hiện nút (`ai_core.py` `FEATURES`, `assistant.py`); AI chỉ đề xuất, chỉ nhận dữ liệu người dùng được xem. Xem [ai-features.md](ai-features.md) | Đăng nhập quản trị: <http://localhost:8080/assistant> › Tính năng AI, mọi công tắc đang tắt | Phải tự khai dịch vụ AI (khóa API hoặc Ollama). Mới thử thật với Ollama; **chưa** thử Claude, OpenAI, Gemini. |
-| Mở rộng | Plugin ([plugins.md](plugins.md)): iframe sandbox, lời gọi ký HMAC, token theo phạm vi. Gói mở rộng `.zip` ([packs.md](packs.md)); kho gói: <https://github.com/Dking2007/Desktiny_expansion_pack> | <http://localhost:8080/plugins> và <http://localhost:8080/packs>: cài thử một `.zip`, đọc phần xem trước | Plugin kết nối chạy ở máy chủ riêng do người cài lo. |
+| ① Định danh, bảo mật | SSO | Keycloak OIDC, đăng nhập một lần cho Workspace, Console, ONLYOFFICE | Hoàn thiện |
+| | MFA | TOTP qua Keycloak; bắt buộc cho tài khoản `lanh-dao-mfa`, các tài khoản demo khác chưa | Dùng được |
+| | Két mật mã | Khóa dịch vụ AI, khóa plugin mã hóa bằng `CREDENTIAL_ENCRYPTION_KEY` (Fernet); chưa có két riêng như OpenBao | Minh họa |
+| | Trạm kiểm dịch tệp | Danh sách đuôi cho phép, kiểm chữ ký nội dung và zip, ClamAV quét trước khi lưu, không quét được thì từ chối | Dùng được |
+| | PKI/HSM | — | Chưa |
+| ② Đa thuê ước, biên mạng | API gateway | Nginx (mục 1) | Dùng được |
+| | Che dữ liệu cá nhân | `dx-piivn`: phát hiện CCCD, số điện thoại, e-mail… trong tệp, xem bản đã che | Hoàn thiện |
+| | Đa thuê ước | Mỗi ứng dụng một namespace; mọi truy vấn Core lọc theo `application` của token | Dùng được |
+| | Đa ngôn ngữ | Giao diện tiếng Việt; tài liệu song ngữ | Chưa |
+| ③ Dữ liệu có cấu trúc | OLTP, API tự sinh có phân quyền dòng | PostgreSQL 17; một API chung cho mọi schema, quyền theo từng bản ghi (chủ sở hữu, cấp quyền, từ chối) | Hoàn thiện |
+| | Phiên bản dữ liệu | Mỗi lần sửa thêm một dòng `record_versions` kèm tác giả | Hoàn thiện |
+| | Đóng băng thống kê chuỗi thời gian | Lịch sử xuất ra Parquet theo tháng, bất biến (nguyên lý i) | Minh họa |
+| | Lớp ngữ nghĩa | — | Chưa |
+| ④ Dữ liệu phi cấu trúc | Lưu trữ đối tượng | RustFS (S3), bucket riêng tư | Hoàn thiện |
+| | Hồ sơ phục vụ phê duyệt | Hồ sơ Workspace giữ ảnh chụp dữ liệu và phiên bản tệp đúng lần trình | Hoàn thiện |
+| | Chỉ mục toàn văn | Tìm kiếm `/search` lọc trực tiếp trên dữ liệu; chưa có chỉ mục (Meilisearch…) | Minh họa |
+| | Soạn thảo, trộn biểu mẫu | ONLYOFFICE (tùy chọn); biểu mẫu tự thiết kế | Dùng được |
+| ⑤ Quy trình, tự động hóa | Động cơ quy trình | Mục 1 | Dùng được |
+| | Tự động hóa | Luồng tự động của Workspace (sự kiện → điều kiện → hành động), mẫu luồng trong gói | Hoàn thiện |
+| | Serverless, nạp lô | — | Chưa |
+| ⑥ Vận hành, kiểm toán | Kiểm toán bất biến | Chuỗi băm SHA-256, trigger chỉ cho ghi thêm, đầu chuỗi neo ra hồ dữ liệu (nguyên lý iv) | Hoàn thiện |
+| | GitOps | `scripts/reconcile.py` (nguyên lý iv) | Minh họa |
+| | Sao lưu, khôi phục | `scripts/backup.py`, `restore.py`, có diễn tập ([acceptance.md](acceptance.md)) | Hoàn thiện |
+| | Giám sát, streaming | Health check từng container; chưa Prometheus/Grafana, outbox chưa giao ra ngoài | Chưa |
+| ⑦ Truyền thông | Đa kênh | Thông báo trong ứng dụng, e-mail SMTP, nhắn tin | Dùng được |
+| | Websocket | Giao diện hỏi lại theo chu kỳ | Chưa |
+| | Hàng đợi chống chối bỏ | Sự kiện plugin ký HMAC, hàng chờ gửi lại; outbox của Core có trong CSDL | Minh họa |
 
-## 3. Bốn nguyên tắc kỹ thuật
+## 3. Không gian H-P-D-I (Tầng 2: Workspace)
 
-| Nguyên tắc | Đáp ứng ở đâu | Cách kiểm trong 1 phút | Giới hạn |
+| | Đề | Desktiny | Mức |
 |---|---|---|---|
-| (i) Vòng đời dữ liệu, đẩy dữ liệu lịch sử vào data lake | Phần nền: phiên bản tệp và record, `holds` giữ tệp (`/storage/versions/{id}/holds`). Plugin **Lưu trữ lịch sử** (bản mở rộng `quan-tri-du-lieu`, [kho Pack](https://github.com/Dking2007/Desktiny_expansion_pack)): hồ sơ đã duyệt hoặc kết thúc được chép ra tệp JSONL theo tháng; tháng quá thời gian giữ (`giu_thang`) được đánh dấu cần chuyển kho lạnh | Cài plugin, duyệt một hồ sơ, mở trang quản trị của plugin thấy bản lưu trong tháng; test `tests/test_luu_tru_lich_su.py` của kho Pack | Là bản minh họa: tệp JSONL, **không** phải data lake, không lưu dạng cột, không có công cụ truy vấn. Kho lạnh chỉ là đánh dấu, chuyển tệp là việc của quản trị. Chưa có chính sách xóa tự động. |
-| (ii) Hội tụ IT/OT, dữ liệu cảm biến | Plugin **Cảm biến thiết bị** (bản mở rộng `van-hanh`, [kho Pack](https://github.com/Dking2007/Desktiny_expansion_pack)): thiết bị gửi số đo `POST /api/so-do` với khoá riêng; vượt ngưỡng thành sự kiện (có hàng chờ gửi lại khi Desktiny lỗi); luồng tự động tạo hồ sơ sự cố, quy trình giao người phụ trách | `scripts/gia_lap_cam_bien.py` của kho Pack giả lập một thiết bị; test `tests/test_cam_bien.py` và test cài thật `tests/desktiny` | Chỉ HTTP(S); **chưa** MQTT, OPC UA, Modbus, **chưa** cơ sở dữ liệu chuỗi thời gian. Luồng tạo hồ sơ sự cố là mẫu luồng, quản trị bật một lần sau khi cài. |
-| (iii) Nguồn gốc, lineage, chất lượng dữ liệu | Phiên bản tệp có SHA-256 và tác giả; phiên bản record có tác giả; vết quyết định từng lần chạy quy trình (`/workflow-runs/{id}/decision-traces`); chuỗi băm nhật ký. Plugin **Lưu trữ lịch sử** ghi mỗi bản lưu kèm nguồn, phiên bản, sha256 nối chuỗi; kiểm toàn vẹn và tra ngược theo mã hồ sơ về hồ sơ gốc | Trang hồ sơ hiện snapshot, người quyết định, phiên bản tệp đúng lần trình; Console › Nhật ký hệ thống; trang quản trị của plugin Lưu trữ lịch sử › Kiểm toàn vẹn | **Chưa** có đồ thị lineage giữa các bộ dữ liệu, **chưa** có chỉ số chất lượng dữ liệu. Chuỗi băm phát hiện sửa đổi, không ngăn được. |
-| (iv) Zero-Trust, GitOps, quét mã độc ở biên | Zero-Trust một phần: lời gọi Core qua OIDC và kiểm quyền theo tài nguyên; gateway chỉ bind `127.0.0.1:8080`, trả 404 cho `/internal/` (`infra/gateway/nginx.conf`); CSP chặt (`default-src 'self'`, `object-src 'none'`); tệp tải lên theo danh sách cho phép, kiểm chữ ký media và zip (`inspect_content` trong `storage.py`, test `test_storage_inspection.py`); plugin cô lập (mục 2). CI và release: `.github/workflows/ci.yml`, `release.yml` | `curl -i http://localhost:8080/internal/x` trả 404; `curl -sI http://localhost:8080/` thấy header `Content-Security-Policy`; tải tệp `.exe` lên Kho tài liệu bị từ chối `unsupported_file_type` | Quét mã độc ClamAV **tùy chọn**, mặc định tắt (profile `security`, `CLAMAV_HOST`; lỗi quét thì từ chối tệp, test `services/core-api/tests/test_malware_scan.py`); chỉ quét lúc tải lên, không quét lại tệp đã lưu. MFA mới bắt buộc cho `lanh-dao-mfa` (mục 1). GitOps mới ở mức CI và release có `SHA256SUMS`; chưa có bộ điều phối triển khai theo Git (Argo CD, Flux). |
+| **[H]** Con người số | Môi trường số | Trang chủ cá nhân, nhắn tin `/chat`, bảng tin `/feed`, công việc `/tasks`, ủy quyền, bản trên điện thoại | Hoàn thiện |
+| **[P]** Quy trình số | Chuẩn hóa luồng nghiệp vụ | Hồ sơ `/cases` (trình, trả lại, trình lại, duyệt), duyệt `/approvals`, vẽ quy trình trên canvas `/processes`, quy trình theo gói ngành | Hoàn thiện |
+| **[D]** Dữ liệu số | Quản trị dựa trên dữ liệu thực chứng | Kho tài liệu `/drive` có phiên bản, báo cáo `/reports`, hồ dữ liệu và phả hệ ở Core (mục 4) | Dùng được |
+| **[I]** Trí tuệ số | Tự động hóa bằng AI | 19 tính năng AI, mặc định tắt, AI chỉ đề xuất, người dùng xác nhận; chỉ nhận dữ liệu người dùng được xem; chạy được với Ollama tại chỗ ([ai-features.md](ai-features.md)) | Dùng được |
 
-## Việc chưa làm (tóm tắt)
+## 4. Bốn nguyên lý kỹ thuật (mục 4 của đề)
 
-- Data lake thật (lưu dạng cột, truy vấn) thay cho tệp JSONL minh họa (nguyên tắc i, iii).
-- Giao thức OT (MQTT, OPC UA), cơ sở dữ liệu chuỗi thời gian (nguyên tắc ii).
-- MFA bắt buộc cho mọi tài khoản lãnh đạo, quản trị; quét lại tệp đã lưu khi có chữ ký mã độc mới (nguyên tắc iv).
-- GitOps triển khai tự động, mTLS giữa dịch vụ, lineage giữa bộ dữ liệu, chỉ số chất lượng dữ liệu.
+Mỗi nguyên lý một lệnh, chạy trên stack đang chạy, in từng bước đã kiểm. Mã nằm trong Core (`services/core-api/src/dx_core/`).
 
-Kiểm ngày 27/11/2026 trên `main` (`c4ccb9f`): `pytest` 356 passed, 1 skipped (test PostgreSQL cần `DX_TEST_POSTGRES_URL`).
-Kiểm ngày 28/11/2026 trên nhánh `tich-hop/olp-2026-11-28` (`610f2a3`): `pytest` 399 passed, 1 skipped; CI GitHub
-(backend, frontend, compliance) xanh. Kho Pack: job `cai-vao-desktiny` trên GitHub với Desktiny `v0.4.0` 6 đạt, 2 bỏ qua
-(hai lỗi đã sửa sau 0.4.0); với nhánh tích hợp 8/8 trên máy.
-Đường dẫn mã và route đã đối chiếu với nguồn và `contracts/core.openapi.json` (phiên bản 0.4.0).
+| Nguyên lý | Lệnh | Desktiny làm gì | Mức | Giới hạn |
+|---|---|---|---|---|
+| **(i)** Phân tách theo vòng đời dữ liệu, đẩy lịch sử xuống hồ dữ liệu | `make demo-lake` | `core-worker` mỗi giờ (`LAKE_EXPORT_SECONDS`) xuất nhật ký, phiên bản bản ghi, lượt chạy đã xong ra **Parquet** trong bucket riêng `dx-lake`, chia theo tháng, tăng dần theo mốc thời gian; mỗi lần một manifest có SHA-256 từng tệp, nối chuỗi với manifest trước. Phân tích đọc hồ dữ liệu bằng **DuckDB** (`GET /core/v1/lake/summary`), không truy vấn PostgreSQL (`lake.py`) | Dùng được | Chưa có định dạng bảng (Iceberg/Delta) và công cụ truy vấn phân tán; chưa xóa bản gốc khỏi PostgreSQL sau khi xuất |
+| **(ii)** Hội tụ IT/OT, bản sao số theo thời gian thực | `make up-ot` rồi `make demo-ot` | Thiết bị gửi số đo qua **MQTT** (Eclipse Mosquitto, topic `desktiny/devices/<mã>/readings`) hoặc `POST /core/v1/ot/readings`. Cầu MQTT cập nhật **bản sao số** của từng thiết bị: một bản ghi Core có phiên bản theo từng số đo. Vượt ngưỡng (`OT_LIMITS`) thì chuyển `alert`, ghi nhật ký, phát sự kiện và mở quy trình sự cố `OT_INCIDENT_WORKFLOW`; số đo đến muộn không ghi đè trạng thái mới hơn (`ot.py`) | Minh họa | Thiết bị giả lập; chưa OPC UA, Modbus, chưa CSDL chuỗi thời gian; broker chỉ trong mạng nội bộ, chưa xác thực thiết bị ở broker |
+| **(iii)** Phả hệ, nguồn gốc, chất lượng dữ liệu | `make demo-lineage` | Mỗi lần xuất hồ dữ liệu và mỗi thiết bị mới ghi một sự kiện theo chuẩn **OpenLineage** (job, bộ dữ liệu vào, ra) với facet chất lượng: số dòng, số ô trống và số giá trị khác nhau theo cột, kiểm `id` không trống và không trùng, độ mới. `GET /core/v1/lineage` trả đồ thị bộ dữ liệu → job → bộ dữ liệu. Thêm: phiên bản tệp có SHA-256, vết quyết định của quy trình, plugin Lưu trữ lịch sử truy ngược về hồ sơ gốc | Dùng được | Chưa có trang đồ thị trong giao diện; chưa phả hệ đến từng trường của báo cáo |
+| **(iv)** Zero-Trust, GitOps, kiểm dịch mã độc ở biên, tự phục hồi | `make demo-audit`, `make up-secure` rồi `make demo-clamav`, `make reconcile` | Mọi lời gọi Core kiểm token OIDC và quyền theo tài nguyên, không tin mạng nội bộ; plugin cô lập trong iframe sandbox, lời gọi ký HMAC. Mọi tệp tải lên qua **ClamAV** trước khi lưu, không quét được thì từ chối (tệp thử EICAR bị chặn). Nhật ký: UPDATE bị trigger chặn; nếu tắt trigger để sửa, kiểm chuỗi chỉ ra dòng bị sửa; nếu tính lại cả chuỗi, bản đầu chuỗi đã chép ra hồ dữ liệu vẫn bắt được. **GitOps**: `scripts/reconcile.py` đi theo tag phát hành mới nhất hoặc một nhánh, dựng lại, chờ mọi container khỏe, không khỏe thì quay về bản trước; giữa các lần đổi vẫn dựng lại container bị dừng hoặc bị xóa | Dùng được | Chưa mTLS giữa các dịch vụ; ClamAV mặc định tắt vì cần tải cơ sở dữ liệu virus khoảng 300 MB; reconcile chạy trên một máy, không phải Argo CD/Flux |
+
+## 5. Tự chấm PoF (50 điểm, chấm trên kho mã)
+
+Theo [thể lệ](https://vfossa.vn/tin-tuc/the-le-olp-phan-mem-nguon-mo-nam-2026-760.html): mỗi tiêu chí có các lỗi bị trừ điểm.
+Cột “Bằng chứng” ghi chỗ kiểm được.
+
+| # | Tiêu chí (điểm) | Lỗi bị trừ | Bằng chứng | Tự đánh giá |
+|---|---|---|---|---|
+| 1 | Quản lý mã nguồn trên Internet (5) | không có web viewer; không truy cập mở; có mà không dùng | GitHub công khai; PR #1–#45, issue, ba tài khoản có commit | đạt |
+| 2 | Giấy phép OSI (10) | thiếu giấy phép trong từng tệp; không tương thích; thiếu thông báo mục đích; thiếu bản toàn văn | Apache-2.0: `LICENSE`, `LICENSES/`, `NOTICE`; header SPDX ở mọi tệp (`node scripts/add_spdx_headers.mjs --check`, `reuse lint` trong CI); [THIRD_PARTY.md](../THIRD_PARTY.md) kiểm khớp lockfile; ONLYOFFICE (AGPL) và ClamAV (GPL) chạy riêng qua mạng, không liên kết vào mã | đạt |
+| 3 | Bản phát hành (5) | không có; không theo phiên bản; định dạng đóng | Tag SemVer `v0.1.0`…`v0.4.0`, Release `.tar.gz` + `SHA256SUMS` do workflow tạo; quy ước tăng số đầu [CHANGELOG](../CHANGELOG.md) | đạt |
+| 4 | Cài đặt, dịch từ mã nguồn (10) | không hướng dẫn; cấu hình bằng sửa tệp; không cấu hình trước khi dịch; công cụ đóng; không chạy ngoài thư mục mã | [BUILD.md](../BUILD.md), [installation.md](installation.md); cấu hình bằng biến môi trường và `.env` do `scripts/bootstrap.py` sinh; pip, npm, Docker; `make install PREFIX=/opt/desktiny` | đạt |
+| 5 | Thư viện, gói đính kèm (10) | không dùng thư viện sẵn có; phát hành kèm gói phụ thuộc; sửa gói đính kèm | Phụ thuộc khai và khóa trong `requirements.lock`, `package-lock.json`, không chép mã thư viện vào kho; image dịch vụ dùng bản chính thức, ghim phiên bản | đạt |
+| 6 | Tài liệu, giao tiếp (10) | không bug tracker; không changelog; không readme, hướng dẫn | GitHub Issues kèm mẫu; [CHANGELOG](../CHANGELOG.md); [README](../README.md), [README_EN](../README_EN.md), `docs/` | đạt |
+
+## 6. Chỗ còn yếu
+
+- Hồ dữ liệu là tệp Parquet và manifest, chưa có định dạng bảng hay công cụ truy vấn phân tán.
+- IT/OT dùng thiết bị giả lập và một giao thức (MQTT).
+- Chưa mTLS giữa các dịch vụ, chưa két mật mã riêng, chưa PKI.
+- Chưa giám sát tập trung (Prometheus, Grafana), chưa websocket.
+- GitOps ở mức một máy; chưa đo tải nhiều người dùng đồng thời.
+- Workflow là bộ nút cố định, chưa nhập xuất BPMN.
+
+## 7. Câu hỏi hội đồng dễ hỏi
+
+| Câu hỏi | Trả lời ngắn |
+|---|---|
+| Core “headless” mà có `/core/v1/docs`? | Đó là tài liệu API (OpenAPI), không phải giao diện nghiệp vụ. Console `/console/` là ứng dụng riêng gọi API như mọi client khác. |
+| Workspace có đi tắt vào CSDL của Core? | Không. Hai CSDL riêng (`dx_core`, `dx_workspace`) với hai tài khoản CSDL riêng; Workspace chỉ gọi `/core/v1/` bằng token. `tests/test_boundaries.py` kiểm Workspace không import mã của Core và Core không phụ thuộc nghiệp vụ Workspace. |
+| Đổi nghiệp vụ có phải sửa mã? | Không: cài một gói `.zip` (biểu mẫu, quy trình, luồng tự động, plugin). Năm bản mở rộng mẫu trong kho Pack. |
+| Hồ dữ liệu có phải data lake thật? | Là dạng tối thiểu: Parquet chia theo tháng trong kho đối tượng riêng, manifest có băm, đọc bằng DuckDB. Chưa Iceberg, chưa Trino; ghi rõ ở mục 4. |
+| Bản sao số là gì ở đây? | Mỗi thiết bị một bản ghi Core cập nhật theo từng số đo, có phiên bản (lịch sử), quyền, nhật ký và được xuất ra hồ dữ liệu như mọi bản ghi. |
+| Quản trị CSDL sửa nhật ký thì sao? | `make demo-audit`: UPDATE bị trigger chặn; tắt trigger để sửa thì kiểm chuỗi chỉ ra dòng bị sửa; tính lại cả chuỗi thì bản đầu chuỗi trong hồ dữ liệu không khớp. |
+| AI có gửi dữ liệu ra ngoài? | Mặc định tắt toàn bộ. Khi bật, chỉ gửi dữ liệu người dùng được xem tới dịch vụ quản trị khai (có thể là Ollama chạy tại chỗ); AI chỉ đề xuất, người dùng xác nhận. |
+| Giấy phép ONLYOFFICE (AGPL), ClamAV (GPL) có ảnh hưởng? | Cả hai chạy là dịch vụ riêng, mặc định tắt, giao tiếp qua mạng; mã Desktiny giữ Apache-2.0. |
+| Hệ thống tự phục hồi thế nào? | `make reconcile`: theo tag phát hành mới nhất, dựng lại và chờ khỏe, lỗi thì quay về bản trước; container bị xóa được dựng lại ở lần chạy sau. |

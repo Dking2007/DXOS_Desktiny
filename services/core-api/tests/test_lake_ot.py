@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+import json
+
+import duckdb
+import pytest
+from dx_core.main import create_app
+from dx_core.models import Audit, Base, Run, Workflow
+from dx_platform.auth import Actor, AuthBase
+from dx_platform.config import Settings
+from dx_platform.database import make_engine
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+
+@pytest.fixture
+def setup(tmp_path):
+    engine = make_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    AuthBase.metadata.create_all(engine)
+    settings = Settings(
+        environment="test",
+        storage_backend="local",
+        storage_local_path=str(tmp_path),
+        database_url="sqlite:///:memory:",
+        ot_limits='{"temperature": 60}',
+    )
+    app = create_app(settings, engine)
+    who = {"actor": Actor("alice", "workspace", {"technical_admin"}, "token")}
+    app.dependency_overrides[app.state.auth.actor] = lambda: who["actor"]
+    return TestClient(app), engine, settings, who, tmp_path
+
+
+def make_history(client, count=3):
+    for index in range(count):
+        assert client.post("/core/v1/schemas", json={"name": f"s{index}", "json_schema": {"type": "object"}}).status_code == 201
+
+
+def test_export_writes_parquet_with_checksums_and_lineage_and_is_incremental(setup):
+    client, engine, settings, _, root = setup
+    make_history(client)
+    first = client.post("/core/v1/lake/exports").json()
+    files = {f["dataset"]: f for f in first["files"]}
+    assert files["audit_logs"]["rows"] == 3
+    path = root / settings.s3_lake_bucket / files["audit_logs"]["key"]
+    rows = duckdb.sql(f"SELECT action FROM read_parquet('{path}')").fetchall()
+    assert sorted(r[0] for r in rows) == ["schema.created"] * 3
+    import hashlib
+
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == files["audit_logs"]["sha256"]
+
+    graph = client.get("/core/v1/lineage").json()
+    assert {"from": "dataset:postgres://dx_core/audit_logs", "to": "job:lake.export.audit_logs"} in graph["edges"]
+    assert {"from": "job:lake.export.audit_logs", "to": f"dataset:s3://{settings.s3_lake_bucket}/audit_logs"} in graph["edges"]
+    checks = graph["runs"][0]["outputs"][0]["assertions"]
+    assert all(c["success"] for c in checks) and {c["assertion"] for c in checks} == {"not_null", "unique"}
+
+    # Only what is new since the last export: the `lake.exported` audit row and one more schema.
+    make_history(client, 1)
+    second = client.post("/core/v1/lake/exports").json()
+    audit_file = next(f for f in second["files"] if f["dataset"] == "audit_logs")
+    assert audit_file["rows"] == 2
+    manifest = json.loads((root / settings.s3_lake_bucket / "_manifests/latest.json").read_text())
+    assert manifest["previous_sha256"] == first["manifest_sha256"]
+
+    summary = client.get("/core/v1/lake/summary", params={"dataset": "audit_logs", "group_by": "action"}).json()
+    assert summary["rows"] == 5 and summary["files"] == 2
+    assert {"value": "schema.created", "rows": 4} in summary["groups"]
+
+
+def test_lake_summary_refuses_unknown_columns(setup):
+    client, *_ = setup
+    response = client.get("/core/v1/lake/summary", params={"dataset": "audit_logs", "group_by": "x; drop"})
+    assert response.status_code == 422
+
+
+def test_lake_is_for_admins_only(setup):
+    client, _, _, who, _ = setup
+    who["actor"] = Actor("bob", "workspace", set(), "token")
+    assert client.post("/core/v1/lake/exports").status_code == 403
+    assert client.get("/core/v1/lineage").status_code == 403
+
+
+def test_anchor_in_the_lake_catches_a_rewritten_chain(setup):
+    client, engine, settings, _, _ = setup
+    make_history(client)
+    client.post("/core/v1/lake/exports")
+    assert client.get("/core/v1/audit-logs/verify").json()["anchor"]["ok"] is True
+    from dx_core.audit_chain import GENESIS, entry_digest
+
+    with Session(engine) as db:  # rewrite a row and recompute every hash: the chain alone looks valid
+        rows = list(db.scalars(select(Audit).where(Audit.application == "workspace").order_by(Audit.seq)))
+        rows[0].action = "forged"
+        prev = GENESIS
+        for row in rows:
+            row.prev_hash = prev
+            row.entry_hash = prev = entry_digest(row, prev)
+        db.commit()
+    result = client.get("/core/v1/audit-logs/verify").json()
+    assert result["broken"] is None and result["anchor"]["ok"] is False and result["ok"] is False
+
+
+def test_readings_keep_a_versioned_twin_and_an_alert_starts_the_incident_workflow(setup):
+    client, engine, settings, who, _ = setup
+    who["actor"] = Actor("service-account-core-example", "equipment", set(), "token", service=True)
+    with Session(engine) as db:
+        db.add(
+            Workflow(
+                application="equipment", owner="x", name="su-co", state="published",
+                graph={"nodes": [{"id": "start", "type": "start"}, {"id": "end", "type": "end"}],
+                       "edges": [{"from": "start", "to": "end"}]},
+            )
+        )
+        db.commit()
+    settings.ot_incident_workflow = "su-co"
+    for value in (50, 55, 61, 63):
+        reply = client.post("/core/v1/ot/readings", json={"device": "may-bom-1", "readings": {"temperature": value}})
+        assert reply.status_code == 200, reply.text
+    body = reply.json()
+    assert body["status"] == "alert" and body["revision"] == 4 and body["breaches"] == ["temperature"]
+    twin = client.get("/core/v1/ot/twins").json()["items"][0]
+    assert twin["device"] == "may-bom-1" and twin["readings"]["temperature"] == 63
+    with Session(engine) as db:
+        runs = list(db.scalars(select(Run).where(Run.application == "equipment")))
+        actions = [a.action for a in db.scalars(select(Audit).where(Audit.application == "equipment"))]
+    assert len(runs) == 1 and runs[0].input["breaches"] == ["temperature"]  # one alert, not one per reading
+    assert actions.count("ot.threshold_exceeded") == 1 and "ot.twin_created" in actions
+    versions = client.get(f"/core/v1/records/{twin['record_id']}/versions").json()
+    assert len(versions["items"]) == 4
+
+
+def test_a_late_reading_does_not_overwrite_a_newer_state(setup):
+    client, _, _, who, _ = setup
+    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
+    client.post("/core/v1/ot/readings", json={"device": "d1", "readings": {"temperature": 70},
+                                              "observed_at": "2026-11-29T10:00:00+00:00"})
+    late = client.post("/core/v1/ot/readings", json={"device": "d1", "readings": {"temperature": 20},
+                                                     "observed_at": "2026-11-29T09:00:00+00:00"}).json()
+    assert late["late"] is True and late["status"] == "alert"
+
+
+def test_only_the_device_application_can_write_readings(setup):
+    client, _, _, who, _ = setup
+    who["actor"] = Actor("staff", "equipment", set(), "token")
+    assert client.post("/core/v1/ot/readings", json={"device": "d1", "readings": {"t": 1}}).status_code == 403
+    who["actor"] = Actor("svc", "workspace", set(), "token", service=True)
+    assert client.post("/core/v1/ot/readings", json={"device": "d1", "readings": {"t": 1}}).status_code == 403
+    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
+    assert client.post("/core/v1/ot/readings", json={"device": "Bad Id", "readings": {"t": 1}}).status_code == 422

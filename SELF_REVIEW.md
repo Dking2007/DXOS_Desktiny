@@ -81,12 +81,14 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
 
 Đề yêu cầu nền tảng xây dựng dựa trên bốn nguyên lý này, nên bảng dưới ghi từng nguyên lý đã có gì và còn thiếu gì, không coi là tùy chọn.
 
-| Nguyên lý | Đã có (bằng chứng) | Còn thiếu |
+| Nguyên lý | Đã có (bằng chứng, lệnh demo) | Còn thiếu |
 |---|---|---|
-| Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | Tệp và record có phiên bản (`services/core-api/src/dx_core`); xóa mềm tài liệu. Plugin minh họa **Lưu trữ lịch sử** (bản mở rộng `quan-tri-du-lieu`, [kho Pack](https://github.com/Dking2007/Desktiny_expansion_pack)): hồ sơ đã duyệt hoặc kết thúc được chép ra tệp JSONL theo tháng, tháng quá thời gian giữ được đánh dấu cần chuyển kho lạnh | Tệp JSONL, chưa phải hồ dữ liệu (không lưu dạng cột, không truy vấn); kho lạnh chỉ là đánh dấu. Bảng `retention_holds` có khai báo trong `models.py` của Core nhưng chưa có mã nào dùng |
-| Hội tụ IT/OT, dữ liệu cảm biến | Core là API headless `/core/v1/` nhận dữ liệu có cấu trúc qua client dịch vụ (`client_credentials`). Plugin **Cảm biến thiết bị** (bản mở rộng `van-hanh`, [kho Pack](https://github.com/Dking2007/Desktiny_expansion_pack)): thiết bị gửi số đo qua HTTP với khoá riêng, vượt ngưỡng thành sự kiện (có hàng chờ gửi lại), luồng tạo hồ sơ sự cố giao người phụ trách; có script giả lập thiết bị | Chỉ HTTP(S), chưa MQTT, OPC UA; chưa có cơ sở dữ liệu chuỗi thời gian |
-| Phả hệ, nguồn gốc, chất lượng dữ liệu | Phiên bản record và tệp kèm checksum SHA-256 (`storage.py`); snapshot hồ sơ khi trình; nhật ký kiểm toán có chuỗi băm (`audit_chain.py`, `verify_chain`). Plugin Lưu trữ lịch sử ghi mỗi bản lưu kèm nguồn, phiên bản, sha256 nối chuỗi, kiểm toàn vẹn và tra ngược về hồ sơ gốc; che CCCD, điện thoại, e-mail trước khi ghi | Chưa có đồ thị phả hệ giữa các tập dữ liệu, chưa có quy tắc đo chất lượng dữ liệu. Chuỗi băm chỉ phát hiện sửa trực tiếp CSDL, không chống được người ghi lại toàn bảng |
-| Zero-Trust, GitOps, quét mã độc ở biên | OIDC cho mọi API, ACL theo người dùng, gateway Nginx chặn `/internal/`, giới hạn tần suất, CSP (`infra/gateway/nginx.conf`); Workspace gọi Core bằng client dịch vụ riêng; tệp tải lên qua danh sách định dạng cho phép và giới hạn ZIP (`inspect_content`); CI và phát hành chạy bằng GitHub Actions từ mã trong kho (`.github/workflows`) | Quét mã độc ClamAV là tùy chọn, mặc định tắt (profile `security`, `CLAMAV_HOST`; lỗi quét thì từ chối tệp), chưa quét lại tệp đã lưu. MFA (TOTP) mới bắt buộc cho tài khoản demo `lanh-dao-mfa`. Chưa có công cụ GitOps đồng bộ trạng thái triển khai từ kho; triển khai dùng `make up` hoặc cài thủ công. Chưa có mTLS giữa các dịch vụ |
+| Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | `core-worker` xuất lịch sử ra Parquet trong bucket `dx-lake`, manifest SHA-256 nối chuỗi, đọc bằng DuckDB (`dx_core/lake.py`, `make demo-lake`, test `test_lake_ot.py`) | Iceberg/Delta, truy vấn phân tán |
+| Hội tụ IT/OT, dữ liệu cảm biến | MQTT (Mosquitto) hoặc HTTP → bản sao số có phiên bản → cảnh báo và quy trình sự cố (`dx_core/ot.py`, `make demo-ot`) | OPC UA, CSDL chuỗi thời gian; thiết bị giả lập |
+| Phả hệ, nguồn gốc, chất lượng dữ liệu | Sự kiện OpenLineage có facet chất lượng, đồ thị `GET /core/v1/lineage` (`make demo-lineage`); phiên bản tệp SHA-256; vết quyết định quy trình | Trang đồ thị trong giao diện |
+| Zero-Trust, GitOps, quét mã độc ở biên | OIDC và quyền theo tài nguyên cho mọi API; ClamAV từ chối tệp không quét được (`make demo-clamav`); nhật ký chuỗi băm neo ra hồ dữ liệu (`make demo-audit`); `scripts/reconcile.py` theo tag, tự quay về, dựng lại container (`make reconcile`) | mTLS, két mật mã riêng, GitOps nhiều máy |
+
+Đối chiếu đầy đủ: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
 ### 5.4 Nộp bài
 

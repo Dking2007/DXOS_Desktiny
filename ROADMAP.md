@@ -33,15 +33,15 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
   và cho người tạo thu hồi hồ sơ đã kẹt.
 - **Xóa biểu mẫu** trên giao diện.
 - **Nút của plugin** chỉ hiện trên hồ sơ thuộc phạm vi plugin; hiện nút của mọi plugin hiện trên mọi hồ sơ.
-- **Hai bản mở rộng minh họa nguyên lý dữ liệu** (repo Expansion Pack, nhánh `tich-hop/olp-2026-11-28`): plugin
+- **Hai bản mở rộng minh họa nguyên lý dữ liệu** (repo Expansion Pack, nhánh `main`): plugin
   `luu-tru-lich-su` (vòng đời, truy nguồn) và `cam-bien` (dữ liệu thiết bị); chờ đưa vào bản phát hành.
 
 ## Dự kiến
 
-- Cảm biến qua MQTT, OPC-UA và CSDL chuỗi thời gian (hiện plugin `cam-bien` chỉ nhận HTTP).
-- Hồ dữ liệu thật cho dữ liệu lịch sử, chính sách lưu giữ tự động theo thời hạn.
-- Đồ thị phả hệ giữa các tập dữ liệu và chỉ số chất lượng dữ liệu.
-- MFA bắt buộc theo vai trò, mTLS giữa dịch vụ, triển khai GitOps.
+- OPC UA và CSDL chuỗi thời gian cho IT/OT (MQTT và bản sao số đã có ở Core).
+- Bảng Iceberg cho hồ dữ liệu, xóa bản gốc khỏi PostgreSQL theo thời hạn lưu giữ.
+- Trang đồ thị phả hệ trong Console, phả hệ đến từng trường của báo cáo.
+- MFA bắt buộc theo vai trò, mTLS giữa dịch vụ, GitOps nhiều máy (Argo CD hoặc Flux).
 - Quét lại tệp đã lưu khi ClamAV có chữ ký mới.
 - Nhắn tin qua WebSocket; Gantt và lịch tháng cho công việc; node vòng lặp và connector OAuth2 trong luồng tự động.
 - Plugin đóng gói có mã máy chủ ([thiết kế](docs/design/Plugin_dong_goi_tu_chay.md)); ô biểu mẫu do plugin vẽ; ký số
