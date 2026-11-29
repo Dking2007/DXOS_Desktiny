@@ -25,6 +25,11 @@
 - Huy hiệu REUSE trên README cần chủ kho xác nhận e-mail đăng ký ở api.reuse.software; `reuse lint` vẫn chạy trong
   CI ở mọi lần push (job `compliance`).
 - **Chưa kiểm**: ScanCode.
+- **Đã kiểm 29/11 ([#8](https://github.com/Dking2007/DXOS_Desktiny/issues/8), `main` `2f153c3`, Mai1174):** `pip-licenses`
+  trên môi trường cài đúng `requirements.lock`: 66 gói, phiên bản khớp `THIRD_PARTY.md`, nhóm GPL chỉ có `psycopg`
+  (LGPL-3.0, đã khai). ScanCode `scancode-toolkit-mini` 32.5.0 trên tệp LICENSE của bản đã cài: `certifi` 2026.7.22 →
+  MPL-2.0, `psycopg` 3.2.10 → LGPL-3.0-only, khớp `THIRD_PARTY.md`. `coverage` (gói con của `pytest-cov`) chưa ghim
+  trong `requirements.lock` → [#71](https://github.com/Dking2007/DXOS_Desktiny/issues/71).
 
 ## 2. Thành phần bên ngoài
 
@@ -103,6 +108,10 @@ trong CI. Điểm cần chú ý:
   `SHA256SUMS` (đã tải về kiểm khớp khi phát hành); <https://desktiny.cloud/health> trả 200. Lượt này không dựng lại
   Compose vì Docker tắt; lượt dựng gần nhất là các dòng 29/11 ở trên (v0.5.0 ứng viên, `main` sau #66 với ONLYOFFICE 10).
 - **Chưa kiểm**: ScanCode.
+- **Đã kiểm 29/11 (Core, `main` `0f8a6b2`, Mai1174; Ubuntu 22.04, Docker 29.8, Python 3.13.5, clone mới):**
+  `ruff check packages services scripts tests examples infra` sạch; `pytest -q` với PostgreSQL 17.5
+  (`DX_TEST_POSTGRES_URL`) **429 đạt**, 0 bỏ qua; `pytest -q packages/flowkit/tests` **67 đạt**;
+  `python scripts/export_contracts.py && git diff --exit-code contracts`: không khác.
 
 ## 4. Rủi ro còn lại và cách xử lý
 
@@ -110,7 +119,7 @@ trong CI. Điểm cần chú ý:
 |---|---|---|---|---|
 | ONLYOFFICE 8.3.3 trong bản 0.5.0 có CVE-2026-110385, CVE-2026-110652 | Đã xử lý trên `main` | Nâng lên `10.0.0.1`, chạy thật 29/11: tạo, sửa, lưu (phiên bản 2), mở lại ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)); phát hành `v0.5.1` 29/11/2026 | Dking2007 | xong |
 | Chưa phát hành 0.5.0 | Đã xử lý | `v0.5.0` phát hành 29/11/2026; Bản mở rộng `v1.0.0` cùng ngày, `requirements.txt` theo tag | Dking2007 | xong |
-| Ba lỗi nhỏ trong Core từ review #47 | Thấp | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) | Mai1174 | 05/12 |
+| Ba lỗi nhỏ trong Core từ review #47 | Đã xử lý | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) sửa ở PR #68, #70, #69, mỗi lỗi có test | Mai1174 | xong |
 | Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
 | PR #49 (khung Thông báo) chưa merge | Đã xử lý | Merge #54 rồi #49, có trong 0.5.0 | Raphael-Fug | xong |
 | 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
@@ -168,6 +177,19 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
 | Phả hệ, nguồn gốc, chất lượng dữ liệu | Sự kiện OpenLineage có facet chất lượng, `GET /core/v1/lineage` (`make demo-lineage`); phiên bản tệp SHA-256 | Trang đồ thị trong giao diện |
 | Zero-Trust, GitOps, quét mã độc ở biên | OIDC và quyền theo tài nguyên cho mọi API; ClamAV từ chối tệp không quét được (`make demo-clamav`); nhật ký chuỗi băm neo ra hồ dữ liệu (`make demo-audit`); `scripts/reconcile.py` theo tag, tự quay về (`make reconcile`) | mTLS, két mật mã riêng, GitOps nhiều máy |
 
+- **Đã kiểm 29/11 (`main` `8daa99c`, Core giống hệt `0f8a6b2`, Mai1174):** dựng Compose profile `workspace`, `ot`, `security` từ clone mới
+  (`bootstrap.py`, `seed.py`), chạy `make demo-lake demo-ot demo-lineage demo-audit` rồi `make demo-clamav`:
+  - `demo-ot`: 6 số đo qua MQTT, bản sao số 6 phiên bản, trạng thái `alert` ở 65 °C, mở quy trình sự cố;
+  - `demo-lake`: 3 dòng nhật ký và 6 phiên bản bản ghi ra Parquet trong `dx-lake`, manifest SHA-256; DuckDB đọc
+    lại không qua PostgreSQL;
+  - `demo-lineage`: phả hệ PostgreSQL và MQTT → job → hồ dữ liệu, `not_null(id)`, `unique(id)` đạt;
+  - `demo-audit`: UPDATE bị trigger chặn; sửa sau khi tắt trigger bị bắt (`content_modified`); tính lại cả chuỗi
+    thì so với đầu chuỗi trong hồ dữ liệu báo không khớp; hoàn tác xong chuỗi lại hợp lệ;
+  - `demo-clamav`: tệp EICAR bị từ chối (`malware_detected`), tệp sạch qua.
+
+  Trên stack mới tinh, chạy `demo-lake` trước `demo-ot` thì hồ dữ liệu trống (Core chưa có lịch sử) và `demo-audit`
+  bỏ qua bước so với hồ dữ liệu; khi trình diễn chạy `demo-ot` trước.
+
 Đối chiếu đầy đủ: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
 ### 5.4 Nộp bài
@@ -197,6 +219,6 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 |---|---|---|---|
 | Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | ________ |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | ________ | ________ |
-| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | ________ | ________ |
+| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | ________ |
 
 Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.
