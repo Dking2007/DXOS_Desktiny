@@ -39,6 +39,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   thay cho "Đang mở phiên chỉnh sửa" và không còn nhắc "Sau khi sửa xong…".
 - IT/OT: số đo bị broker MQTT gửi lại (QoS 1, cùng thời điểm, cùng giá trị) không còn tạo thêm phiên bản bản sao số
   (#52); `POST /core/v1/ot/readings` trả trạng thái hiện tại kèm `"duplicate": true`.
+- Hồ dữ liệu: lần xuất không còn sót dòng có cùng mốc với lần xuất trước hoặc dòng commit muộn mà mốc sớm hơn (#51);
+  mỗi lần đọc lùi 5 phút trước mốc, dòng đã xuất được nhớ trong sự kiện phả hệ nên không xuất trùng.
 
 ## [0.5.1] - 2026-11-29
 

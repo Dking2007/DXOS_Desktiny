@@ -17,7 +17,7 @@ import json
 import os
 import tempfile
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from dx_platform.database import uid, utcnow
 from sqlalchemy import select
@@ -30,6 +30,10 @@ NAMESPACE = "desktiny"
 SOURCE = "postgres://dx_core"
 LATEST = "_manifests/latest.json"
 TERMINAL = ("succeeded", "failed", "cancelled")
+# Each export reads back this far before the last watermark: a row stamped at the same moment, or committed later by a
+# transaction that began earlier, still lands in the lake. Rows already exported in that window are remembered by
+# (id, stamp) in the lineage event, so reading back never exports them twice.
+OVERLAP = timedelta(minutes=5)
 
 # dataset -> (model, watermark column, [(column, duckdb type)])
 DATASETS = {
@@ -113,7 +117,9 @@ def quality(columns: list[tuple[str, str]], rows: list[tuple], stamp_index: int)
     }
 
 
-def watermark(db: Session, dataset: str) -> datetime | None:
+def last_export(db: Session, dataset: str) -> tuple[datetime | None, dict[str, str] | None]:
+    """The watermark of the last export of `dataset`, and the rows it exported near that mark: {id: stamp}.
+    None instead of the rows when that export was written by a version that did not record them (before #51)."""
     events = db.scalars(
         select(LineageEvent)
         .where(LineageEvent.job == f"lake.export.{dataset}", LineageEvent.event_type == "COMPLETE")
@@ -121,8 +127,10 @@ def watermark(db: Session, dataset: str) -> datetime | None:
         .limit(1)
     )
     event = next(iter(events), None)
-    mark = (event.facets or {}).get("desktiny_watermark") if event else None
-    return datetime.fromisoformat(mark) if mark else None
+    facets = (event.facets or {}) if event else {}
+    mark = facets.get("desktiny_watermark")
+    recent = facets.get("desktiny_recent")
+    return (datetime.fromisoformat(mark) if mark else None), (dict(recent) if recent is not None else None)
 
 
 def latest_manifest(store, bucket: str) -> dict | None:
@@ -139,13 +147,23 @@ def export(db: Session, store, settings, now: datetime | None = None) -> dict:
     files, events = [], []
     for dataset, (model, mark_column, columns) in DATASETS.items():
         mark_attr = getattr(model, mark_column)
+
+        def stamp(row, column=mark_column):
+            return _utc(getattr(row, column)).isoformat()
+
         stmt = select(model).order_by(mark_attr, model.id)
-        since = watermark(db, dataset)
-        if since is not None:
-            stmt = stmt.where(mark_attr > since)
+        since, recent = last_export(db, dataset)
+        if since is not None and recent is None:
+            # The last export predates the overlap: it did not record what it wrote near its mark, so reading back
+            # would export those rows again. Filter as it did, once; from this export on the overlap applies.
+            stmt, recent = stmt.where(mark_attr > since), {}
+        elif since is not None:
+            stmt = stmt.where(mark_attr > since - OVERLAP)
+        recent = recent or {}
         if model is Run:
             stmt = stmt.where(Run.state.in_(TERMINAL))
-        rows = list(db.scalars(stmt))
+        # skip what the last exports already wrote; the same id with a new stamp (a run updated since) is new data
+        rows = [row for row in db.scalars(stmt) if recent.get(row.id) != stamp(row)]
         if not rows:
             continue
         stamp_index = [name for name, _ in columns].index(mark_column)
@@ -167,7 +185,10 @@ def export(db: Session, store, settings, now: datetime | None = None) -> dict:
                     "facets": {**quality(columns, values, stamp_index), "desktiny_checksum": {"sha256": sha}},
                 }
             )
-        newest = max(_utc(getattr(row, mark_column)) for row in rows)
+        newest = max([_utc(getattr(row, mark_column)) for row in rows] + ([since] if since else []))
+        floor = newest - OVERLAP
+        recent = {i: s for i, s in {**recent, **{row.id: stamp(row) for row in rows}}.items()
+                  if datetime.fromisoformat(s) >= floor}
         events.append(
             LineageEvent(
                 application=NAMESPACE,
@@ -176,7 +197,7 @@ def export(db: Session, store, settings, now: datetime | None = None) -> dict:
                 event_type="COMPLETE",
                 inputs=[{"namespace": SOURCE, "name": model.__tablename__}],
                 outputs=outputs,
-                facets={"desktiny_watermark": newest.isoformat(), "rows": len(rows)},
+                facets={"desktiny_watermark": newest.isoformat(), "desktiny_recent": recent, "rows": len(rows)},
                 created_at=now,
             )
         )
