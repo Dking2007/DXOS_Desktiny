@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
-"""Provision the private development bucket before Core readiness checks."""
+"""Provision the private buckets (files, data lake) before Core readiness checks."""
 
 from __future__ import annotations
 
@@ -19,17 +19,18 @@ client = boto3.client(
     region_name="us-east-1",
     config=Config(signature_version="s3v4", connect_timeout=3, read_timeout=5, retries={"max_attempts": 1}),
 )
-bucket = os.environ.get("S3_BUCKET", "dx-files")
+buckets = os.environ.get("S3_BUCKETS", os.environ.get("S3_BUCKET", "dx-files")).split(",")
 for attempt in range(60):
     try:
-        try:
-            client.head_bucket(Bucket=bucket)
-        except ClientError as exc:
-            if exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode") != 404:
-                raise
-            client.create_bucket(Bucket=bucket)
-        # A new S3 bucket is private. No public policy or anonymous ACL is installed.
-        print(f"Private bucket {bucket} ready")
+        for bucket in buckets:
+            try:
+                client.head_bucket(Bucket=bucket)
+            except ClientError as exc:
+                if exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode") != 404:
+                    raise
+                client.create_bucket(Bucket=bucket)
+            # A new S3 bucket is private. No public policy or anonymous ACL is installed.
+            print(f"Private bucket {bucket} ready")
         break
     except (EndpointConnectionError, ConnectionClosedError):
         if attempt == 59:

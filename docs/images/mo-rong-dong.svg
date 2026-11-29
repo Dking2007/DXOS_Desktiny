@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 800" width="1120" height="800" role="img" aria-labelledby="tt dd">
+<title id="tt">Desktiny: cài và chạy gói giao diện, plugin</title>
+<desc id="dd">Phần 1, cài và duyệt: quản trị viên tải tệp .zip lên; Workspace kiểm manifest và cho xem trước sẽ thêm gì, xin quyền gì. Ba loại: gói giao diện desktiny-pack/1 (từ ngữ, màu, quy trình, biểu mẫu, kiến thức trợ lý; dữ liệu thuần, không mã) được áp dụng trong Workspace, Core không đổi mã; plugin đóng gói desktiny-plugin/2 có trang do Desktiny tự phục vụ, chạy trong khung iframe sandbox; plugin kết nối desktiny-plugin/1 có manifest trỏ tới máy chủ plugin. Plugin chờ duyệt: quản trị viên chọn phạm vi, sự kiện, trường ghi trong số plugin xin; Desktiny cấp token cài đặt và khoá ký HMAC, hiện một lần, được chép vào máy chủ plugin. Phần 2, đang chạy: outbox của Workspace gửi sự kiện ký HMAC tới máy chủ plugin; bước quy trình plugin_action gọi máy chủ plugin bằng HTTP ký HMAC; máy chủ plugin gọi API plugin /workspace/v1/plugin/v1 bằng token, chỉ đọc ghi trong phạm vi đã duyệt; Workspace gọi Core qua /core/v1/ cho record, tệp, audit; thiết bị và cổng người dân chỉ gửi tới máy chủ plugin.</desc>
+<style>
+svg{font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif}
+text{fill:#0F172A;font-size:14px}
+.t{font-size:26px;font-weight:700}
+.h{font-size:15px;font-weight:700}
+.k{font-size:14px;font-weight:700;fill:#475569;letter-spacing:.5px}
+.m{fill:#475569}
+.w{fill:#fff}.wm{fill:#D6E0EC}
+.c{font-family:Consolas,'Courier New',monospace}
+.b{font-weight:700}
+.mid{text-anchor:middle}
+.band{fill:#F4F7FA;stroke:#CBD5E1;stroke-width:1.5}
+.box{fill:#fff;stroke:#94A3B8;stroke-width:1.5}
+.own{fill:#1E3A5F}
+.chip{fill:#fff;stroke:#CBD5E1}
+.l{fill:none;stroke-width:2.2}
+.rq{stroke:#2563EB}.wr{stroke:#15803D}.ev{stroke:#92600A}.fi{stroke:#5D43B5}.gy{stroke:#94A3B8;stroke-dasharray:6 4}
+.ring{fill:none;stroke:#F1B862;stroke-width:5}
+.cap,.ring{opacity:0;animation:hien 12s linear infinite}
+@keyframes hien{0%,15.8%{opacity:1}16.6%,100%{opacity:0}}
+.s2{animation-delay:2s}.s3{animation-delay:4s}.s4{animation-delay:6s}.s5{animation-delay:8s}.s6{animation-delay:10s}
+.dot{stroke:#fff;stroke-width:2}
+.tinh{display:none}
+@media (prefers-reduced-motion:reduce){.dong,.cap,.ring{display:none}.tinh{display:inline}}
+</style>
+<defs>
+<marker id="aq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2563EB"/></marker>
+<marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#15803D"/></marker>
+<marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#92600A"/></marker>
+<marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5D43B5"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#94A3B8"/></marker>
+</defs>
+<rect width="1120" height="800" rx="16" fill="#F8FAFC"/>
+<text x="24" y="44" class="t">Gói giao diện và plugin: cài, duyệt, chạy</text>
+<text x="24" y="70" class="m" font-size="15">Một tệp .zip đổi nghiệp vụ · mã plugin không chạy trong tiến trình Desktiny · Core không đổi mã</text>
+
+<!-- phần 1 -->
+<rect x="20" y="88" width="1080" height="256" rx="12" class="band"/>
+<text x="36" y="112" class="k">1 · CÀI VÀ DUYỆT</text>
+<rect x="36" y="130" width="160" height="70" rx="10" class="box"/>
+<text x="116" y="158" class="h mid">Quản trị viên</text>
+<text x="116" y="180" class="m mid">Quản trị › Plugin</text>
+<rect x="256" y="120" width="220" height="90" rx="10" class="own"/>
+<text x="366" y="144" class="h mid w">Kiểm và xem trước</text>
+<text x="366" y="166" class="mid wm">manifest đúng quy tắc;</text>
+<text x="366" y="186" class="mid wm">sẽ thêm gì, xin quyền gì</text>
+<rect x="540" y="100" width="280" height="72" rx="10" class="box"/>
+<text x="556" y="122"><tspan class="b">Gói giao diện</tspan> <tspan class="c m">desktiny-pack/1</tspan></text>
+<text x="556" y="142" class="m">từ ngữ, màu, quy trình, biểu mẫu,</text>
+<text x="556" y="161" class="m">kiến thức trợ lý; dữ liệu, không mã</text>
+<rect x="540" y="182" width="280" height="72" rx="10" class="box"/>
+<text x="556" y="204" class="b">Plugin đóng gói</text>
+<text x="556" y="224" class="c m">desktiny-plugin/2</text>
+<text x="556" y="243" class="m">trang trong .zip, Desktiny phục vụ</text>
+<rect x="540" y="264" width="280" height="72" rx="10" class="box"/>
+<text x="556" y="286" class="b">Plugin kết nối</text>
+<text x="556" y="306" class="c m">desktiny-plugin/1</text>
+<text x="556" y="325" class="m">manifest trỏ tới máy chủ plugin</text>
+<rect x="864" y="182" width="220" height="154" rx="10" class="own"/>
+<text x="974" y="206" class="h mid w">Duyệt quyền</text>
+<text x="974" y="228" class="mid wm">chỉ trong số plugin xin:</text>
+<text x="974" y="248" class="mid wm">phạm vi, sự kiện,</text>
+<text x="974" y="268" class="mid wm">trường được ghi</text>
+<text x="974" y="292" class="mid w">token cài đặt</text>
+<text x="974" y="312" class="mid w">+ khoá ký HMAC, một lần</text>
+
+<path d="M196,165H254" class="l fi" marker-end="url(#af)"/>
+<text x="225" y="157" class="mid c">.zip</text>
+<path d="M476,165H508V136H538" class="l fi" marker-end="url(#af)"/>
+<path d="M508,165V218H538" class="l fi" marker-end="url(#af)"/>
+<path d="M508,218V300H538" class="l fi" marker-end="url(#af)"/>
+<path d="M820,218H862" class="l rq" marker-end="url(#aq)"/>
+<path d="M820,300H862" class="l rq" marker-end="url(#aq)"/>
+
+<!-- phần 2 -->
+<rect x="20" y="360" width="1080" height="350" rx="12" class="band"/>
+<text x="1084" y="384" class="k" text-anchor="end">2 · ĐANG CHẠY</text>
+<rect x="36" y="392" width="500" height="216" rx="10" class="own"/>
+<text x="52" y="416" class="h w">Workspace</text>
+<rect x="52" y="426" width="468" height="32" rx="8" class="chip"/><text x="64" y="447"><tspan class="b">Giao diện theo gói:</tspan> từ ngữ, màu, quy trình, biểu mẫu</text>
+<rect x="52" y="464" width="468" height="32" rx="8" class="chip"/><text x="64" y="485"><tspan class="b">Khung iframe sandbox:</tspan> trang của plugin</text>
+<rect x="52" y="502" width="468" height="32" rx="8" class="chip"/><text x="64" y="523"><tspan class="b">Outbox:</tspan> sự kiện nghiệp vụ, gửi lại khi lỗi</text>
+<rect x="52" y="540" width="468" height="32" rx="8" class="chip"/><text x="64" y="561"><tspan class="b">Bước quy trình</tspan> <tspan class="c">plugin_action</tspan></text>
+<rect x="52" y="578" width="468" height="24" rx="6" class="chip"/><text x="64" y="595"><tspan class="b">API plugin</tspan> <tspan class="c">/workspace/v1/plugin/v1</tspan></text>
+<rect x="36" y="640" width="500" height="54" rx="10" class="own"/>
+<text x="52" y="664" class="h w">Core headless <tspan class="c" font-weight="400">/core/v1/</tspan></text>
+<text x="52" y="684" class="wm">record, tệp có phiên bản, nhật ký kiểm toán</text>
+<path d="M286,608V638" class="l rq" marker-end="url(#aq)"/>
+<text x="296" y="629" class="m">HTTP, token OIDC</text>
+
+<rect x="640" y="480" width="220" height="128" rx="10" class="box"/>
+<text x="750" y="506" class="h mid">Máy chủ plugin</text>
+<text x="750" y="528" class="m mid">của cơ quan, chạy riêng</text>
+<text x="750" y="548" class="m mid">kiểm chữ ký HMAC,</text>
+<text x="750" y="568" class="m mid">gọi API bằng token,</text>
+<text x="750" y="588" class="m mid">dữ liệu riêng</text>
+<rect x="920" y="500" width="164" height="88" rx="10" class="box"/>
+<text x="1002" y="526" class="h mid">Hệ thống ngoài</text>
+<text x="1002" y="548" class="m mid">thiết bị,</text>
+<text x="1002" y="568" class="m mid">cổng người dân</text>
+<text x="1002" y="612" class="m mid">plugin tự xác thực</text>
+
+<path d="M366,210V390" class="l wr" marker-end="url(#aw)"/>
+<text x="356" y="300" class="m" text-anchor="end">gói: cài, dùng ngay</text>
+<path d="M900,336V352H470V390" class="l rq" marker-end="url(#aq)"/>
+<text x="480" y="378" class="m">bật plugin: khung, sự kiện</text>
+<path d="M1040,336V440H750V478" class="l gy" marker-end="url(#ag)"/>
+<text x="880" y="432" class="m">token, khoá ký chép vào máy chủ</text>
+<path d="M520,518H638" class="l ev" marker-end="url(#ae)"/>
+<text x="588" y="510" class="mid m">ký HMAC</text>
+<path d="M520,556H638" class="l rq" marker-end="url(#aq)"/>
+<text x="588" y="548" class="mid m">ký HMAC</text>
+<path d="M640,590H522" class="l rq" marker-end="url(#aq)"/>
+<text x="588" y="626" class="mid m">token có</text>
+<text x="588" y="644" class="mid m">phạm vi</text>
+<path d="M920,544H862" class="l rq" marker-end="url(#aq)"/>
+
+<!-- vòng sáng -->
+<rect x="252" y="116" width="228" height="98" rx="12" class="ring"/>
+<rect x="536" y="96" width="288" height="80" rx="12" class="ring s2"/>
+<rect x="860" y="178" width="228" height="162" rx="12" class="ring s3"/>
+<rect x="48" y="460" width="476" height="40" rx="10" class="ring s4"/>
+<rect x="636" y="476" width="228" height="136" rx="12" class="ring s5"/>
+<rect x="48" y="574" width="476" height="32" rx="8" class="ring s6"/>
+
+<!-- chấm chạy -->
+<g class="dong">
+<circle r="7" class="dot" fill="#5D43B5" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.01;.07;1" calcMode="linear" path="M196,165H256"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.01;.075"/></circle>
+<circle r="7" class="dot" fill="#5D43B5" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.17;.22;1" calcMode="linear" path="M476,165H508V136H540"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.17;.225"/></circle>
+<circle r="7" class="dot" fill="#15803D" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.23;.31;1" calcMode="linear" path="M366,210V392"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.23;.315"/></circle>
+<circle r="7" class="dot" fill="#5D43B5" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.34;.40;1" calcMode="linear" path="M476,165H508V300H540"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.34;.405"/></circle>
+<circle r="7" class="dot" fill="#2563EB" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.41;.46;1" calcMode="linear" path="M820,300H864"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.41;.465"/></circle>
+<circle r="7" class="dot" fill="#2563EB" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.505;.6;1" calcMode="linear" path="M900,336V352H470V392"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.505;.605"/></circle>
+<circle r="7" class="dot" fill="#94A3B8" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.505;.62;1" calcMode="linear" path="M1040,336V440H750V480"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.505;.625"/></circle>
+<circle r="7" class="dot" fill="#F1B862" stroke="#92600A" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.675;.73;1" calcMode="linear" path="M520,518H640"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.675;.735"/></circle>
+<circle r="7" class="dot" fill="#2563EB" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.75;.8;1" calcMode="linear" path="M520,556H640"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.75;.805"/></circle>
+<circle r="7" class="dot" fill="#2563EB" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.84;.87;1" calcMode="linear" path="M920,544H862"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.84;.875"/></circle>
+<circle r="7" class="dot" fill="#2563EB" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.88;.92;1" calcMode="linear" path="M640,590H520"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.88;.925"/></circle>
+<circle r="7" class="dot" fill="#2563EB" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.93;.97;1" calcMode="linear" path="M286,608V640"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.93;.975"/></circle>
+</g>
+
+<!-- chú thích -->
+<rect x="20" y="722" width="1080" height="40" rx="10" fill="#fff" stroke="#CBD5E1"/>
+<text x="40" y="747" class="cap"><tspan class="b">Tải lên:</tspan> Workspace kiểm manifest, cho xem trước sẽ thêm gì, xin quyền gì; xem trước không ghi gì.</text>
+<text x="40" y="747" class="cap s2"><tspan class="b">Gói giao diện:</tspan> dữ liệu thuần, cài xong Workspace đổi từ ngữ, màu, quy trình, biểu mẫu; Core không đổi mã.</text>
+<text x="40" y="747" class="cap s3"><tspan class="b">Plugin chờ duyệt:</tspan> chọn phạm vi, sự kiện, trường ghi trong số plugin xin; token và khoá ký hiện một lần.</text>
+<text x="40" y="747" class="cap s4"><tspan class="b">Bật:</tspan> trang plugin chạy trong iframe sandbox; plugin kết nối nhận token, khoá ký ở máy chủ của nó.</text>
+<text x="40" y="747" class="cap s5"><tspan class="b">Desktiny gọi plugin:</tspan> sự kiện qua outbox và bước plugin_action, đều ký HMAC; bước chờ kết quả để rẽ nhánh.</text>
+<text x="40" y="747" class="cap s6"><tspan class="b">Plugin gọi lại</tspan> API plugin bằng token, chỉ trong phạm vi đã duyệt; Workspace lưu record, tệp, audit qua Core.</text>
+<text x="40" y="747" class="tinh"><tspan class="b">Đọc từ trên xuống:</tspan> tải .zip, kiểm, duyệt quyền; rồi Workspace, máy chủ plugin và hệ thống ngoài chạy cùng nhau.</text>
+
+<!-- chú giải -->
+<g transform="translate(20,772)">
+<path d="M0,10H34" class="l rq" marker-end="url(#aq)"/><text x="44" y="15">yêu cầu / phản hồi</text>
+<path d="M190,10H224" class="l wr" marker-end="url(#aw)"/><text x="234" y="15">ghi dữ liệu</text>
+<path d="M340,10H374" class="l ev" marker-end="url(#ae)"/><text x="384" y="15">sự kiện, tín hiệu</text>
+<path d="M520,10H554" class="l fi" marker-end="url(#af)"/><text x="564" y="15">tệp</text>
+<path d="M612,10H646" class="l gy" marker-end="url(#ag)"/><text x="656" y="15">thao tác tay</text>
+<rect x="780" y="1" width="24" height="18" rx="4" class="own"/><text x="812" y="15">Desktiny</text>
+<rect x="900" y="1" width="24" height="18" rx="4" class="box"/><text x="932" y="15">bên ngoài, tệp cài</text>
+</g>
+</svg>

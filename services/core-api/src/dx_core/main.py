@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
+from . import __version__, lake, ot
 from .audit_chain import verify_chain
 from .models import (
     Application,
@@ -52,6 +53,12 @@ class Input(BaseModel):
 
 class Revision(Input):
     expected_revision: int = Field(ge=0)
+
+
+class ReadingInput(Input):
+    device: str = Field(min_length=1, max_length=60)
+    readings: dict[str, float] = Field(min_length=1, max_length=50)
+    observed_at: datetime | None = None
 
 
 class ApplicationInput(Input):
@@ -192,7 +199,7 @@ def create_app(settings: Settings | None = None, engine=None):
 
     app = FastAPI(
         title="DX Core",
-        version="3.1.0",
+        version=__version__,
         openapi_url="/core/v1/openapi.json",
         docs_url="/core/v1/docs",
         redoc_url=None,
@@ -979,7 +986,53 @@ def create_app(settings: Settings | None = None, engine=None):
     @router.get("/audit-logs/verify")
     def verify_audit(db: DB, actor: User):
         admin(actor)
-        return verify_chain(db, actor.application)
+        result = verify_chain(db, actor.application)
+        result["anchor"] = lake.check_anchor(db, store, settings, actor.application)
+        if result["anchor"] and not result["anchor"]["ok"]:
+            result["ok"] = False
+        return result
+
+    @router.post("/lake/exports", status_code=201)
+    def lake_export(db: DB, actor: User):
+        admin(actor)
+        result = lake.export(db, store, settings)
+        if result["run_id"]:
+            audit(db, actor, "lake.exported", result["run_id"], {"files": len(result["files"])})
+            db.commit()
+        return result
+
+    @router.get("/lake/summary")
+    def lake_summary(
+        actor: User,
+        dataset: Literal["audit_logs", "record_versions", "workflow_runs"],
+        group_by: str | None = Query(None, max_length=40),
+    ):
+        admin(actor)
+        try:
+            return lake.summary(store, settings, dataset, group_by)
+        except ValueError as exc:
+            raise AppError(422, "invalid_query", "Cột không có trong bộ dữ liệu.") from exc
+
+    @router.get("/lineage")
+    def lineage(db: DB, actor: User, limit: int = Query(200, ge=1, le=1000)):
+        admin(actor)
+        return lake.lineage_graph(db, limit)
+
+    def ot_writer(actor: Actor):
+        if actor.application != settings.ot_application or not (
+            actor.service or "technical_admin" in actor.roles
+        ):
+            raise AppError(403, "ot_forbidden", "Chỉ dịch vụ hoặc quản trị của ứng dụng thiết bị được ghi số đo.")
+
+    @router.post("/ot/readings")
+    def ot_reading(body: ReadingInput, db: DB, actor: User):
+        ot_writer(actor)
+        return ot.ingest(db, settings, body.device, body.readings, body.observed_at, actor.subject)
+
+    @router.get("/ot/twins")
+    def ot_twins(db: DB, actor: User):
+        ot_writer(actor)
+        return {"items": ot.twins(db, settings)}
 
     @router.get("/audit-logs")
     def audits(db: DB, actor: User, limit: int = Query(50, ge=1, le=100), cursor: str | None = None):

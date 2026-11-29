@@ -4,10 +4,12 @@ Tiếng Việt | [English](README_EN.md)
   <img src="docs/images/banner.svg" width="100%" alt="Desktiny: khối Core dùng chung ở dưới, Workspace, console và client khác cắm vào qua API, gói giao diện và plugin cắm vào Workspace">
 </p>
 
+<p align="center"><img src="design-system/desktiny/logo/desktiny-logo.svg" width="96" alt="Logo Desktiny"></p>
+
 <h1 align="center">Desktiny</h1>
 
 <p align="center">
-  <b>Văn phòng số mã nguồn mở: giao việc, trình duyệt hồ sơ, quy trình tự thiết kế và tài liệu trên một Core dùng chung.</b><br>
+  <b>Hệ điều hành chuyển đổi số mã nguồn mở (DX-OS Open-Core): Core headless dùng chung, văn phòng số H-P-D-I bên trên.</b><br>
   Cơ quan đổi sang nghiệp vụ mới bằng cách cài một gói <code>.zip</code>, không phải viết lại hệ thống.
 </p>
 
@@ -30,8 +32,11 @@ Tiếng Việt | [English](README_EN.md)
   <img src="docs/images/hero-ghep.png" width="100%" alt="Các màn hình Desktiny: danh sách hồ sơ, trang chủ, trình thiết kế quy trình và bản trên điện thoại">
 </p>
 
-Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, chủ đề nền tảng văn phòng số DX-OS Open-Core. Bản phát hành mới nhất:
-**v3.1.0**; các thay đổi chờ bản 3.2.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, đề **DX-OS Open-Core**. Ba tầng đúng như đề:
+**Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
+**Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
+kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
+**v0.4.0**; các thay đổi chờ bản 0.5.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. Kết quả nghiệm thu và những bước còn
@@ -311,6 +316,13 @@ Repo [Desktiny Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_p
 bản gồm một [gói giao diện](docs/packs.md) và các [plugin](docs/plugins.md). Quản trị viên cài tệp `.zip` ở
 **Quản trị › Gói giao diện** và **Quản trị › Plugin**; Core không đổi một dòng mã.
 
+<p align="center">
+  <img src="docs/images/mo-rong-dong.svg" width="100%" alt="Sơ đồ động: quản trị viên tải tệp .zip, Workspace kiểm và xem trước; gói giao diện áp dụng ngay, plugin đóng gói và plugin kết nối chờ duyệt quyền, nhận token cài đặt và khóa ký HMAC một lần. Khi chạy: Workspace áp giao diện theo gói, chạy trang plugin trong khung iframe sandbox, gửi sự kiện ký HMAC từ outbox và bước plugin_action tới máy chủ plugin; máy chủ plugin gọi lại API plugin bằng token có phạm vi; hệ thống ngoài như thiết bị, cổng người dân nói chuyện với máy chủ plugin; Workspace gọi Core qua /core/v1/, Core không đổi mã">
+</p>
+
+<details>
+<summary>Sơ đồ dạng chữ (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
     QT["Quản trị viên"]
@@ -340,6 +352,8 @@ flowchart TB
     EXT --> SV
 ```
 
+</details>
+
 1. Quản trị viên tải `.zip` lên, xem trước, rồi **duyệt quyền**: chỉ những phạm vi, sự kiện, trường ghi mà plugin xin.
 2. Gói giao diện và plugin đóng gói chạy ngay trong Workspace; trang của plugin luôn nằm trong khung `sandbox`.
 3. Sự kiện nghiệp vụ (hồ sơ được duyệt, việc quá hạn…) đi qua outbox, ký HMAC, gửi lại khi máy chủ plugin lỗi.
@@ -356,12 +370,13 @@ flowchart TB
 | **Vận hành – giám sát thiết bị** | Thiết bị gửi số đo qua HTTP; vượt ngưỡng thì luồng tạo hồ sơ sự cố, giao người phụ trách | Cảm biến thiết bị |
 | **Quản trị dữ liệu** (minh họa) | Hồ sơ đã kết thúc chép ra tệp JSONL theo tháng, nối chuỗi sha256, che dữ liệu cá nhân, truy về hồ sơ gốc; đánh dấu tháng cần chuyển kho lạnh | Lưu trữ lịch sử |
 
-Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** bản
-mở rộng 1.1.0 cần Desktiny **3.1.0** trở lên.
+Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** Expansion
+Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **0.4.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp
+nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 0.5.0.
 
 <p align="center">
-  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Hai ảnh cạnh nhau: giao diện mặc định và giao diện sau khi cài gói Một cửa"><br>
-  <sub>Cùng một Desktiny trước và sau khi cài gói “Một cửa cấp xã”: màu, từ ngữ, menu và quy trình đổi theo nghiệp vụ</sub>
+  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Bảng so sánh có đánh số: trang chủ, chi tiết hồ sơ và trang đăng nhập trước và sau khi cài gói Một cửa cấp xã, khung cam đánh dấu từng khác biệt"><br>
+  <sub>Trước và sau khi cài “Một cửa cấp xã”: 8 khác biệt đánh số trong ảnh (tên và logo cơ quan, từ ngữ, mục ẩn, mục Ứng dụng do plugin thêm, màu, nút và tab plugin trên hồ sơ, khung Sổ văn bản đến) và trang đăng nhập riêng của gói</sub>
 </p>
 
 <table>
@@ -376,19 +391,18 @@ mở rộng 1.1.0 cần Desktiny **3.1.0** trở lên.
 
 ## Bốn nguyên lý kỹ thuật
 
-Đề yêu cầu nền tảng xây trên bốn nguyên lý. Bảng ghi cái đã có, cách tự kiểm và cái còn thiếu. Lệnh `pytest` chạy ở
-thư mục gốc sau khi cài `requirements-dev.txt`. Hai plugin minh họa cho (i), (ii), (iii) nằm ở nhánh
-`tich-hop/olp-2026-11-28` của repo Expansion Pack, chưa có trong bản phát hành 1.1.0.
+Mỗi nguyên lý của đề có một bản chạy thật trong Core và một lệnh demo in từng bước đã kiểm. Chạy sau `make up`;
+`make up-ot` thêm broker MQTT, `make up-secure` thêm ClamAV.
 
-| Nguyên lý | Đã có | Cách kiểm | Còn thiếu |
+| Nguyên lý | Lệnh | Desktiny làm gì | Còn thiếu |
 |---|---|---|---|
-| (i) Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | Tệp và record có phiên bản; hold giữ phiên bản tệp đã trình; `scripts/backup.py`, `restore.py` có manifest SHA-256. Plugin `luu-tru-lich-su` chép hồ sơ đã duyệt/kết thúc ra tệp JSONL theo tháng, đánh dấu tháng cần chuyển kho lạnh | `python -m pytest -q tests/test_backup_restore.py`; trong repo Expansion Pack: `pytest tests/test_luu_tru_lich_su.py` | Chưa có hồ dữ liệu thật, plugin chỉ là bản minh họa; chưa có chính sách xóa hay lưu trữ tự động theo thời hạn |
-| (ii) Hội tụ IT/OT, dữ liệu cảm biến | Plugin `cam-bien` (bản mở rộng Vận hành): thiết bị gửi số đo qua HTTP với khóa riêng, vượt ngưỡng phát sự kiện, quy trình tạo hồ sơ sự cố | Trong repo Expansion Pack: `pytest tests/test_cam_bien.py`; giả lập thiết bị `scripts/gia_lap_cam_bien.py` | Chưa có MQTT, OPC-UA, CSDL chuỗi thời gian |
-| (iii) Nguồn gốc, phả hệ, chất lượng dữ liệu | Phiên bản tệp có SHA-256 và tác giả; vết quyết định từng lượt chạy (`/workflow-runs/{id}/decision-traces`); nhật ký Core nối chuỗi băm; plugin lưu trữ ghi nguồn, phiên bản và chuỗi sha256 cho từng bản lưu | `python -m pytest -q services/core-api/tests/test_audit_chain.py`; `GET /core/v1/audit-logs/verify` bằng token quản trị | Chưa có đồ thị phả hệ giữa các tập dữ liệu, chưa có chỉ số chất lượng; chuỗi băm không chống được người ghi lại toàn bảng |
-| (iv) Zero-Trust, GitOps, quét mã độc ở biên | OIDC cho mọi API, ACL theo tài nguyên, mặc định từ chối; gateway chặn `/internal/`, giới hạn tần suất, CSP; kiểm nội dung tệp, ClamAV tùy chọn; TOTP bắt buộc cho tài khoản `lanh-dao-mfa`; CI và phát hành chạy từ kho, kèm `SHA256SUMS` | `python -m pytest -q services/core-api/tests/test_storage_inspection.py services/core-api/tests/test_malware_scan.py`; khi stack chạy: `curl -i http://localhost:8080/internal/x` trả 404 | Chưa có mTLS giữa dịch vụ, chưa có công cụ GitOps đồng bộ triển khai (Argo CD, Flux); MFA chưa bắt buộc cho mọi người; tệp đã lưu không được quét lại khi có chữ ký mới |
+| (i) Vòng đời dữ liệu, đẩy lịch sử xuống hồ dữ liệu | `make demo-lake` | `core-worker` mỗi giờ xuất nhật ký, phiên bản bản ghi, lượt chạy đã xong ra Parquet trong bucket riêng `dx-lake`, chia theo tháng, tăng dần; manifest có SHA-256 từng tệp, nối chuỗi. Phân tích đọc hồ dữ liệu bằng DuckDB, không truy vấn PostgreSQL | Chưa Iceberg/Delta, chưa công cụ truy vấn phân tán |
+| (ii) Hội tụ IT/OT, bản sao số | `make demo-ot` | Số đo qua MQTT (Mosquitto) hoặc HTTP cập nhật bản sao số của từng thiết bị: một bản ghi Core có phiên bản theo từng số đo. Vượt ngưỡng thì cảnh báo, ghi nhật ký và mở quy trình sự cố | Thiết bị giả lập; chưa OPC UA, chưa CSDL chuỗi thời gian |
+| (iii) Phả hệ, chất lượng dữ liệu | `make demo-lineage` | Mỗi lần xuất và mỗi thiết bị mới ghi sự kiện OpenLineage: bộ dữ liệu vào, job, bộ dữ liệu ra, kèm số dòng, ô trống, kiểm `id` không trống và không trùng; `GET /core/v1/lineage` trả đồ thị | Chưa có trang đồ thị trong giao diện |
+| (iv) Zero-Trust, GitOps, kiểm dịch ở biên, tự phục hồi | `make demo-audit`, `make demo-clamav`, `make reconcile` | Mọi lời gọi kiểm token và quyền theo tài nguyên; tệp tải lên qua ClamAV, không quét được thì từ chối; nhật ký không sửa được mà không bị phát hiện, kể cả khi tính lại cả chuỗi (đầu chuỗi neo ở hồ dữ liệu); `scripts/reconcile.py` đi theo tag phát hành, tự quay về bản trước khi lỗi, dựng lại container bị xóa | Chưa mTLS giữa dịch vụ; ClamAV mặc định tắt (cơ sở dữ liệu virus khoảng 300 MB) |
 
-Đối chiếu từng yêu cầu của đề với mã nguồn: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md). Tự rà soát theo tiêu
-chí PoF: [SELF_REVIEW.md](SELF_REVIEW.md).
+Đối chiếu đầy đủ với đề (4 dịch vụ bắt buộc, 7 cụm, H-P-D-I, PoF, câu hỏi hội đồng):
+[docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
 ## Công nghệ và giấy phép
 
@@ -419,7 +433,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | An ninh | ClamAV | 1.4.3 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
-| Mở rộng | desktiny-plugin (của dự án) | 0.3.0 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
+| Mở rộng | desktiny-plugin (của dự án) | 0.3.1 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
 | Vận hành | Node.js | 22.17.0 | MIT | Build frontend | chỉ lúc build |
 | Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |
@@ -478,27 +492,27 @@ Chưa có bản chạy trực tuyến; chạy theo [Dùng thử nhanh](#dùng-th
 <table>
   <tr>
     <th width="50%">Nhân viên trình hồ sơ, trưởng phòng duyệt, nhật ký ghi lại</th>
-    <th width="50%">Quản trị vẽ quy trình mới và chạy thử</th>
+    <th width="50%">Quản trị mở quy trình trên canvas: phóng to, kéo, chọn bước</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-trinh-duyet.gif" width="100%" alt="Ảnh động: tạo hồ sơ, trình, đăng nhập trưởng phòng, duyệt, xem lịch sử"></td>
-    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Ảnh động: kéo thả bước duyệt và điều kiện trên canvas, chạy thử với dữ liệu mẫu"></td>
+    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Ảnh động: mở quy trình Cấp giấy xác nhận tình trạng hôn nhân trên canvas, phóng to, kéo khung nhìn và chọn một bước để xem thiết lập"></td>
   </tr>
   <tr>
-    <th>Đổi gói giao diện: cả ứng dụng đổi sang nghiệp vụ một cửa, nhân sự</th>
+    <th>Đổi gói giao diện: Desktiny mặc định thành Một cửa, Nhân sự, Văn thư</th>
     <th>Người dân nộp hồ sơ trực tuyến, bộ phận một cửa tiếp nhận</th>
   </tr>
   <tr>
-    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Ảnh động: chọn gói giao diện ở Quản trị, ứng dụng đổi màu, từ ngữ và menu theo Một cửa rồi Nhân sự"></td>
+    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Ảnh động: trang chủ ở giao diện mặc định, rồi lần lượt đổi sang gói Một cửa cấp xã, Nhân sự doanh nghiệp, Văn thư – điều hành"></td>
     <td><img src="docs/media/gif-cong-dan-nop.gif" width="100%" alt="Ảnh động: điền biểu mẫu nộp trực tuyến, hồ sơ xuất hiện ở sổ tiếp nhận"></td>
   </tr>
   <tr>
     <th>Thiết bị vượt ngưỡng, luồng tự tạo hồ sơ sự cố</th>
-    <th>Nhân viên cập nhật việc trên điện thoại</th>
+    <th>Trưởng phòng xem việc trên điện thoại</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-canh-bao-cam-bien.gif" width="100%" alt="Ảnh động: số đo cảm biến vượt ngưỡng, plugin ghi sự cố và luồng tạo hồ sơ sự cố"></td>
-    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Ảnh động: mở một công việc trên điện thoại và cập nhật tiến độ"></td>
+    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Ảnh động: trên điện thoại mở trang chủ, danh sách công việc rồi một công việc"></td>
   </tr>
 </table>
 
@@ -584,8 +598,8 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
   tệp. Chỉ quét lúc tải lên, tệp đã lưu không được quét lại khi có chữ ký mới.
 - **MFA mới bắt buộc cho một tài khoản demo** (`lanh-dao-mfa`); các tài khoản demo khác không có yếu tố thứ hai để seed
   và e2e chạy được. Production cần bật MFA cho vai trò lãnh đạo, quản trị (xem [docs/security.md](docs/security.md)).
-- **Cảm biến** chỉ nhận số đo qua HTTP, chưa có MQTT, OPC UA hay cơ sở dữ liệu chuỗi thời gian; **lưu trữ lịch sử** là
-  tệp JSONL minh họa, không phải data lake.
+- **IT/OT** nhận số đo qua MQTT hoặc HTTP từ thiết bị giả lập; chưa OPC UA hay cơ sở dữ liệu chuỗi thời gian. **Hồ dữ liệu**
+  là tệp Parquet và manifest trong kho đối tượng, đọc bằng DuckDB; chưa Iceberg hay công cụ truy vấn phân tán.
 - **Cảnh báo dữ liệu cá nhân** chỉ là gợi ý, không phải công cụ chống rò rỉ dữ liệu (DLP).
 - **AI cần dịch vụ bên ngoài** (Claude, OpenAI, Gemini, DeepSeek) hoặc máy chủ AI riêng (Ollama, vLLM) do tổ chức
   cấu hình. Đã kiểm bằng dịch vụ giả và một lần chạy thật với Ollama (31/10/2026); chưa thử với Claude, OpenAI,
@@ -647,7 +661,7 @@ Nhóm chọn chỉ công khai tài khoản GitHub. Mảng phụ trách lấy t�
 4. **Pull request** có checklist; quy ước là một thành viên khác duyệt chéo.
 5. **CI** chạy lint, test, build, kiểm SPDX, REUSE và `THIRD_PARTY.md` trên mỗi PR.
 6. **Phát hành** bằng tag `vX.Y.Z`: workflow [`release.yml`](.github/workflows/release.yml) đóng gói `.tar.gz` kèm
-   `SHA256SUMS`; từ bản 3.2.0 kiểm thêm số phiên bản theo SemVer và đính kèm SBOM CycloneDX.
+   `SHA256SUMS`; từ bản 0.5.0 kiểm thêm số phiên bản theo SemVer và đính kèm SBOM CycloneDX.
 7. **Lỗi của dự án thượng nguồn** thì gửi về dự án đó (mục [Đóng góp ngược](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)).
 
 ## Liên hệ

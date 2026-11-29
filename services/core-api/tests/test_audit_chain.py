@@ -99,3 +99,24 @@ def test_chains_are_separate_per_application(client, app):
             "head": None,
             "broken": None,
         }
+
+
+def test_two_rows_of_one_application_cannot_share_a_place_in_the_chain():
+    """The unique index migration core_0003 creates is also in the model, so tests and installs enforce the same rule."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy.exc import IntegrityError
+
+    engine = make_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+
+    def row(application, seq):
+        return Audit(application=application, actor="a", action="x", resource_id="r", detail={}, seq=seq,
+                     created_at=datetime.now(UTC))  # fmt: skip
+
+    with Session(engine) as db:
+        db.add_all([row("workspace", 1), row("console", 1), row("workspace", None), row("workspace", None)])
+        db.commit()  # the same place in another application, and unchained rows, are fine
+        db.add(row("workspace", 1))
+        with pytest.raises(IntegrityError):
+            db.commit()
