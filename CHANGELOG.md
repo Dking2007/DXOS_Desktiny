@@ -42,6 +42,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   lockfile mới không còn. Hợp đồng API đổi nhỏ theo FastAPI: lỗi kiểm dữ liệu có thêm `input`, `ctx`; trường tệp tải
   lên ghi `contentMediaType` thay cho `format: binary`. Không đổi thao tác API.
 
+### Fixed
+- `make demo` chạy `demo-ot` trước `demo-lake` (máy mới có số đo để xuất ra hồ dữ liệu); `docs/demo.md` theo thứ tự đó,
+  trỏ tới Release bản mở rộng mới nhất, ghi cảnh *Một cửa* diễn trên máy trình diễn; CONTRIBUTING bỏ số phiên bản đã cũ.
+
 ## [0.6.0] - 2026-11-29
 
 **MINOR**: tên cơ quan nhiều dòng trên trang đăng nhập (tính năng mới tương thích ngược), sửa bảo mật image dịch vụ

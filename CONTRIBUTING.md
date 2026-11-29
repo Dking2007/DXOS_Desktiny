@@ -70,7 +70,7 @@ Chi tiết: [docs/architecture.md](docs/architecture.md).
 
 Chỉ làm khi phạm vi của milestone đã xong. Mọi bước dưới đây chạy ở thư mục gốc kho.
 
-1. Tạo nhánh `release/x.y.z` từ `main` và đặt số phiên bản mới ở **mọi** chỗ sau (hiện là `0.4.0`):
+1. Tạo nhánh `release/x.y.z` từ `main` và đặt số phiên bản mới ở **mọi** chỗ sau:
    - `package.json`
    - `apps/core-admin/package.json`, `apps/shared/package.json`, `apps/workspace-web/package.json`; trong hai tệp
      `apps/core-admin` và `apps/workspace-web` còn phải sửa phụ thuộc `"@dx/web-shared"`
