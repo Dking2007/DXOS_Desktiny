@@ -37,18 +37,39 @@ class BlobStore:
             raise ValueError("Invalid object key")
         return path
 
-    def put(self, key: str, data: bytes, mime: str):
+    def put(self, key: str, data: bytes, mime: str, bucket: str | None = None):
         if self.settings.storage_backend == "local":
-            path = self.local_path(key)
+            path = self.local_path(f"{bucket}/{key}" if bucket else key)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         else:
-            self.client.put_object(Bucket=self.settings.s3_bucket, Key=key, Body=data, ContentType=mime)
+            self.client.put_object(
+                Bucket=bucket or self.settings.s3_bucket, Key=key, Body=data, ContentType=mime
+            )
 
-    def get(self, key: str) -> bytes:
+    def get(self, key: str, bucket: str | None = None) -> bytes:
         if self.settings.storage_backend == "local":
-            return self.local_path(key).read_bytes()
-        return self.client.get_object(Bucket=self.settings.s3_bucket, Key=key)["Body"].read()
+            return self.local_path(f"{bucket}/{key}" if bucket else key).read_bytes()
+        return self.client.get_object(Bucket=bucket or self.settings.s3_bucket, Key=key)["Body"].read()
+
+    def keys(self, prefix: str, bucket: str | None = None) -> list[str]:
+        """Object keys under `prefix`, sorted."""
+        if self.settings.storage_backend == "local":
+            root = self.local_path(bucket) if bucket else self.local_path(".")
+            base = root / prefix
+            if not base.exists():
+                return []
+            return sorted(str(p.relative_to(root)) for p in base.rglob("*") if p.is_file())
+        found, token = [], None
+        while True:
+            extra = {"ContinuationToken": token} if token else {}
+            reply = self.client.list_objects_v2(
+                Bucket=bucket or self.settings.s3_bucket, Prefix=prefix, **extra
+            )
+            found += [item["Key"] for item in reply.get("Contents", [])]
+            if not reply.get("IsTruncated"):
+                return sorted(found)
+            token = reply["NextContinuationToken"]
 
     def ready(self):
         if self.settings.storage_backend == "local":

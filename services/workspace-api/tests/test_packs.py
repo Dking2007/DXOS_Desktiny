@@ -249,3 +249,11 @@ def test_a_pack_can_restyle_the_login_page_but_not_make_it_unreadable():
     for bad in ({"ground": "#f5f5f5"}, {"ground_to": "#ffee88"}, {"ground": "blue"}, {"button_label": "x" * 41}):
         with pytest.raises(ValueError):
             packs.LoginLook(**bad)
+
+
+def test_the_version_packs_are_checked_against_is_the_released_one():
+    """Not package metadata: that says 0.0.0 in a source checkout and keeps an old number after an upgrade."""
+    import tomllib
+
+    project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert packs.app_version() == project["project"]["version"]

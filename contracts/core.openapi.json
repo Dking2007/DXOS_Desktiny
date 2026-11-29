@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DX Core",
-    "version": "3.1.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/core/v1/auth/login": {
@@ -1847,6 +1847,173 @@
         }
       }
     },
+    "/core/v1/lake/exports": {
+      "post": {
+        "summary": "Lake Export",
+        "operationId": "lake_export_core_v1_lake_exports_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/lake/summary": {
+      "get": {
+        "summary": "Lake Summary",
+        "operationId": "lake_summary_core_v1_lake_summary_get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "audit_logs",
+                "record_versions",
+                "workflow_runs"
+              ],
+              "type": "string",
+              "title": "Dataset"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group By"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/lineage": {
+      "get": {
+        "summary": "Lineage",
+        "operationId": "lineage_core_v1_lineage_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/ot/readings": {
+      "post": {
+        "summary": "Ot Reading",
+        "operationId": "ot_reading_core_v1_ot_readings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/ot/twins": {
+      "get": {
+        "summary": "Ot Twins",
+        "operationId": "ot_twins_core_v1_ot_twins_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/core/v1/audit-logs": {
       "get": {
         "summary": "Audits",
@@ -2061,6 +2228,44 @@
           "reference"
         ],
         "title": "HoldInput"
+      },
+      "ReadingInput": {
+        "properties": {
+          "device": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Device"
+          },
+          "readings": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "maxProperties": 50,
+            "minProperties": 1,
+            "title": "Readings"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "device",
+          "readings"
+        ],
+        "title": "ReadingInput"
       },
       "RecordInput": {
         "properties": {

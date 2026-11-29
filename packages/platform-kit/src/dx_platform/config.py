@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     s3_access_key: str = ""
     s3_secret_key: str = ""
     storage_backend: str = "s3"
+    s3_lake_bucket: str = "dx-lake"  # data lake: history leaves the OLTP database as Parquet
+    lake_export_seconds: int = 0  # 0 = export only on request; the worker exports on this interval
+    ot_application: str = "equipment"  # Core application that owns device digital twins
+    ot_limits: str = ""  # JSON, e.g. {"temperature": 60}: a reading above it raises an alert
+    ot_incident_workflow: str = ""  # published workflow started when a device enters alert
+    mqtt_host: str = ""  # empty = no MQTT bridge
+    mqtt_port: int = 1883
     storage_local_path: str = ".data/blobs"
     max_upload_bytes: int = 52_428_800
     clamav_host: str = ""  # empty = no malware scan
