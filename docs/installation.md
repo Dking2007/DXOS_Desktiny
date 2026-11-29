@@ -20,9 +20,9 @@ Hướng dẫn hai đường: **Docker Compose** (chạy được toàn bộ n�
 | RAM | ≥ 6 GB; ONLYOFFICE nên có ≥ 8 GB |
 | Cổng | `8080` trống (đổi được bằng `--base-url`) |
 
-Image được dùng cố định phiên bản, không dùng `latest`: PostgreSQL `17.5-alpine`,
-Keycloak `26.2.5`, RustFS `1.0.3`, Valkey `8.1.1-alpine`,
-Nginx `1.28.0-alpine`, ONLYOFFICE `10.0.0.1`, Python `3.13.5-slim`, Node `22.17.0-alpine`.
+Image được dùng cố định phiên bản, không dùng `latest`: PostgreSQL `17.12-alpine`,
+Keycloak `26.8.2`, RustFS `1.0.7`, Valkey `8.1.12-alpine`,
+Nginx `1.28.3-alpine`, ONLYOFFICE `10.0.0.1`, Python `3.13.5-slim`, Node `22.17.0-alpine`.
 
 Gateway chỉ bind `127.0.0.1:8080` nên **không** phơi ra mạng LAN theo mặc định. DB và
 RustFS không publish cổng host.

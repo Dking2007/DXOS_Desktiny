@@ -40,12 +40,12 @@ trong CI. Điểm cần chú ý:
 |---|---|---|---|---|
 | psycopg | 3.2.10 | LGPL-3.0-only | PyPI | thư viện pip thuần Python, không sửa; nạp libpq5 của hệ điều hành |
 | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, profile `office`, mặc định tắt (0.5.0 dùng 8.3.3 có CVE, xem mục 4) |
-| ClamAV | 1.4.3 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
-| Eclipse Mosquitto | 2.0.20 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
+| ClamAV | 1.4.7 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
+| Eclipse Mosquitto | 2.0.23 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
 | DuckDB | 1.4.1 | MIT | PyPI | đọc Parquet trong hồ dữ liệu |
 | paho-mqtt | 2.1.0 | EPL-2.0 OR BSD-3-Clause | PyPI | cầu nối MQTT trong `core-worker` |
-| RustFS | 1.0.3 | Apache-2.0 | image chính thức | dịch vụ S3 chạy riêng (thay MinIO) |
-| Valkey | 8.1.1 | BSD-3-Clause | image chính thức | dịch vụ chạy riêng (thay Redis) |
+| RustFS | 1.0.7 | Apache-2.0 | image chính thức | dịch vụ S3 chạy riêng (thay MinIO) |
+| Valkey | 8.1.12 | BSD-3-Clause | image chính thức | dịch vụ chạy riêng (thay Redis) |
 | @fontsource/* | 5.1.1 | OFL-1.1 | npm | font gói qua npm |
 
 - Đã kiểm 15/11: `gen_third_party.mjs` sinh lại `THIRD_PARTY.md` không khác; `pip-licenses` trên `requirements.lock`
@@ -123,7 +123,7 @@ trong CI. Điểm cần chú ý:
 | Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
 | PR #49 (khung Thông báo) chưa merge | Đã xử lý | Merge #54 rồi #49, có trong 0.5.0 | Raphael-Fug | xong |
 | 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
-| CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Cao: PostgreSQL, Keycloak luôn chạy | Nâng bản vá cùng dòng (17.12, 8.1.12, 2.0.23, 1.4.7); Keycloak lên 26.8.x làm PR riêng, chạy lại đăng nhập, MFA, E2E ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74)) | Dking2007 | 05/12 |
+| CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Đã xử lý trên `main` | Nâng bản vá (17.12, 26.8.2, 8.1.12, 2.0.23, 1.4.7; Nginx 1.28.3, RustFS 1.0.7), chạy thật trên stack mới ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74), `docs/acceptance.md`); phát hành ở 0.5.2 | Dking2007 | 0.5.2 |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 
 ## 5. Đối chiếu yêu cầu đề thi

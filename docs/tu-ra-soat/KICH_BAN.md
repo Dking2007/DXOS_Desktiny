@@ -61,7 +61,7 @@ Kiểm thêm mỗi lượt:
 
 ```bash
 docker run -d --name pg-ra-soat -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test-ci-only -e POSTGRES_DB=dx_test \
-  -p 5433:5432 postgres:17.5-alpine
+  -p 5433:5432 postgres:17.12-alpine
 export DX_TEST_POSTGRES_URL=postgresql+psycopg://test:test-ci-only@localhost:5433/dx_test
 ruff check packages services scripts tests examples infra
 pytest -q                                        # ghi số đạt / bỏ qua / lỗi

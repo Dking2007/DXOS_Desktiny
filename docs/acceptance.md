@@ -38,6 +38,13 @@ nhiều dòng "chưa chạy" ở phần lịch sử bên dưới; phần lịch 
 - I03 (Core độc lập): dừng `workspace-web`, `workspace-api`, `workspace-worker`; tuyến `/workspace/`
   trả 502 nhưng `examples/core-client/main.py` (client `core-example`, namespace `equipment`) tạo
   schema, record, file và chạy workflow thành công qua gateway. Sau đó khởi động lại Workspace.
+- Lượt 29/11/2026 (#74, Docker Desktop trên Windows, project Compose riêng, CSDL trống): image dịch vụ mới PostgreSQL
+  `17.12-alpine`, Keycloak `26.8.2`, Valkey `8.1.12-alpine`, RustFS `1.0.7`, Nginx `1.28.3-alpine`, Mosquitto `2.0.23`,
+  ClamAV `1.4.7`; image ứng dụng dùng bản đã dựng từ `main` (mã ứng dụng không đổi ở #74; lúc chạy, máy không tải
+  được gói PyPI để dựng lại). Kết quả: các dịch vụ có healthcheck đều khỏe; `/health` và OIDC discovery 200;
+  `seed.py`, `seed_demo.py` chạy được; `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit`, `demo-clamav` đạt
+  (22 bước, không lỗi); Playwright E2E 3/3; `lanh-dao-mfa` đăng nhập thì bị chuyển sang trang cài TOTP;
+  `backup.py` tạo được bản sao lưu. Chưa kiểm: nâng tại chỗ một CSDL Keycloak 26.2.5 đang có dữ liệu lên 26.8.2.
 - Lượt 29/11/2026 (sau v0.5.0, Docker Desktop trên Windows, Document Server **10.0.0.1** thật, gói `10.0.0-169`, profile
   `office`, `ONLYOFFICE_ENABLED=true`, #57): `GET /office/healthcheck` qua gateway trả `true`; đăng nhập `staff` qua
   Keycloak, tạo DOCX trống, mở trình soạn thảo (sự kiện `onDocumentReady`), gõ một câu tiếng Việt có dấu, editor báo

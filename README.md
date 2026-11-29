@@ -249,8 +249,8 @@ liệu của plugin kết nối không nằm trong CSDL của Desktiny mà trong
 | Yêu cầu bắt buộc của đề | Thành phần | Cấu hình, mã |
 |---|---|---|
 | Core headless ở Tầng 1, không có giao diện | `core-api`, `core-worker` | [`services/core-api`](services/core-api), [`contracts/core.openapi.json`](contracts/core.openapi.json) |
-| Định danh, SSO | Keycloak 26.2.5, realm sinh bởi bootstrap | [`scripts/bootstrap.py`](scripts/bootstrap.py), [`infra/identity`](infra/identity) |
-| API Gateway | Nginx 1.28.0 | [`infra/gateway/nginx.conf`](infra/gateway/nginx.conf) |
+| Định danh, SSO | Keycloak 26.8.2, realm sinh bởi bootstrap | [`scripts/bootstrap.py`](scripts/bootstrap.py), [`infra/identity`](infra/identity) |
+| API Gateway | Nginx 1.28.3 | [`infra/gateway/nginx.conf`](infra/gateway/nginx.conf) |
 | Dữ liệu có cấu trúc | Schema/record có phiên bản, PostgreSQL | [`dx_core/models.py`](services/core-api/src/dx_core/models.py), `/core/v1/schemas`, `/core/v1/records` |
 | Dữ liệu phi cấu trúc | Tệp có phiên bản, RustFS (S3) | [`dx_core/storage.py`](services/core-api/src/dx_core/storage.py), `/core/v1/storage/*` |
 | Workflow | Engine đồ thị, run, human task | [`dx_core/workflow.py`](services/core-api/src/dx_core/workflow.py), [`packages/flowkit`](packages/flowkit) |
@@ -411,12 +411,12 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 
 | Lớp | Thành phần | Phiên bản | Giấy phép (SPDX) | Vai trò trong Desktiny | Cách dùng |
 |---|---|---|---|---|---|
-| Định danh | Keycloak | 26.2.5 | Apache-2.0 | SSO, OIDC + PKCE, TOTP | dịch vụ riêng |
+| Định danh | Keycloak | 26.8.2 | Apache-2.0 | SSO, OIDC + PKCE, TOTP | dịch vụ riêng |
 | Định danh | PyJWT · cryptography | 2.10.1 · 46.0.2 | MIT · Apache-2.0 OR BSD-3-Clause | Kiểm token, mã hóa khóa lưu trữ | thư viện pip |
-| Cổng | Nginx | 1.28.0 | BSD-2-Clause | Định tuyến, giới hạn tần suất, CSP | dịch vụ riêng |
-| Dữ liệu | PostgreSQL | 17.5 | PostgreSQL | CSDL của Core, Workspace, Keycloak | dịch vụ riêng |
-| Dữ liệu | RustFS | 1.0.3 | Apache-2.0 | Lưu byte tệp, giao thức S3 | dịch vụ riêng |
-| Dữ liệu | Valkey | 8.1.1 | BSD-3-Clause | Cấp sẵn cho hàng đợi, cache; mã hiện chưa dùng | dịch vụ riêng |
+| Cổng | Nginx | 1.28.3 | BSD-2-Clause | Định tuyến, giới hạn tần suất, CSP | dịch vụ riêng |
+| Dữ liệu | PostgreSQL | 17.12 | PostgreSQL | CSDL của Core, Workspace, Keycloak | dịch vụ riêng |
+| Dữ liệu | RustFS | 1.0.7 | Apache-2.0 | Lưu byte tệp, giao thức S3 | dịch vụ riêng |
+| Dữ liệu | Valkey | 8.1.12 | BSD-3-Clause | Cấp sẵn cho hàng đợi, cache; mã hiện chưa dùng | dịch vụ riêng |
 | Dữ liệu | SQLAlchemy · Alembic | 2.0.43 · 1.16.5 | MIT | ORM, migration | thư viện pip |
 | Dữ liệu | psycopg | 3.2.10 | LGPL-3.0-only | Driver PostgreSQL | thư viện pip, liên kết động, không sửa |
 | Dữ liệu | boto3 | 1.40.44 | Apache-2.0 | Core gọi kho S3 | thư viện pip |
@@ -430,7 +430,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Giao diện | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Phông chữ, tự phục vụ | thư viện npm |
 | Tài liệu | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Sửa tệp Office | tùy chọn, mặc định tắt, dịch vụ riêng |
 | Tài liệu | pypdf | 6.20.1 | BSD-3-Clause | Đọc chữ trong PDF | thư viện pip |
-| An ninh | ClamAV | 1.4.3 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
+| An ninh | ClamAV | 1.4.7 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
 | Mở rộng | desktiny-plugin (của dự án) | 0.3.1 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
