@@ -4,10 +4,12 @@
   <img src="docs/images/banner.svg" width="100%" alt="Desktiny: a shared Core at the bottom; Workspace, the console and other clients plug into it through the API; interface packs and plugins plug into Workspace">
 </p>
 
+<p align="center"><img src="design-system/desktiny/logo/desktiny-logo.svg" width="96" alt="Desktiny logo"></p>
+
 <h1 align="center">Desktiny</h1>
 
 <p align="center">
-  <b>An open-source digital office: task assignment, case submission and approval, self-designed workflows and documents on one shared Core.</b><br>
+  <b>An open-source digital transformation OS (DX-OS Open-Core): a shared headless Core with an H-P-D-I digital office on top.</b><br>
   An organisation moves to a new line of business by installing a <code>.zip</code> package, not by rewriting the system.
 </p>
 
@@ -26,8 +28,15 @@
   <a href="docs/doi-chieu-de-thi.md"><b>Contest requirements map</b></a> (Vietnamese)
 </p>
 
-Entry for the OLP Open Source Software contest 2026, topic: the DX-OS Open-Core digital office platform. Latest
-release: **v3.1.0**; changes waiting for 3.2.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
+<p align="center">
+  <img src="docs/images/hero-ghep.png" width="100%" alt="Desktiny screens: case list, home page, process designer and the phone version">
+</p>
+
+Entry for the OLP Open Source Software contest 2026, brief **DX-OS Open-Core**. Three tiers as the brief asks:
+**Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
+**Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
+four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
+release: **v0.4.0**; changes waiting for 0.5.0 are under `[Unreleased]` in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
@@ -139,15 +148,37 @@ Each organisation's specific business lives in **interface packs** and **plugins
 </table>
 
 <p align="center">
-  <img src="docs/images/dien-thoai.png" width="220" alt="Desktiny on a phone screen, web version"><br>
-  <sub>A staff member checks tasks on a phone with the web version</sub>
+  <img src="docs/images/dt-trang-chu.png" width="180" alt="Home on a phone">
+  <img src="docs/images/dt-ho-so.png" width="180" alt="Cases on a phone">
+  <img src="docs/images/dt-cong-viec.png" width="180" alt="Tasks on a phone">
+  <img src="docs/images/dt-dang-nhap.png" width="180" alt="Sign-in on a phone">
+  <br><sub>The web app on a phone: home, cases, tasks, sign-in</sub>
 </p>
+
+<table>
+  <tr>
+    <th width="50%">Case detail: step-by-step progress and who is handling it</th>
+    <th width="50%">The same screen in dark mode</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/ho-so-chi-tiet.png" width="100%" alt="Case detail page in light mode with processing steps"></td>
+    <td><img src="docs/images/toi-ho-so.png" width="100%" alt="Case detail page in dark mode"></td>
+  </tr>
+</table>
 
 <sub>All images: synthetic sample data. Image provenance: [docs/images/README.md](docs/images/README.md). Full feature
 description and scope (Vietnamese): [docs/tinh-nang.md](docs/tinh-nang.md); AI features:
 [docs/ai-features.md](docs/ai-features.md).</sub>
 
 ## Architecture
+
+<p align="center">
+  <img src="docs/images/kien-truc-dong.svg" width="100%" alt="Animated architecture diagram (Vietnamese labels). Users go through the Nginx gateway (rate limits, CSP, /internal/ returns 404). The gateway routes / to Workspace web, /workspace/v1/ to workspace-api and workspace-worker, /console/ to Core admin, /office/ to optional ONLYOFFICE, /identity/ to Keycloak on the left, /core/v1/ to core-api. Tier 2 reaches Tier 1 only over HTTP /core/v1/ with an OIDC token. Tier 1 is core-api and core-worker, with optional ClamAV. Storage: PostgreSQL with three databases dx_identity, dx_workspace, dx_core; RustFS holds file bytes; Valkey is provisioned but unused. On the right: the plugin server receives HMAC-signed events and calls back the plugin API with a scoped token; external systems only talk to the plugin server. Six numbered steps light up in turn, matching the list below">
+  <br><sub>Animated diagram, labels in Vietnamese: a request travels through the gateway, the two tiers, storage and the plugin server; steps 1–6 match the list below.</sub>
+</p>
+
+<details>
+<summary>Text diagram (Mermaid)</summary>
 
 ```mermaid
 flowchart TB
@@ -190,7 +221,11 @@ flowchart TB
     class WEB,WAPI,ADM,CAPI own
 ```
 
+</details>
+
 Dark blue blocks are the project's own code; the others are open-source software used unchanged from official images.
+Arrow colours: blue is request/response, green is a data write, brown is an event, purple is a file; dashed means
+optional.
 
 1. Every request goes through the Nginx gateway (in the dev configuration it listens only on `127.0.0.1:8080`). The
    gateway routes by prefix, rate-limits, adds CSP and returns 404 for `/internal/`.
@@ -204,6 +239,16 @@ Dark blue blocks are the project's own code; the others are open-source software
    permissions to the Core, delivers plugin events, webhooks and email.
 6. Core admin is a static web app that calls `/core/v1/` directly like any other client. ONLYOFFICE talks only to
    `workspace-api` (JWT-signed).
+
+### Where the data lives
+
+<p align="center">
+  <img src="docs/images/luong-du-lieu-dong.svg" width="100%" alt="Animated three-column diagram (Vietnamese labels): what the user does, which service writes, where the data lives. Sign-in: Keycloak, database dx_identity holds accounts, hashed passwords, TOTP keys. Submitting and approving cases, tasks, messages: workspace-api writes to dx_workspace (organisation, tasks, cases, snapshots, decisions, file names, shares, outbox). Workspace calls core-api over /core/v1/; dx_core holds principals, ACLs, versioned schemas and records, file versions with SHA-256, runs, human tasks and the hash-chained audit log. File bytes live in RustFS. When a file is previewed, the personal-data check result is not stored. Devices and citizens send to plugin servers, whose data lives in each plugin's own SQLite; closed cases are written by the archive plugin to a JSONL file chained with sha256">
+  <br><sub>Animated diagram, labels in Vietnamese: user actions on the left, the service that writes in the middle, where each kind of data is stored on the right.</sub>
+</p>
+
+Each kind of data has exactly one owner ([docs/architecture.md](docs/architecture.md), section *Nguồn sự thật*).
+Connected plugins keep their data in the plugin server's volume, not in Desktiny's databases, so back it up separately.
 
 | Mandatory requirement of the brief | Component | Configuration, code |
 |---|---|---|
@@ -222,6 +267,14 @@ The Core runs on its own with Workspace switched off: profile `core` plus the sa
 ## Business flow
 
 One case, from submission to decision:
+
+<p align="center">
+  <img src="docs/images/luong-ho-so-dong.svg" width="100%" alt="Animated swimlane diagram (Vietnamese labels) with four lanes: staff member, Workspace, Core, head of department; ten steps light up from left to right. 1 Staff fills in the form and attaches files. 2 The Core stores a versioned file: bytes to RustFS, SHA-256 to dx_core. 3 Staff submits. 4 Workspace pins the form, file and process snapshot in dx_workspace. 5 The worker holds the files and starts a run; the approval step is a human task in dx_core. 6 Workspace creates the approval task and notifies. 7 The head approves, returns, rejects or asks for opinions. 8 The decision is recorded in Workspace first. 9 The Core completes the human task and appends to the hash-chained audit log. 10 Staff sees the result on the Workflow tab">
+  <br><sub>Animated diagram, labels in Vietnamese: who does each of the ten steps and where each step writes its data.</sub>
+</p>
+
+<details>
+<summary>Text diagram (Mermaid)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -246,6 +299,10 @@ sequenceDiagram
     WA-->>NV: Result and history on the Workflow tab
 ```
 
+</details>
+
+The animated diagram numbers ten steps in time order; the list below groups them by the service that runs them.
+
 1. **Store files** (`workspace-api` → `core-api`): the Core checks extension, content signature and decompression
    limits and scans with ClamAV when enabled; an `.exe` is rejected with `unsupported_file_type`.
 2. **Submit** (`workspace-api`): the snapshot is pinned, so later draft edits never change what was submitted; the
@@ -264,6 +321,14 @@ sequenceDiagram
 The [Desktiny Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_pack) repository holds **expansion
 packs**: each has one [interface pack](docs/packs.md) and several [plugins](docs/plugins.md). Administrators install
 the `.zip` files under **Admin › Interface packs** and **Admin › Plugins**; not a single line of Core code changes.
+
+<p align="center">
+  <img src="docs/images/mo-rong-dong.svg" width="100%" alt="Animated diagram: an administrator uploads a .zip, Workspace checks and previews it; a theme pack applies at once, packaged and connected plugins wait for permission approval and receive an install token and HMAC signing key once. At run time Workspace applies the pack's look, runs plugin pages in a sandboxed iframe, sends HMAC-signed events from its outbox and plugin_action steps to the plugin server; the plugin server calls back the plugin API with a scoped token; external systems such as devices and the citizen portal talk to the plugin server; Workspace calls Core over /core/v1/ and Core code is unchanged"><br>
+  <sub>Labels in the diagram are in Vietnamese.</sub>
+</p>
+
+<details>
+<summary>Text diagram (Mermaid)</summary>
 
 ```mermaid
 flowchart TB
@@ -294,6 +359,8 @@ flowchart TB
     EXT --> SV
 ```
 
+</details>
+
 1. The administrator uploads the `.zip`, previews it, then **approves permissions**: only the scopes, events and
    writable fields the plugin asks for.
 2. Interface packs and packaged plugins run inside Workspace at once; plugin pages always sit in a `sandbox` frame.
@@ -311,16 +378,19 @@ flowchart TB
 | **Records and administration** | Records office: incoming and outgoing documents, archiving | Incoming register; shares Document register, Digital signature, Deadline calculator |
 
 These are samples: agency names are fictitious, deadlines and amounts are illustrative, and the digital signature is
-simulated. **Compatibility:** expansion packs 1.1.0 need Desktiny **3.1.0** or later.
+simulated. **Compatibility:** the Expansion Pack (not released yet; the first release is planned as 1.0.0) needs Desktiny **0.4.0**
+or later; the sensor-to-incident flow and the intake register linking dossiers need fixes waiting for 0.5.0.
+
+<p align="center">
+  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Numbered comparison: home, case detail and sign-in page before and after installing the commune one-stop pack, orange boxes mark each difference"><br>
+  <sub>Before and after installing the “commune one-stop” pack: 8 numbered differences (agency name and logo, terms, hidden menu item, Apps section added by plugins, colour, plugin buttons and tabs on the case, Incoming register panel) plus the pack’s own sign-in page. Labels are in Vietnamese.</sub>
+</p>
 
 <table>
   <tr>
-    <th width="50%">An administrator installs a <code>.zip</code> pack, previews it, then turns it on</th>
-    <th width="50%">After installing “One-stop desk”: wording, colours and processes follow the one-stop office</th>
-  </tr>
-  <tr>
-    <td><img src="docs/images/goi-giao-dien.png" width="100%" alt="Admin › Interface packs screen with an installed pack and its preview"></td>
-    <td><img src="docs/images/mot-cua-trang-chu.png" width="100%" alt="Desktiny home page after installing the One-stop desk expansion pack"></td>
+    <td width="33%"><img src="docs/images/goi-mot-cua.png" width="100%" alt="Desktiny home page with the Commune one-stop pack"><br><sub>Commune one-stop</sub></td>
+    <td width="33%"><img src="docs/images/goi-nhan-su.png" width="100%" alt="Desktiny home page with the Company HR pack"><br><sub>Company HR</sub></td>
+    <td width="33%"><img src="docs/images/goi-van-thu.png" width="100%" alt="Desktiny home page with the Records office pack"><br><sub>Records office</sub></td>
   </tr>
 </table>
 
@@ -328,20 +398,18 @@ simulated. **Compatibility:** expansion packs 1.1.0 need Desktiny **3.1.0** or l
 
 ## Four technical principles
 
-The brief asks for a platform built on four principles. The table shows what exists, how to check it yourself and
-what is still missing. `pytest` commands run from the repository root after installing `requirements-dev.txt`. The two
-sample plugins for (i), (ii) and (iii) live on the `tich-hop/olp-2026-11-28` branch of the Expansion Pack repository
-and are not yet in release 1.1.0.
+Each principle of the brief has a working implementation in Core and a demo command that prints every step it
+checked. Run them after `make up`; `make up-ot` adds the MQTT broker, `make up-secure` adds ClamAV.
 
-| Principle | In place | How to check | Still missing |
+| Principle | Command | What Desktiny does | Not yet |
 |---|---|---|---|
-| (i) Data lifecycle, moving historical data to a data lake | Versioned files and records; holds on submitted file versions; `scripts/backup.py`, `restore.py` with a SHA-256 manifest. The `luu-tru-lich-su` plugin copies approved/closed cases to monthly JSONL files and flags months due for cold storage | `python -m pytest -q tests/test_backup_restore.py`; in the Expansion Pack repo: `pytest tests/test_luu_tru_lich_su.py` | No real data lake, the plugin is a demonstration; no automatic deletion or retention policy |
-| (ii) IT/OT convergence, sensor data | The `cam-bien` plugin (Operations pack): devices send readings over HTTP with per-device keys; crossing a threshold raises an event, and a process opens an incident case | In the Expansion Pack repo: `pytest tests/test_cam_bien.py`; device simulator `scripts/gia_lap_cam_bien.py` | No MQTT, OPC-UA or time-series database |
-| (iii) Provenance, lineage, data quality | File versions with SHA-256 and author; per-run decision traces (`/workflow-runs/{id}/decision-traces`); hash-chained Core log; the archive plugin records source, version and a sha256 chain for every entry | `python -m pytest -q services/core-api/tests/test_audit_chain.py`; `GET /core/v1/audit-logs/verify` with an admin token | No lineage graph across datasets, no quality metrics; the hash chain cannot stop someone who rewrites the whole table |
-| (iv) Zero Trust, GitOps, malware scanning at the edge | OIDC on every API, per-resource ACLs, default deny; gateway blocks `/internal/`, rate limits, CSP; file content checks, optional ClamAV; TOTP enforced for the `lanh-dao-mfa` account; CI and releases built from the repository, with `SHA256SUMS` | `python -m pytest -q services/core-api/tests/test_storage_inspection.py services/core-api/tests/test_malware_scan.py`; with the stack running: `curl -i http://localhost:8080/internal/x` returns 404 | No mTLS between services, no GitOps sync tool (Argo CD, Flux); MFA not enforced for everyone; stored files are not rescanned when new signatures arrive |
+| (i) Data lifecycle, history pushed to a data lake | `make demo-lake` | Every hour `core-worker` exports audit rows, record versions and finished runs as Parquet to a separate `dx-lake` bucket, split by month and incremental; a manifest holds each file's SHA-256 and chains to the previous one. Analysis reads the lake with DuckDB, never PostgreSQL | No Iceberg/Delta tables, no distributed query engine |
+| (ii) IT/OT convergence, digital twins | `make demo-ot` | Readings over MQTT (Mosquitto) or HTTP update each device's digital twin: a Core record versioned per reading. Above a limit it raises an alert, writes the audit log and opens the incident workflow | Simulated devices; no OPC UA, no time-series database |
+| (iii) Lineage, provenance, data quality | `make demo-lineage` | Every export and every new device records an OpenLineage event (input datasets, job, output datasets) with row counts, nulls, and not-null/unique checks on `id`; `GET /core/v1/lineage` returns the graph | No graph page in the UI yet |
+| (iv) Zero-Trust, GitOps, malware scanning at the edge, self-healing | `make demo-audit`, `make demo-clamav`, `make reconcile` | Every call checks the token and per-resource permissions; uploads pass ClamAV and are refused if they cannot be scanned; the audit log cannot be changed without detection, even if the whole chain is recomputed (its head is anchored in the lake); `scripts/reconcile.py` follows the release tag, rolls back on failure and recreates deleted containers | No mTLS between services; ClamAV is off by default (its virus database is about 300 MB) |
 
-Requirement-by-requirement map of the brief to the code: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md)
-(Vietnamese). Self-review against the PoF criteria: [SELF_REVIEW.md](SELF_REVIEW.md).
+Full mapping to the brief (four mandatory services, seven clusters, H-P-D-I, PoF, likely jury questions), in
+Vietnamese: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
 ## Technology and licences
 
@@ -372,7 +440,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Security | ClamAV | 1.4.3 | GPL-2.0-only | Malware scan of uploads | optional, off by default, separate service |
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
-| Extension | desktiny-plugin (this project) | 0.3.0 | Apache-2.0 | Plugin SDK and checker CLI | package in this repo |
+| Extension | desktiny-plugin (this project) | 0.3.1 | Apache-2.0 | Plugin SDK and checker CLI | package in this repo |
 | Operations | Node.js | 22.17.0 | MIT | Frontend build | build time only |
 | Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
@@ -431,19 +499,27 @@ There is no online instance; follow [Quick start](#quick-start).
 <table>
   <tr>
     <th width="50%">A staff member submits a case, the head of department approves, the log records it</th>
-    <th width="50%">An administrator draws a new process and test-runs it</th>
+    <th width="50%">An administrator opens a process on the canvas: zoom, pan, select a step</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-trinh-duyet.gif" width="100%" alt="Animation: create a case, submit, sign in as head of department, approve, view history"></td>
-    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Animation: drag approval and condition steps on the canvas, test-run with sample data"></td>
+    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Animation: open the marital-status certificate process on the canvas, zoom in, pan and select a step to see its settings"></td>
   </tr>
   <tr>
-    <th>Installing one expansion pack turns Desktiny into a one-stop desk</th>
+    <th>Switch the theme pack: default Desktiny becomes one-stop, HR, records office</th>
     <th>A citizen applies online, the one-stop desk receives it</th>
   </tr>
   <tr>
-    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Animation: upload a zip in Admin, preview, enable; interface and processes change"></td>
+    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Animation: the home page in the default look, then switched to the commune one-stop, company HR and records office packs"></td>
     <td><img src="docs/media/gif-cong-dan-nop.gif" width="100%" alt="Animation: fill in the online application form, the case appears in the intake register"></td>
+  </tr>
+  <tr>
+    <th>A device crosses a threshold; a flow opens an incident case</th>
+    <th>A department head checks tasks on a phone</th>
+  </tr>
+  <tr>
+    <td><img src="docs/media/gif-canh-bao-cam-bien.gif" width="100%" alt="Animation: a sensor reading crosses the threshold, the plugin logs an incident and a flow creates an incident case"></td>
+    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Animation: on a phone, open the home page, the task list, then one task"></td>
   </tr>
 </table>
 
@@ -531,8 +607,8 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
   arrive. The personal-data warning is a hint, not DLP.
 - **MFA** is enforced only for one demo account (`lanh-dao-mfa`); the other demo accounts have no second factor so seeding
   and e2e tests can log in. Production should enable MFA for managers and administrators ([docs/security.md](docs/security.md)).
-- **Sensors** accept readings over HTTP only (no MQTT, OPC UA or time-series database); the **history archive** is an
-  illustrative JSONL file, not a data lake.
+- **IT/OT** takes readings over MQTT or HTTP from simulated devices; no OPC UA or time-series database yet. The **data lake**
+  is Parquet files with manifests in object storage, read with DuckDB; no Iceberg or distributed query engine yet.
 - **AI needs an external service** (Claude, OpenAI, Gemini, DeepSeek) or a self-hosted AI server (Ollama, vLLM)
   configured by the organisation. Tested with fake services and one real run against Ollama (31/10/2026); not yet
   tried with real Claude, OpenAI or Gemini.
@@ -597,7 +673,7 @@ The team chose to publish only GitHub accounts. Areas come from the commit histo
 4. **Pull requests** with a checklist; the convention is cross review by another member.
 5. **CI** runs lint, tests, build, SPDX, REUSE and `THIRD_PARTY.md` checks on every pull request.
 6. **Releases** from a `vX.Y.Z` tag: [`release.yml`](.github/workflows/release.yml) packs a `.tar.gz` with
-   `SHA256SUMS`; from 3.2.0 it also checks the version number against SemVer and attaches a CycloneDX SBOM.
+   `SHA256SUMS`; from 0.5.0 it also checks the version number against SemVer and attaches a CycloneDX SBOM.
 7. **Upstream bugs** go back to the upstream project ([Contributing back](#contributing-back-to-open-source)).
 
 ## Contact

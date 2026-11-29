@@ -17,6 +17,7 @@ mọi thư viện lấy qua trình quản lý gói (npm, pip) và mọi dịch v
 | Keycloak | 26.2.5 | Apache-2.0 | <https://github.com/keycloak/keycloak> | dịch vụ chạy riêng — SSO/OIDC |
 | Valkey | 8.1.1-alpine | BSD-3-Clause | <https://github.com/valkey-io/valkey> | dịch vụ chạy riêng — thay Redis (không thuộc OSI ở bản 7.4+) |
 | RustFS | 1.0.3 | Apache-2.0 | <https://github.com/rustfs/rustfs> | dịch vụ chạy riêng — lưu trữ S3, thay MinIO (AGPL-3.0) |
+| Eclipse Mosquitto (tùy chọn) | 2.0.20 | EPL-2.0 OR BSD-3-Clause | <https://github.com/eclipse-mosquitto/mosquitto> | dịch vụ chạy riêng (profile `ot`) — broker MQTT cho số đo thiết bị |
 | Nginx | 1.28.0-alpine | BSD-2-Clause | <https://nginx.org/LICENSE> | dịch vụ chạy riêng — API gateway/static host |
 | ONLYOFFICE Docs (tùy chọn) | 8.3.3 | AGPL-3.0-only | <https://github.com/ONLYOFFICE/DocumentServer> | dịch vụ chạy riêng, mặc định TẮT; giao tiếp qua HTTP/JWT, không liên kết vào mã Desktiny |
 | ClamAV (tùy chọn) | 1.4.3 | GPL-2.0-only | <https://github.com/Cisco-Talos/clamav> | dịch vụ chạy riêng (image `clamav/clamav`), mặc định TẮT; Core chỉ nói chuyện qua socket TCP (INSTREAM), không liên kết vào mã Desktiny |
@@ -35,7 +36,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 - **ClamAV — GPL-2.0**: tùy chọn, profile `security`, container riêng; chỉ giao tiếp qua socket, không liên kết/đính kèm mã.
 - **certifi — MPL-2.0**: dùng nguyên bản, không sửa tệp.
 
-## 2. Thư viện Python (63) — nguồn: PyPI, khóa trong `requirements.lock`
+## 2. Thư viện Python (65) — nguồn: PyPI, khóa trong `requirements.lock`
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
@@ -52,6 +53,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | colorama | 0.4.6 | BSD-3-Clause | thư viện (pip) |
 | cryptography | 46.0.2 | Apache-2.0 OR BSD-3-Clause | thư viện (pip) |
 | docstring_parser | 0.18.0 | MIT | thư viện (pip) |
+| duckdb | 1.4.1 | MIT | thư viện (pip) |
 | fastapi | 0.118.0 | MIT | thư viện (pip) |
 | greenlet | 3.5.6 | MIT AND PSF-2.0 | thư viện (pip) |
 | h11 | 0.16.0 | MIT | thư viện (pip) |
@@ -70,6 +72,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | MarkupSafe | 3.0.4 | BSD-3-Clause | thư viện (pip) |
 | opentelemetry-api | 1.45.2 | Apache-2.0 | thư viện (pip) |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | thư viện (pip) |
+| paho-mqtt | 2.1.0 | EPL-2.0 OR BSD-3-Clause | thư viện (pip) |
 | pluggy | 1.7.0 | MIT | thư viện (pip) |
 | psycopg | 3.2.10 | LGPL-3.0-only | thư viện (pip) |
 | pycparser | 3.11 | BSD-3-Clause | thư viện (pip) |

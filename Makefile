@@ -13,7 +13,8 @@ BASE_URL ?= http://localhost:8080
 VERSION  ?= $(shell $(PYTHON) -c "import re,sys;print(re.search(r'version = \"(.+?)\"',open('packages/platform-kit/pyproject.toml').read()).group(1))")
 COMPOSE  := docker compose --env-file .env -f infra/compose/compose.yaml
 
-.PHONY: help venv deps build test lint check install dist up down seed reuse licenses third-party clean
+.PHONY: help venv deps build test lint check install dist up up-ot up-secure down seed reuse licenses third-party clean \
+        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav reconcile
 
 help:
 	@echo "venv        tạo $(VENV) và cài phụ thuộc Python (khóa bằng requirements.lock)"
@@ -24,6 +25,14 @@ help:
 	@echo "install     cài vào $(DESTDIR)$(PREFIX) (gói Python + web tĩnh + migration + cấu hình mẫu); cần make venv trước"
 	@echo "dist        đóng gói nguồn dist/dxos-<phiên bản>.tar.gz + SHA256SUMS"
 	@echo "up/down     chạy/dừng toàn bộ nền tảng bằng Docker Compose (tự bootstrap .env)"
+	@echo "up-ot       thêm broker MQTT và cầu MQTT (bản sao số thiết bị)"
+	@echo "up-secure   thêm ClamAV, quét mọi tệp tải lên"
+	@echo "demo-lake   (i) đẩy lịch sử ra hồ dữ liệu Parquet, đọc bằng DuckDB"
+	@echo "demo-ot     (ii) số đo MQTT → bản sao số → quy trình sự cố"
+	@echo "demo-lineage (iii) phả hệ và kiểm chất lượng dữ liệu"
+	@echo "demo-audit  (iv) sửa nhật ký bị chặn, rồi bị phát hiện"
+	@echo "demo-clamav (iv) tệp EICAR bị chặn ở cửa vào (cần up-secure)"
+	@echo "reconcile   (iv) GitOps: chạy theo tag phát hành mới nhất, tự quay về khi lỗi"
 	@echo "reuse       reuse lint (cần: pipx install reuse)"
 	@echo "licenses    quét giấy phép thư viện, cập nhật THIRD_PARTY.md"
 
@@ -74,8 +83,24 @@ up:
 	$(COMPOSE) --profile workspace up --build -d
 	$(PYTHON) scripts/seed.py --confirm-demo
 
+up-ot: up
+	$(COMPOSE) --profile workspace --profile ot up --build -d mqtt ot-bridge
+
+up-secure: up
+	CLAMAV_HOST=clamav $(COMPOSE) --profile workspace --profile security up --build -d
+
 down:
-	$(COMPOSE) --profile workspace --profile office --profile core --profile console down
+	$(COMPOSE) --profile workspace --profile office --profile core --profile console --profile ot --profile security down
+
+# Bốn nguyên lý kỹ thuật của đề, mỗi lệnh một nguyên lý, chạy trên stack đang chạy (make up / up-ot / up-secure).
+demo-lake demo-ot demo-lineage demo-audit demo-clamav:
+	$(COMPOSE) --profile workspace exec -T core-api python -m dx_core.demo $(@:demo-%=%)
+
+demo: demo-lake demo-ot demo-lineage demo-audit
+
+# GitOps: kéo tag phát hành mới nhất, dựng lại, quay về bản trước nếu không khỏe (thêm --interval để chạy liên tục).
+reconcile:
+	$(PYTHON) scripts/reconcile.py --ref "tag:v*" --once
 
 seed:
 	$(PYTHON) scripts/seed.py --confirm-demo

@@ -9,7 +9,7 @@
   ],
   "description": "Các quy trình mẫu đi kèm Desktiny cho hộp Tạo quy trình: duyệt một hoặc nhiều cấp, xin ý kiến, giao thẩm định, nghỉ phép, mua sắm… Luôn được cài, không có phần giao diện.",
   "requires": {
-    "desktiny": ">=0.2.0"
+    "desktiny": ">=0.3.0"
   },
   "templates": [
     "templates/process-one-level.json",
