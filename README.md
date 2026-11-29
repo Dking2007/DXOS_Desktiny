@@ -23,7 +23,6 @@ Tiếng Việt | [English](README_EN.md)
 
 <p align="center">
   <a href="https://desktiny.cloud/"><b>Bản chạy trực tuyến</b></a> ·
-  <a href="#dùng-thử-nhanh"><b>Dùng thử nhanh</b></a> ·
   <a href="#tài-liệu"><b>Tài liệu</b></a> ·
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases"><b>Tải bản phát hành</b></a> ·
   <a href="https://github.com/Dking2007/Desktiny_expansion_pack"><b>Bản mở rộng</b></a> ·
@@ -38,7 +37,7 @@ Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, đề **DX-OS Open-Cor
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v0.4.0**; các thay đổi chờ bản 0.5.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.5.0** (29/11/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. Kết quả nghiệm thu và những bước còn
@@ -373,8 +372,7 @@ flowchart TB
 | **Quản trị dữ liệu** (minh họa) | Hồ sơ đã kết thúc chép ra tệp JSONL theo tháng, nối chuỗi sha256, che dữ liệu cá nhân, truy về hồ sơ gốc; đánh dấu tháng cần chuyển kho lạnh | Lưu trữ lịch sử |
 
 Đây là bản mẫu: tên cơ quan là tên giả, thời hạn và mức tiền chỉ để minh họa, ký số là mô phỏng. **Tương thích:** Expansion
-Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **0.4.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp
-nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 0.5.0.
+Pack cần Desktiny **0.4.0** trở lên; luồng cảm biến tạo hồ sơ sự cố và sổ tiếp nhận gắn hồ sơ cần **0.5.0**.
 
 <p align="center">
   <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Bảng so sánh có đánh số: trang chủ, chi tiết hồ sơ và trang đăng nhập trước và sau khi cài gói Một cửa cấp xã, khung cam đánh dấu từng khác biệt"><br>
@@ -607,6 +605,10 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 - **AI cần dịch vụ bên ngoài** (Claude, OpenAI, Gemini, DeepSeek) hoặc máy chủ AI riêng (Ollama, vLLM) do tổ chức
   cấu hình. Đã kiểm bằng dịch vụ giả và một lần chạy thật với Ollama (31/10/2026); chưa thử với Claude, OpenAI,
   Gemini thật.
+- **Lỗi đã biết, chưa sửa ở 0.5.0:** ONLYOFFICE `8.3.3` có CVE, chưa nâng lên 10.0.0 ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57); không bật profile
+  `office` trên máy công khai); hai số đo đầu tiên cùng lúc của một thiết bị mới có thể tạo hai bản sao số ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50));
+  lần xuất hồ dữ liệu có thể sót dòng trùng mốc thời gian ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)); số đo MQTT gửi lại vẫn tăng phiên bản
+  ([#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52)); plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)).
 - Nhắn tin và thông báo cập nhật bằng polling, chưa có WebSocket; công việc chưa có Gantt hay lịch tháng; luồng tự
   động chưa có node vòng lặp hay connector OAuth2.
 - **Lỗi đã biết:** quy trình có nhánh kết thúc ở bước không phải *Kết thúc* (ví dụ *Gửi thông báo*) vẫn phát hành
