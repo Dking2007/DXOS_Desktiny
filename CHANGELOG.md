@@ -45,6 +45,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   `device_twin` được khóa theo thiết bị trên PostgreSQL (`pg_advisory_xact_lock`).
 - Hồ dữ liệu: lần xuất không còn sót dòng có cùng mốc với lần xuất trước hoặc dòng commit muộn mà mốc sớm hơn (#51);
   mỗi lần đọc lùi 5 phút trước mốc, dòng đã xuất được nhớ trong sự kiện phả hệ nên không xuất trùng.
+- Plugin ONLYOFFICE `vn-document-format` 0.1.1: đọc cỡ chữ và phông kế thừa từ style, không còn báo "Quốc hiệu 0 pt";
+  cỡ chữ không xác định được thì bỏ qua (#56).
 
 ## [0.5.1] - 2026-11-29
 

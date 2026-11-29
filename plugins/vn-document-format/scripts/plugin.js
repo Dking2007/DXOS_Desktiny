@@ -45,16 +45,68 @@
       return null;
     }
 
+    // GetTextPr() on a run gives only its direct formatting, so a size or font set in a
+    // style reads as empty (#56). Every getter below may be missing or throw in some editor
+    // versions; a missing one simply ends that branch of the lookup.
+    function call(object, method, arg) {
+      try {
+        if (!object || typeof object[method] !== "function") return null;
+        var value = arg === undefined ? object[method]() : object[method](arg);
+        return value === undefined ? null : value;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Text properties of a style and the styles it is based on, nearest first.
+    function styleTextPrs(style, out) {
+      for (var depth = 0; style && depth < 10; depth++) {
+        var textPr = call(style, "GetTextPr");
+        if (textPr) out.push(textPr);
+        style = call(style, "GetBasedOn");
+      }
+      return out;
+    }
+
+    // Where a run's formatting can come from, in the order the editor applies it after the
+    // run itself: the paragraph's style (or the default paragraph style), then the
+    // document defaults. The run's own character style is added per run.
+    function paragraphTextPrs(paragraph) {
+      var style = call(call(paragraph, "GetParaPr"), "GetStyle") || call(doc, "GetDefaultStyle", "paragraph");
+      var out = styleTextPrs(style, []);
+      var defaults = call(doc, "GetDefaultTextPr");
+      if (defaults) out.push(defaults);
+      return out;
+    }
+
+    function firstSize(textPrs) {
+      for (var k = 0; k < textPrs.length; k++) {
+        var size = call(textPrs[k], "GetFontSize");
+        if (typeof size === "number" && isFinite(size) && size > 0) return size;
+      }
+      return null;
+    }
+
+    function firstFont(textPrs) {
+      for (var k = 0; k < textPrs.length; k++) {
+        var font = call(textPrs[k], "GetFontFamily");
+        if (typeof font === "string" && font !== "") return font;
+      }
+      return null;
+    }
+
     function readParagraph(paragraph) {
       var runs = [];
+      var inherited = paragraphTextPrs(paragraph);
       for (var i = 0; i < paragraph.GetElementsCount(); i++) {
         var element = paragraph.GetElement(i);
         if (!element || element.GetClassType() !== "run") continue;
         var props = element.GetTextPr();
+        var chain = styleTextPrs(call(props, "GetStyle") || call(element, "GetStyle"), [props]).concat(inherited);
         runs.push({
           text: element.GetText({}) || "",
-          fontFamily: props.GetFontFamily() || null,
-          sizeHp: props.GetFontSize() || null,
+          fontFamily: firstFont(chain),
+          sizeHp: firstSize(chain),
           bold: props.GetBold() === true,
           color: readColor(props)
         });
