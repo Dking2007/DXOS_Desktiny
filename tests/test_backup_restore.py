@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -44,7 +45,8 @@ def test_config_is_packed_owner_only_and_unpacked_without_overwriting(tmp_path):
     out = tmp_path / "sao-luu"
     out.mkdir()
     assert backup.pack_config(root, out / backup.CONFIG_FILE) == [".env", "infra/identity/generated"]
-    assert (out / backup.CONFIG_FILE).stat().st_mode & 0o777 == 0o600
+    if os.name != "nt":  # Windows has no Unix permission bits
+        assert (out / backup.CONFIG_FILE).stat().st_mode & 0o777 == 0o600
     target = tmp_path / "dich"
     target.mkdir()
     assert sorted(restore.unpack_config(out, target)) == [".env", "infra/identity/generated/dx-realm.json"]

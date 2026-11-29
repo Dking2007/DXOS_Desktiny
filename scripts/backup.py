@@ -73,10 +73,11 @@ def pack_config(root: Path, out: Path, env_file: str = ".env") -> list[str]:
     found = [name for name in wanted if (root / name).exists()]
     if env_file not in found:
         raise SystemExit(f"--include-config: không thấy {env_file}")
-    with tarfile.open(out, "w:gz") as archive:
-        for name in found:
-            archive.add(root / name, arcname=".env" if name == env_file else name)
-    out.chmod(0o600)
+    # Created 0600 before any secret is written; a chmod afterwards leaves it readable while being written.
+    with os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as raw:
+        with tarfile.open(fileobj=raw, mode="w:gz") as archive:
+            for name in found:
+                archive.add(root / name, arcname=".env" if name == env_file else name)
     return found
 
 
