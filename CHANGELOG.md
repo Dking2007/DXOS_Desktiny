@@ -34,11 +34,21 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-Dự kiến **0.5.0** (MINOR): thêm 2 thao tác API (`DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`), không bỏ
-thao tác nào, không có migration mới. Đã vào `main` gồm PR #40–#43 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
+Dự kiến **0.5.0** (MINOR): thêm 7 thao tác API (Workspace: `DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`;
+Core: `/lake/exports`, `/lake/summary`, `/lineage`, `/ot/readings`, `/ot/twins`), không bỏ thao tác nào; một migration
+chỉ thêm bảng (`core_0004`). Đã vào `main` gồm PR #40–#43 và các nhánh gộp qua `tich-hop/olp-2026-11-28`.
 Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 
 ### Added
+- Bốn nguyên lý của đề trong Core, mỗi nguyên lý một lệnh demo (`make demo-lake`, `demo-ot`, `demo-lineage`,
+  `demo-audit`, `demo-clamav`):
+  - hồ dữ liệu: `core-worker` xuất lịch sử ra Parquet trong bucket `dx-lake`, manifest SHA-256 nối chuỗi, đọc bằng
+    DuckDB (`dx_core/lake.py`);
+  - IT/OT: số đo qua MQTT (profile `ot`, Eclipse Mosquitto) hoặc HTTP cập nhật bản sao số của thiết bị, vượt ngưỡng
+    thì mở quy trình sự cố (`dx_core/ot.py`);
+  - phả hệ: sự kiện OpenLineage kèm chỉ số chất lượng dữ liệu, bảng `lineage_events`, `GET /core/v1/lineage`;
+  - nhật ký kiểm toán so với đầu chuỗi đã neo ra hồ dữ liệu (`/audit-logs/verify` trả thêm `anchor`);
+  - GitOps: `scripts/reconcile.py` (`make reconcile`) theo tag phát hành, tự quay về khi lỗi, dựng lại container.
 - An toàn: quét mã độc tệp tải lên bằng ClamAV (tùy chọn, profile `security`, `CLAMAV_HOST`; lỗi quét thì từ chối);
   cảnh báo và xem bản che dữ liệu cá nhân trong tệp (`GET /drive/files/{file_id}/pii`); tài khoản demo
   `lanh-dao-mfa` bắt buộc TOTP.

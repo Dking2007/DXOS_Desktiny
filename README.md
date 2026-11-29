@@ -9,7 +9,7 @@ Tiếng Việt | [English](README_EN.md)
 <h1 align="center">Desktiny</h1>
 
 <p align="center">
-  <b>Văn phòng số mã nguồn mở: giao việc, trình duyệt hồ sơ, quy trình tự thiết kế và tài liệu trên một Core dùng chung.</b><br>
+  <b>Hệ điều hành chuyển đổi số mã nguồn mở (DX-OS Open-Core): Core headless dùng chung, văn phòng số H-P-D-I bên trên.</b><br>
   Cơ quan đổi sang nghiệp vụ mới bằng cách cài một gói <code>.zip</code>, không phải viết lại hệ thống.
 </p>
 
@@ -32,7 +32,10 @@ Tiếng Việt | [English](README_EN.md)
   <img src="docs/images/hero-ghep.png" width="100%" alt="Các màn hình Desktiny: danh sách hồ sơ, trang chủ, trình thiết kế quy trình và bản trên điện thoại">
 </p>
 
-Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, chủ đề nền tảng văn phòng số DX-OS Open-Core. Bản phát hành mới nhất:
+Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, đề **DX-OS Open-Core**. Ba tầng đúng như đề:
+**Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
+**Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
+kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
 **v0.4.0**; các thay đổi chờ bản 0.5.0 nằm ở mục `[Unreleased]` của [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
@@ -388,19 +391,18 @@ nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 0.5.0.
 
 ## Bốn nguyên lý kỹ thuật
 
-Đề yêu cầu nền tảng xây trên bốn nguyên lý. Bảng ghi cái đã có, cách tự kiểm và cái còn thiếu. Lệnh `pytest` chạy ở
-thư mục gốc sau khi cài `requirements-dev.txt`. Hai plugin minh họa cho (i), (ii), (iii) nằm ở nhánh
-`main` của repo Expansion Pack, chưa có trong bản phát hành nào (bản đầu dự kiến 1.0.0).
+Mỗi nguyên lý của đề có một bản chạy thật trong Core và một lệnh demo in từng bước đã kiểm. Chạy sau `make up`;
+`make up-ot` thêm broker MQTT, `make up-secure` thêm ClamAV.
 
-| Nguyên lý | Đã có | Cách kiểm | Còn thiếu |
+| Nguyên lý | Lệnh | Desktiny làm gì | Còn thiếu |
 |---|---|---|---|
-| (i) Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | Tệp và record có phiên bản; hold giữ phiên bản tệp đã trình; `scripts/backup.py`, `restore.py` có manifest SHA-256. Plugin `luu-tru-lich-su` chép hồ sơ đã duyệt/kết thúc ra tệp JSONL theo tháng, đánh dấu tháng cần chuyển kho lạnh | `python -m pytest -q tests/test_backup_restore.py`; trong repo Expansion Pack: `pytest tests/test_luu_tru_lich_su.py` | Chưa có hồ dữ liệu thật, plugin chỉ là bản minh họa; chưa có chính sách xóa hay lưu trữ tự động theo thời hạn |
-| (ii) Hội tụ IT/OT, dữ liệu cảm biến | Plugin `cam-bien` (bản mở rộng Vận hành): thiết bị gửi số đo qua HTTP với khóa riêng, vượt ngưỡng phát sự kiện, quy trình tạo hồ sơ sự cố | Trong repo Expansion Pack: `pytest tests/test_cam_bien.py`; giả lập thiết bị `scripts/gia_lap_cam_bien.py` | Chưa có MQTT, OPC-UA, CSDL chuỗi thời gian |
-| (iii) Nguồn gốc, phả hệ, chất lượng dữ liệu | Phiên bản tệp có SHA-256 và tác giả; vết quyết định từng lượt chạy (`/workflow-runs/{id}/decision-traces`); nhật ký Core nối chuỗi băm; plugin lưu trữ ghi nguồn, phiên bản và chuỗi sha256 cho từng bản lưu | `python -m pytest -q services/core-api/tests/test_audit_chain.py`; `GET /core/v1/audit-logs/verify` bằng token quản trị | Chưa có đồ thị phả hệ giữa các tập dữ liệu, chưa có chỉ số chất lượng; chuỗi băm không chống được người ghi lại toàn bảng |
-| (iv) Zero-Trust, GitOps, quét mã độc ở biên | OIDC cho mọi API, ACL theo tài nguyên, mặc định từ chối; gateway chặn `/internal/`, giới hạn tần suất, CSP; kiểm nội dung tệp, ClamAV tùy chọn; TOTP bắt buộc cho tài khoản `lanh-dao-mfa`; CI và phát hành chạy từ kho, kèm `SHA256SUMS` | `python -m pytest -q services/core-api/tests/test_storage_inspection.py services/core-api/tests/test_malware_scan.py`; khi stack chạy: `curl -i http://localhost:8080/internal/x` trả 404 | Chưa có mTLS giữa dịch vụ, chưa có công cụ GitOps đồng bộ triển khai (Argo CD, Flux); MFA chưa bắt buộc cho mọi người; tệp đã lưu không được quét lại khi có chữ ký mới |
+| (i) Vòng đời dữ liệu, đẩy lịch sử xuống hồ dữ liệu | `make demo-lake` | `core-worker` mỗi giờ xuất nhật ký, phiên bản bản ghi, lượt chạy đã xong ra Parquet trong bucket riêng `dx-lake`, chia theo tháng, tăng dần; manifest có SHA-256 từng tệp, nối chuỗi. Phân tích đọc hồ dữ liệu bằng DuckDB, không truy vấn PostgreSQL | Chưa Iceberg/Delta, chưa công cụ truy vấn phân tán |
+| (ii) Hội tụ IT/OT, bản sao số | `make demo-ot` | Số đo qua MQTT (Mosquitto) hoặc HTTP cập nhật bản sao số của từng thiết bị: một bản ghi Core có phiên bản theo từng số đo. Vượt ngưỡng thì cảnh báo, ghi nhật ký và mở quy trình sự cố | Thiết bị giả lập; chưa OPC UA, chưa CSDL chuỗi thời gian |
+| (iii) Phả hệ, chất lượng dữ liệu | `make demo-lineage` | Mỗi lần xuất và mỗi thiết bị mới ghi sự kiện OpenLineage: bộ dữ liệu vào, job, bộ dữ liệu ra, kèm số dòng, ô trống, kiểm `id` không trống và không trùng; `GET /core/v1/lineage` trả đồ thị | Chưa có trang đồ thị trong giao diện |
+| (iv) Zero-Trust, GitOps, kiểm dịch ở biên, tự phục hồi | `make demo-audit`, `make demo-clamav`, `make reconcile` | Mọi lời gọi kiểm token và quyền theo tài nguyên; tệp tải lên qua ClamAV, không quét được thì từ chối; nhật ký không sửa được mà không bị phát hiện, kể cả khi tính lại cả chuỗi (đầu chuỗi neo ở hồ dữ liệu); `scripts/reconcile.py` đi theo tag phát hành, tự quay về bản trước khi lỗi, dựng lại container bị xóa | Chưa mTLS giữa dịch vụ; ClamAV mặc định tắt (cơ sở dữ liệu virus khoảng 300 MB) |
 
-Đối chiếu từng yêu cầu của đề với mã nguồn: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md). Tự rà soát theo tiêu
-chí PoF: [SELF_REVIEW.md](SELF_REVIEW.md).
+Đối chiếu đầy đủ với đề (4 dịch vụ bắt buộc, 7 cụm, H-P-D-I, PoF, câu hỏi hội đồng):
+[docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
 ## Công nghệ và giấy phép
 
@@ -596,8 +598,8 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
   tệp. Chỉ quét lúc tải lên, tệp đã lưu không được quét lại khi có chữ ký mới.
 - **MFA mới bắt buộc cho một tài khoản demo** (`lanh-dao-mfa`); các tài khoản demo khác không có yếu tố thứ hai để seed
   và e2e chạy được. Production cần bật MFA cho vai trò lãnh đạo, quản trị (xem [docs/security.md](docs/security.md)).
-- **Cảm biến** chỉ nhận số đo qua HTTP, chưa có MQTT, OPC UA hay cơ sở dữ liệu chuỗi thời gian; **lưu trữ lịch sử** là
-  tệp JSONL minh họa, không phải data lake.
+- **IT/OT** nhận số đo qua MQTT hoặc HTTP từ thiết bị giả lập; chưa OPC UA hay cơ sở dữ liệu chuỗi thời gian. **Hồ dữ liệu**
+  là tệp Parquet và manifest trong kho đối tượng, đọc bằng DuckDB; chưa Iceberg hay công cụ truy vấn phân tán.
 - **Cảnh báo dữ liệu cá nhân** chỉ là gợi ý, không phải công cụ chống rò rỉ dữ liệu (DLP).
 - **AI cần dịch vụ bên ngoài** (Claude, OpenAI, Gemini, DeepSeek) hoặc máy chủ AI riêng (Ollama, vLLM) do tổ chức
   cấu hình. Đã kiểm bằng dịch vụ giả và một lần chạy thật với Ollama (31/10/2026); chưa thử với Claude, OpenAI,

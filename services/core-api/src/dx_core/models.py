@@ -225,3 +225,17 @@ class Audit(Entity, Base):
     seq: Mapped[int | None] = mapped_column(Integer)
     prev_hash: Mapped[str | None] = mapped_column(String(64))
     entry_hash: Mapped[str | None] = mapped_column(String(64))
+
+
+class LineageEvent(Entity, Base):
+    """One OpenLineage run event: a job read `inputs` and wrote `outputs` (datasets with facets such as
+    data-quality metrics and checksums). The graph of datasets and jobs is built from these rows."""
+
+    __tablename__ = "lineage_events"
+    application: Mapped[str] = mapped_column(String(80), index=True)
+    job: Mapped[str] = mapped_column(String(120), index=True)
+    run_id: Mapped[str] = mapped_column(String(36), index=True)
+    event_type: Mapped[str] = mapped_column(String(20))
+    inputs: Mapped[list] = mapped_column(JSON, default=list)
+    outputs: Mapped[list] = mapped_column(JSON, default=list)
+    facets: Mapped[dict] = mapped_column(JSON, default=dict)

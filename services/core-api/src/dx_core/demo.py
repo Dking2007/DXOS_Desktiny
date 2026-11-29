@@ -1,0 +1,212 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+"""One command per technical principle of the brief, run inside the Core container (`make demo-<name>`).
+
+    python -m dx_core.demo lake      # (i)  history → Parquet in the lake, queried with DuckDB
+    python -m dx_core.demo ot        # (ii) device readings over MQTT → digital twin → incident workflow
+    python -m dx_core.demo lineage   # (iii) lineage graph and data-quality checks of the last runs
+    python -m dx_core.demo audit     # (iv) tampering with the audit log is blocked, then detected
+    python -m dx_core.demo clamav    # (iv) the EICAR test file is refused at upload, a clean file passes
+
+Every step prints what it checked. Nothing is left changed except the lake files, twins and lineage
+events the demos are meant to create; the audit demo rolls its tampering back.
+"""
+
+import argparse
+import socket
+import sys
+import time
+
+from dx_platform.config import Settings
+from dx_platform.database import make_engine
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from . import lake, ot
+from .audit_chain import entry_digest, verify_chain
+from .models import Audit, Run, Workflow
+from .storage import BlobStore, scan_content
+
+INCIDENT = "xu-ly-su-co-thiet-bi"
+
+
+def ok(message):
+    print(f"  ✓ {message}")
+
+
+def fail(message):
+    print(f"  ✗ {message}")
+    sys.exit(1)
+
+
+def demo_lake(db, store, settings):
+    print("(i) Vòng đời dữ liệu: đẩy lịch sử khỏi CSDL giao dịch xuống hồ dữ liệu")
+    result = lake.export(db, store, settings)
+    if result["run_id"]:
+        for item in result["files"]:
+            ok(f"{item['rows']:>5} dòng → s3://{settings.s3_lake_bucket}/{item['key']}  sha256 {item['sha256'][:12]}…")
+        ok(f"manifest {result['manifest_sha256'][:12]}… nối với manifest trước, giữ đầu chuỗi nhật ký")
+    else:
+        last = lake.latest_manifest(store, settings.s3_lake_bucket)
+        when = f" (lần xuất gần nhất {last['created_at'][:19]} UTC, core-worker tự xuất định kỳ)" if last else ""
+        ok("không có dữ liệu mới từ lần xuất trước" + when + "; xuất tăng dần theo mốc thời gian")
+    report = lake.summary(store, settings, "audit_logs", "action")
+    ok(f"DuckDB đọc {report['files']} tệp Parquet, {report['rows']} dòng nhật ký, không truy vấn PostgreSQL")
+    for row in report["by_month"]:
+        print(f"      {row['month']}: {row['rows']} dòng")
+    for row in report["groups"][:5]:
+        print(f"      {row['value']}: {row['rows']}")
+
+
+def _incident_workflow(db, settings):
+    workflow = db.scalar(
+        select(Workflow).where(
+            Workflow.application == settings.ot_application, Workflow.name == INCIDENT, Workflow.state == "published"
+        )
+    )
+    if workflow is None:
+        workflow = Workflow(
+            application=settings.ot_application,
+            owner=ot.SUBJECT,
+            name=INCIDENT,
+            state="published",
+            graph={
+                "nodes": [
+                    {"id": "start", "type": "start"},
+                    {"id": "kiem-tra", "type": "human_task", "config": {"assigned_subject": "ky-thuat-truc"}},
+                    {"id": "end", "type": "end"},
+                ],
+                "edges": [{"from": "start", "to": "kiem-tra"}, {"from": "kiem-tra", "to": "end"}],
+            },
+        )
+        db.add(workflow)
+        db.commit()
+        ok(f"tạo quy trình sự cố “{INCIDENT}” (một bước giao kỹ thuật trực)")
+    settings.ot_incident_workflow = INCIDENT
+
+
+def demo_ot(db, store, settings):
+    print("(ii) Hội tụ IT/OT: số đo thiết bị → bản sao số → quy trình sự cố")
+    if not settings.ot_limits:
+        settings.ot_limits = '{"temperature": 60}'
+    ok(f"ngưỡng: {settings.ot_limits}")
+    _incident_workflow(db, settings)
+    device = f"may-bom-{int(time.time()) % 10000}"
+    if settings.mqtt_host and _reachable(settings.mqtt_host, settings.mqtt_port):
+        ok(f"gửi qua MQTT {settings.mqtt_host}:{settings.mqtt_port}, topic {ot.TOPIC.format(device=device)}")
+        ot.simulate(settings.mqtt_host, settings.mqtt_port, device, 6, 50.0, 3.0, 0.5)
+        time.sleep(2)  # the bridge applies the last messages
+    else:
+        ok("broker MQTT chưa chạy (profile ot): gọi thẳng bước nhận số đo, cùng mã với cầu MQTT")
+        for index in range(6):
+            ot.ingest(db, settings, device, {"temperature": 50.0 + 3 * index, "vibration": 2.0})
+    db.expire_all()
+    twin = next((t for t in ot.twins(db, settings) if t["device"] == device), None)
+    if twin is None:
+        fail("không thấy bản sao số; cầu MQTT có đang chạy? (docker compose --profile ot up -d)")
+    ok(f"bản sao số {device}: {twin['readings']} → trạng thái {twin['status']}, {twin['revision']} phiên bản")
+    run = db.scalar(select(Run).where(Run.external_key.like(f"ot:{device}:%")))
+    if twin["status"] != "alert" or run is None:
+        fail("chưa thấy cảnh báo hoặc quy trình sự cố")
+    ok(f"vượt ngưỡng {twin['breaches']} → mở quy trình sự cố, lượt chạy {run.id[:8]}… trạng thái {run.state}")
+
+
+def _reachable(host, port):
+    try:
+        socket.create_connection((host, port), timeout=2).close()
+        return True
+    except OSError:
+        return False
+
+
+def demo_clamav(db, store, settings):
+    print("(iv) Kiểm dịch mã độc ở cửa vào: mọi tệp tải lên qua ClamAV trước khi lưu")
+    if not settings.clamav_host:
+        fail("CLAMAV_HOST trống: chạy `make up-secure` (profile security) rồi thử lại")
+    # The standard antivirus test string (eicar.org), harmless, recognised by every scanner. Kept in two halves
+    # so that antivirus on a developer's machine does not quarantine this source file.
+    eicar = b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + b"EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+    try:
+        scan_content(eicar, settings.clamav_host, settings.clamav_port)
+        fail("tệp EICAR lọt qua")
+    except Exception as exc:
+        code = getattr(exc, "code", type(exc).__name__)
+        if code != "malware_detected":
+            fail(f"ClamAV không trả lời ({code}); tệp bị từ chối theo nguyên tắc không quét được thì không nhận")
+        ok("tệp thử EICAR bị từ chối (malware_detected); khi tải lên thật, Core ghi nhật ký file.malware_detected")
+    scan_content("Biên bản họp giao ban.".encode(), settings.clamav_host, settings.clamav_port)
+    ok("tệp sạch qua quét bình thường")
+
+
+def demo_lineage(db, store, settings):
+    print("(iii) Phả hệ và chất lượng dữ liệu")
+    graph = lake.lineage_graph(db)
+    if not graph["runs"]:
+        fail("chưa có sự kiện phả hệ; chạy demo lake hoặc ot trước")
+    for edge in graph["edges"]:
+        print(f"      {edge['from']}  →  {edge['to']}")
+    for run in graph["runs"][:6]:
+        for output in run["outputs"]:
+            checks = ", ".join(f"{a['assertion']}({a['column']}) {'đạt' if a['success'] else 'KHÔNG ĐẠT'}"
+                               for a in output["assertions"])
+            ok(f"{run['job']}: {output['name']}" + (f", {output['rows']} dòng, {checks}" if checks else ""))
+
+
+def demo_audit(db, store, settings):
+    print("(iv) Nhật ký kiểm toán không sửa được mà không bị phát hiện")
+    application = db.scalar(select(Audit.application).where(Audit.seq.is_not(None)).limit(1))
+    if application is None or db.bind.dialect.name != "postgresql":
+        fail("cần PostgreSQL và ít nhất một dòng nhật ký")
+    before = verify_chain(db, application)
+    ok(f"chuỗi {application}: {before['checked']} dòng hợp lệ, đầu chuỗi seq {before['head']['seq']}")
+    anchored = ((lake.latest_manifest(store, settings.s3_lake_bucket) or {}).get("audit_heads") or {}).get(application)
+    # Edit the row the lake holds as head: rows written after the last export are not anchored yet.
+    target = db.scalar(
+        select(Audit)
+        .where(Audit.application == application, Audit.seq == (anchored["seq"] if anchored else before["head"]["seq"]))
+    )
+    try:
+        with db.begin_nested():
+            db.execute(text("UPDATE audit_logs SET action = 'sua-len' WHERE id = :id"), {"id": target.id})
+        fail("UPDATE không bị chặn")
+    except Exception:
+        ok("UPDATE trực tiếp bằng SQL bị trigger chặn (bảng chỉ cho ghi thêm)")
+    db.rollback()
+    # A table owner can switch the trigger off. Everything below happens in one transaction rolled back at the end.
+    db.execute(text("ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_no_change"))
+    db.execute(text("UPDATE audit_logs SET action = 'sua-len' WHERE id = :id"), {"id": target.id})
+    db.expire_all()
+    broken = verify_chain(db, application)["broken"]
+    ok(f"tắt trigger rồi sửa dòng seq {target.seq}: kiểm chuỗi báo {broken}")
+    db.expire_all()
+    rows = db.scalars(select(Audit).where(Audit.application == application, Audit.seq.is_not(None)).order_by(Audit.seq))
+    prev = "0" * 64
+    for row in rows:  # recompute every hash, as someone able to rewrite the whole table would
+        row.prev_hash = prev
+        row.entry_hash = prev = entry_digest(row, prev)
+    db.flush()
+    db.expire_all()
+    ok(f"tính lại cả chuỗi: kiểm chuỗi trong CSDL báo ok={verify_chain(db, application)['ok']}")
+    anchor = lake.check_anchor(db, store, settings, application)
+    if anchor is None:
+        print("      (chưa có bản xuất hồ dữ liệu nào giữ đầu chuỗi; chạy demo lake trước để thấy bước này)")
+    else:
+        ok(f"so với đầu chuỗi đã chép ra hồ dữ liệu (manifest {anchor['manifest'][:8]}…): khớp={anchor['ok']}")
+    db.rollback()
+    ok(f"hoàn tác: chuỗi trở lại ok={verify_chain(db, application)['ok']}")
+
+
+DEMOS = {"lake": demo_lake, "ot": demo_ot, "lineage": demo_lineage, "audit": demo_audit, "clamav": demo_clamav}
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="python -m dx_core.demo")
+    parser.add_argument("name", choices=sorted(DEMOS))
+    args = parser.parse_args()
+    settings = Settings(service_name="core")
+    with Session(make_engine(settings.database_url)) as db:
+        DEMOS[args.name](db, BlobStore(settings), settings)
+
+
+if __name__ == "__main__":
+    main()
