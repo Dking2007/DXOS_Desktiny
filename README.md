@@ -33,7 +33,7 @@ Tiếng Việt | [English](README_EN.md)
   <img src="docs/images/hero-ghep.png" width="100%" alt="Các màn hình Desktiny: danh sách hồ sơ, trang chủ, trình thiết kế quy trình và bản trên điện thoại">
 </p>
 
-Sản phẩm dự thi OLP Phần mềm nguồn mở 2026, đề **DX-OS Open-Core**. Ba tầng đúng như đề:
+Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội thi **Học viện An ninh nhân dân**, đề **DX-OS Open-Core**. Ba tầng đúng như đề:
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
@@ -674,7 +674,7 @@ Chi tiết: [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_C
 
 ## Đội
 
-Nhóm chọn chỉ công khai tài khoản GitHub. Mảng phụ trách lấy từ lịch sử commit.
+Nhóm **PSA_BN**, đội thi **Học viện An ninh nhân dân**. Thành viên ghi theo tài khoản GitHub; mảng phụ trách lấy từ lịch sử commit.
 
 | GitHub | Phụ trách chính |
 |---|---|

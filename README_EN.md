@@ -33,7 +33,7 @@
   <img src="docs/images/hero-ghep.png" width="100%" alt="Desktiny screens: case list, home page, process designer and the phone version">
 </p>
 
-Entry for the OLP Open Source Software contest 2026, brief **DX-OS Open-Core**. Three tiers as the brief asks:
+Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học viện An ninh nhân dân), in the OLP Open Source Software contest 2026, brief **DX-OS Open-Core**. Three tiers as the brief asks:
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
@@ -688,7 +688,7 @@ Details: [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_COND
 
 ## Team
 
-The team chose to publish only GitHub accounts. Areas come from the commit history.
+Team **PSA_BN**, competing for the **People's Security Academy** (Học viện An ninh nhân dân). Members are listed by GitHub account; areas come from the commit history.
 
 | GitHub | Main areas |
 |---|---|
