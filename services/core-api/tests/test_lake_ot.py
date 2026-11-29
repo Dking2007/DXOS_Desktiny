@@ -148,3 +148,23 @@ def test_only_the_device_application_can_write_readings(setup):
     assert client.post("/core/v1/ot/readings", json={"device": "d1", "readings": {"t": 1}}).status_code == 403
     who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
     assert client.post("/core/v1/ot/readings", json={"device": "Bad Id", "readings": {"t": 1}}).status_code == 422
+
+
+def test_a_reading_sent_again_by_the_broker_changes_nothing(setup):
+    """#52: MQTT QoS 1 may deliver the same message twice; the twin must not gain a version for it."""
+    from dx_core.models import RecordVersion
+
+    client, engine, _, who, _ = setup
+    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
+    reading = {"device": "d1", "readings": {"temperature": 70, "vibration": 2}, "observed_at": "2026-11-29T10:00:00+00:00"}
+    first = client.post("/core/v1/ot/readings", json=reading).json()
+    again = client.post("/core/v1/ot/readings", json=reading).json()
+    assert again["duplicate"] is True and again["revision"] == first["revision"] == 1
+    assert again["status"] == "alert" and again["record_id"] == first["record_id"]
+    with Session(engine) as db:
+        versions = db.scalars(select(RecordVersion).where(RecordVersion.record_id == first["record_id"])).all()
+        alerts = db.scalars(select(Audit).where(Audit.action == "ot.threshold_exceeded")).all()
+    assert len(versions) == 1 and len(alerts) == 1
+    # Same moment but a different value is a correction, not a repeat: it is recorded.
+    changed = client.post("/core/v1/ot/readings", json={**reading, "readings": {"temperature": 71}}).json()
+    assert changed.get("duplicate") is not True and changed["revision"] == 2

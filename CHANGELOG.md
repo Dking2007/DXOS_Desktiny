@@ -37,6 +37,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ### Fixed
 - Trình soạn thảo ONLYOFFICE ở chế độ chỉ xem (tài liệu trong hồ sơ, tệp chỉ được chia sẻ quyền đọc) ghi "Chế độ chỉ xem"
   thay cho "Đang mở phiên chỉnh sửa" và không còn nhắc "Sau khi sửa xong…".
+- IT/OT: số đo bị broker MQTT gửi lại (QoS 1, cùng thời điểm, cùng giá trị) không còn tạo thêm phiên bản bản sao số
+  (#52); `POST /core/v1/ot/readings` trả trạng thái hiện tại kèm `"duplicate": true`.
 
 ## [0.5.1] - 2026-11-29
 
