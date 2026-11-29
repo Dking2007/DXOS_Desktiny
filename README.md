@@ -372,8 +372,8 @@ Pack (chưa phát hành, bản đầu dự kiến 1.0.0) cần Desktiny **0.4.0*
 nhận gắn hồ sơ cần các bản sửa chờ phát hành ở 0.5.0.
 
 <p align="center">
-  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Hai ảnh cạnh nhau: giao diện mặc định và giao diện sau khi cài gói Một cửa"><br>
-  <sub>Cùng một Desktiny trước và sau khi cài gói “Một cửa cấp xã”: màu, từ ngữ, menu và quy trình đổi theo nghiệp vụ</sub>
+  <img src="docs/images/goi-truoc-sau.png" width="100%" alt="Bảng so sánh có đánh số: trang chủ, chi tiết hồ sơ và trang đăng nhập trước và sau khi cài gói Một cửa cấp xã, khung cam đánh dấu từng khác biệt"><br>
+  <sub>Trước và sau khi cài “Một cửa cấp xã”: 8 khác biệt đánh số trong ảnh (tên và logo cơ quan, từ ngữ, mục ẩn, mục Ứng dụng do plugin thêm, màu, nút và tab plugin trên hồ sơ, khung Sổ văn bản đến) và trang đăng nhập riêng của gói</sub>
 </p>
 
 <table>
@@ -490,27 +490,27 @@ Chưa có bản chạy trực tuyến; chạy theo [Dùng thử nhanh](#dùng-th
 <table>
   <tr>
     <th width="50%">Nhân viên trình hồ sơ, trưởng phòng duyệt, nhật ký ghi lại</th>
-    <th width="50%">Quản trị vẽ quy trình mới và chạy thử</th>
+    <th width="50%">Quản trị mở quy trình trên canvas: phóng to, kéo, chọn bước</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-trinh-duyet.gif" width="100%" alt="Ảnh động: tạo hồ sơ, trình, đăng nhập trưởng phòng, duyệt, xem lịch sử"></td>
-    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Ảnh động: kéo thả bước duyệt và điều kiện trên canvas, chạy thử với dữ liệu mẫu"></td>
+    <td><img src="docs/media/gif-thiet-ke-quy-trinh.gif" width="100%" alt="Ảnh động: mở quy trình Cấp giấy xác nhận tình trạng hôn nhân trên canvas, phóng to, kéo khung nhìn và chọn một bước để xem thiết lập"></td>
   </tr>
   <tr>
-    <th>Đổi gói giao diện: cả ứng dụng đổi sang nghiệp vụ một cửa, nhân sự</th>
+    <th>Đổi gói giao diện: Desktiny mặc định thành Một cửa, Nhân sự, Văn thư</th>
     <th>Người dân nộp hồ sơ trực tuyến, bộ phận một cửa tiếp nhận</th>
   </tr>
   <tr>
-    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Ảnh động: chọn gói giao diện ở Quản trị, ứng dụng đổi màu, từ ngữ và menu theo Một cửa rồi Nhân sự"></td>
+    <td><img src="docs/media/gif-doi-nghiep-vu.gif" width="100%" alt="Ảnh động: trang chủ ở giao diện mặc định, rồi lần lượt đổi sang gói Một cửa cấp xã, Nhân sự doanh nghiệp, Văn thư – điều hành"></td>
     <td><img src="docs/media/gif-cong-dan-nop.gif" width="100%" alt="Ảnh động: điền biểu mẫu nộp trực tuyến, hồ sơ xuất hiện ở sổ tiếp nhận"></td>
   </tr>
   <tr>
     <th>Thiết bị vượt ngưỡng, luồng tự tạo hồ sơ sự cố</th>
-    <th>Nhân viên cập nhật việc trên điện thoại</th>
+    <th>Trưởng phòng xem việc trên điện thoại</th>
   </tr>
   <tr>
     <td><img src="docs/media/gif-canh-bao-cam-bien.gif" width="100%" alt="Ảnh động: số đo cảm biến vượt ngưỡng, plugin ghi sự cố và luồng tạo hồ sơ sự cố"></td>
-    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Ảnh động: mở một công việc trên điện thoại và cập nhật tiến độ"></td>
+    <td align="center"><img src="docs/media/gif-dien-thoai.gif" width="60%" alt="Ảnh động: trên điện thoại mở trang chủ, danh sách công việc rồi một công việc"></td>
   </tr>
 </table>
 
