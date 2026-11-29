@@ -14,7 +14,7 @@ theo [MAU.md](MAU.md).
 | Lượt | Khi nào | Rà trên |
 |---|---|---|
 | Lần 1 | trước 01/12/2026 | `main` mới nhất |
-| Lần 2 | 03/12/2026, sau khi phát hành `v0.5.0` (Desktiny) và `v1.0.0` (Bản mở rộng) | tag vừa phát hành |
+| Lần 2 | 03/12/2026, sau khi phát hành `v0.5.1` hoặc mới hơn (Desktiny) và `v1.0.0` (Bản mở rộng) | tag vừa phát hành |
 | Trước khi nộp | 05/12/2026 | chỉ mục 0 và mục 5 dưới đây |
 
 ## Nguyên tắc
@@ -84,6 +84,10 @@ npm run lint && npm run typecheck && npm test    # ghi số test vitest
 npm run build
 npm run test:e2e                                 # cần stack chạy và tài khoản demo (mục 4)
 ```
+
+E2E cần `DX_BASE_URL` (mặc định `http://localhost:8080`), `DX_E2E_STAFF_USERNAME` và `DX_E2E_PASSWORD`; thiếu hai biến
+sau thì 2/3 test tự bỏ qua mà lệnh vẫn thoát 0, nên "1 đạt, 2 bỏ qua" **không** tính là đạt. Lần đầu chạy:
+`npx playwright install chromium`. Không ghi mật khẩu vào kết quả.
 
 Rà tay 10 phút trên trình duyệt (máy tính và điện thoại 390 px): đăng nhập, tạo và trình hồ sơ, duyệt bằng tài khoản
 `manager`, giao việc, mở báo cáo, bật một gói giao diện. Ghi lỗi giao diện thành issue có ảnh chụp.

@@ -81,6 +81,15 @@ trong CI. Điểm cần chú ý:
   PostgreSQL tạo 24 bảng, `dx_core` và `dx_workspace` báo 0.5.0, `uvicorn dx_core.main:app` chạy từ bản đã cài,
   `/health/live` trả 200.
 - **Đã kiểm 29/11:** ONLYOFFICE `10.0.0.1` chạy thật (tạo, sửa, lưu phiên bản 2, mở lại), chi tiết `docs/acceptance.md`.
+- **Đã kiểm 29/11 (Workspace, tag `v0.5.1` `1d4a06a`, Raphael-Fug):** worktree sạch ở đúng tag, Windows 11, Node 22.17.0,
+  npm 10.9.2, không Docker. `npm ci` (252 gói; `npm audit` báo 12 lỗ hổng mức moderate, chưa xem từng gói), `npm run lint`
+  0 lỗi 0 cảnh báo, `npm run typecheck` 0 lỗi (workspace-web, core-admin), `npm test` vitest 210/210 (39 tệp, 0 bỏ qua),
+  `npm run build` đạt.
+- **E2E 29/11 trên <https://desktiny.cloud> (`v0.5.1`, gói Văn thư, tài khoản `staff`):** mã test của tag cho **2 đạt,
+  1 hỏng** ("seeded staff creates a dossier"). Hỏng vì hai lỗi của test (hướng dẫn lần đầu che nút *Tạo hồ sơ* trong hồ
+  sơ trình duyệt mới; chỉ điền `input` bắt buộc, bỏ sót `select`, `textarea`) và **một lỗi sản phẩm**: ô ngày không bắt
+  buộc để trống gửi `""` nên không tạo được hồ sơ (`ngay_van_ban: '' is not a 'date'`). Với hai PR sửa
+  (`fix/truong-ngay-chon-de-trong`, `test/e2e-huong-dan-va-o-bat-buoc`) chạy lại **3/3 đạt**; bản nháp test tạo ra đã xóa.
 - **Chưa kiểm**: ScanCode.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -133,6 +142,9 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
   lưu trong cột JSON, chưa dùng cơ sở dữ liệu vector. Dùng dịch vụ đám mây nghĩa là nội dung được gửi ra dịch vụ đó.
 - Mức đã kiểm: test backend với dịch vụ AI giả (`tests/test_ai.py`, `test_assistant.py`); 31/10 gọi thật Ollama
   `gpt-oss:20b` và `bge-m3`. **Chưa thử** với dịch vụ đám mây thật và tài liệu scan.
+- 29/11 (Raphael-Fug): bản trực tuyến có quản trị viên khai Google Gemini và bật cả 19 tính năng, nên `POST
+  /ai/cases/{id}/summary` và `/assistant/chat` trả 200 có nội dung; vì vậy **chưa kiểm** được "chưa bật thì 409" trên bản
+  đó. **Chưa kiểm**: rà tay H-P-D-I 10 phút trên máy tính và điện thoại 390 px.
 
 ### 5.3 Bốn nguyên lý kỹ thuật
 
@@ -165,7 +177,7 @@ Chi tiết và phản hồi của người bảo trì: [docs/contribution-log.md
 Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md), ghi kết quả bằng
 [MAU.md](docs/tu-ra-soat/MAU.md) vào PR sửa tệp này (thêm dòng "Đã kiểm <ngày>" vào đúng mục), rồi ký ở bảng dưới.
 
-| Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.0) |
+| Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
 | Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | ________ | ________ |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | ________ | ________ |
