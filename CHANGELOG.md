@@ -34,6 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Security
+- ONLYOFFICE Document Server `8.3.3` → `10.0.0.1` (profile `office`): bản sửa của CVE-2026-110385 và CVE-2026-110652
+  (#57). Chạy thật 29/11/2026 trên Docker Desktop: `/office/healthcheck` trả `true`; tạo DOCX trống, mở trình soạn thảo,
+  gõ tiếng Việt có dấu, đóng thì Kho tài liệu có phiên bản 2 (25 345 byte so với 929 byte), mở lại không lỗi.
+
 ## [0.5.0] - 2026-11-29
 
 **MINOR**: thêm 7 thao tác API (Workspace: `DELETE /forms/{form_id}`, `GET /drive/files/{file_id}/pii`;

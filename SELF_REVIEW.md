@@ -32,7 +32,7 @@ trong CI. Điểm cần chú ý:
 | Thành phần | Phiên bản | Giấy phép (SPDX) | Nguồn | Cách dùng |
 |---|---|---|---|---|
 | psycopg | 3.2.10 | LGPL-3.0-only | PyPI | thư viện pip thuần Python, không sửa; nạp libpq5 của hệ điều hành |
-| ONLYOFFICE Docs | 8.3.3 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, profile `office`, mặc định tắt. **Có CVE**, xem mục 4 |
+| ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, profile `office`, mặc định tắt (0.5.0 dùng 8.3.3 có CVE, xem mục 4) |
 | ClamAV | 1.4.3 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
 | Eclipse Mosquitto | 2.0.20 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
 | DuckDB | 1.4.1 | MIT | PyPI | đọc Parquet trong hồ dữ liệu |
@@ -80,7 +80,7 @@ trong CI. Điểm cần chú ý:
 
 | Rủi ro | Mức | Việc cần làm | Người | Hạn |
 |---|---|---|---|---|
-| ONLYOFFICE 8.3.3 nằm trong dải ảnh hưởng CVE-2026-110385 (8.7, chạy lệnh khi có JWT hợp lệ) và CVE-2026-110652 (SSRF khi tắt JWT; compose bật JWT). Chưa rõ CVE-2026-113631, 113630 có ảnh hưởng 8.3.3 không | Cao khi bật profile `office` | Nâng lên `10.0.0.1`, chạy thật mở/sửa/lưu và chế độ chỉ xem ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)). Tạm thời không bật `office` trên máy công khai (SECURITY.md) | Dking2007 | trước 0.5.0 |
+| ONLYOFFICE 8.3.3 trong bản 0.5.0 có CVE-2026-110385, CVE-2026-110652 | Đã xử lý trên `main` | Nâng lên `10.0.0.1`, chạy thật 29/11: tạo, sửa, lưu (phiên bản 2), mở lại ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)); phát hành ở 0.5.1 | Dking2007 | 0.5.1 |
 | Chưa phát hành 0.5.0 | Đã xử lý | `v0.5.0` phát hành 29/11/2026; Bản mở rộng `v1.0.0` cùng ngày, `requirements.txt` theo tag | Dking2007 | xong |
 | Ba lỗi nhỏ trong Core từ review #47 | Thấp | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) | Mai1174 | 05/12 |
 | Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |

@@ -428,7 +428,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Giao diện | TanStack Vue Query · Vue Flow | 5.66.0 · 1.48.2 | MIT | Gọi API có cache; canvas quy trình | thư viện npm |
 | Giao diện | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | Xem PDF; icon | thư viện npm |
 | Giao diện | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Phông chữ, tự phục vụ | thư viện npm |
-| Tài liệu | ONLYOFFICE Docs | 8.3.3 | AGPL-3.0-only | Sửa tệp Office | tùy chọn, mặc định tắt, dịch vụ riêng |
+| Tài liệu | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Sửa tệp Office | tùy chọn, mặc định tắt, dịch vụ riêng |
 | Tài liệu | pypdf | 6.20.1 | BSD-3-Clause | Đọc chữ trong PDF | thư viện pip |
 | An ninh | ClamAV | 1.4.3 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
@@ -605,8 +605,7 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 - **AI cần dịch vụ bên ngoài** (Claude, OpenAI, Gemini, DeepSeek) hoặc máy chủ AI riêng (Ollama, vLLM) do tổ chức
   cấu hình. Đã kiểm bằng dịch vụ giả và một lần chạy thật với Ollama (31/10/2026); chưa thử với Claude, OpenAI,
   Gemini thật.
-- **Lỗi đã biết, chưa sửa ở 0.5.0:** ONLYOFFICE `8.3.3` có CVE, chưa nâng lên 10.0.0 ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57); không bật profile
-  `office` trên máy công khai); hai số đo đầu tiên cùng lúc của một thiết bị mới có thể tạo hai bản sao số ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50));
+- **Lỗi đã biết còn mở:** hai số đo đầu tiên cùng lúc của một thiết bị mới có thể tạo hai bản sao số ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50));
   lần xuất hồ dữ liệu có thể sót dòng trùng mốc thời gian ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)); số đo MQTT gửi lại vẫn tăng phiên bản
   ([#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52)); plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)).
 - Nhắn tin và thông báo cập nhật bằng polling, chưa có WebSocket; công việc chưa có Gantt hay lịch tháng; luồng tự

@@ -22,7 +22,7 @@ pháp lý hoặc xác nhận đã hoàn tất license/security audit**.
 | RustFS | 1.0.3 | S3-compatible object storage | [Apache-2.0](https://github.com/rustfs/rustfs#license) | S3 API compatibility, image provenance |
 | Nginx | 1.28.0-alpine | Gateway/static host | [BSD-like](https://nginx.org/LICENSE) | OS dependencies and notices |
 | Alpine | 3.21.3 | One-shot realm file permissions helper | [Alpine package licenses](https://www.alpinelinux.org/about/) | Package inventory |
-| ONLYOFFICE Docs | documentserver:8.3.3 | Optional separate Document Server | [License FAQ](https://www.onlyoffice.com/license-faq), [source license](https://github.com/ONLYOFFICE/DocumentServer/blob/master/LICENSE.txt) | Community AGPL-3.0, logo/legal notices, edition/concurrency, fonts |
+| ONLYOFFICE Docs | documentserver:10.0.0.1 | Optional separate Document Server | [License FAQ](https://www.onlyoffice.com/license-faq), [source license](https://github.com/ONLYOFFICE/DocumentServer/blob/master/LICENSE.txt) | Community AGPL-3.0, logo/legal notices, edition/concurrency, fonts |
 
 Tags are pinned, not immutable digests. Before shipping, resolve and record image
 digests, verify registry availability and platform architecture, update supported

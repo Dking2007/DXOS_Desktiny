@@ -22,7 +22,7 @@ Hướng dẫn hai đường: **Docker Compose** (chạy được toàn bộ n�
 
 Image được dùng cố định phiên bản, không dùng `latest`: PostgreSQL `17.5-alpine`,
 Keycloak `26.2.5`, RustFS `1.0.3`, Valkey `8.1.1-alpine`,
-Nginx `1.28.0-alpine`, ONLYOFFICE `8.3.3`, Python `3.13.5-slim`, Node `22.17.0-alpine`.
+Nginx `1.28.0-alpine`, ONLYOFFICE `10.0.0.1`, Python `3.13.5-slim`, Node `22.17.0-alpine`.
 
 Gateway chỉ bind `127.0.0.1:8080` nên **không** phơi ra mạng LAN theo mặc định. DB và
 RustFS không publish cổng host.
