@@ -3,4 +3,4 @@
 """Workspace-owned business services; Core is accessed only through HTTP."""
 
 # The one place the platform version is written; scripts/check_version.py keeps every other copy in step.
-__version__ = "0.5.1"
+__version__ = "0.6.0"

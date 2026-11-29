@@ -104,7 +104,7 @@ và dữ liệu đã lưu (migration). Xóa thao tác, bỏ thuộc tính hoặc
 thích. Tăng MAJOR thì MINOR và PATCH về 0; tăng MINOR thì PATCH về 0. Chỉ đặt tag dạng `vX.Y.Z` cho bản phát hành;
 mốc sao lưu dùng nhánh, không dùng tag.
 
-Phiên bản kế tiếp là **0.5.0**. Nền tảng còn ở dãy 0.x: thay đổi phá tương thích tăng MINOR, `1.0.0` để dành cho lúc
+Bản phát hành mới nhất ghi ở đầu README; thay đổi chờ phát hành nằm ở mục `[Unreleased]` của CHANGELOG. Nền tảng còn ở dãy 0.x: thay đổi phá tương thích tăng MINOR, `1.0.0` để dành cho lúc
 tuyên bố API ổn định. Không gắn lại (re-tag) hay xóa một tag đã đẩy, và không lùi số phiên bản; nếu bản phát hành có
 lỗi thì sửa và phát hành số mới. Ngoại lệ duy nhất là lần đánh lại số ngày 28/11/2026 (bảng đối chiếu ở CHANGELOG).
 
