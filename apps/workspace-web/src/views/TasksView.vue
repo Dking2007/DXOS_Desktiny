@@ -5,10 +5,8 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
-  AlarmClock,
   ChevronRight,
   List,
-  ListChecks,
   Plus,
   Search,
   StickyNote,
@@ -46,8 +44,16 @@ watch(
   { immediate: true },
 )
 const tabs = computed(() => [
-  { value: 'mine' as const, label: 'Việc của tôi', count: counts.value?.tasks ?? 0 },
-  { value: 'review' as const, label: 'Chờ tôi nghiệm thu', count: counts.value?.tasks_to_review ?? 0 },
+  {
+    value: 'mine' as const,
+    label: 'Việc của tôi',
+    count: counts.value?.tasks ?? 0,
+  },
+  {
+    value: 'review' as const,
+    label: 'Chờ tôi nghiệm thu',
+    count: counts.value?.tasks_to_review ?? 0,
+  },
   { value: 'created' as const, label: 'Tôi đã giao', count: 0 },
   { value: 'watching' as const, label: 'Đang theo dõi', count: 0 },
   { value: 'managed' as const, label: 'Tôi điều phối', count: 0 },
@@ -60,15 +66,16 @@ function pick(value: Scope) {
 const status = ref(String(route.query.status ?? ''))
 const overdueOnly = ref(route.query.overdue === 'true')
 const search = ref('')
-// Sheets of paper by default; each person's own choice of view is remembered on this browser.
+// A list by default, grouped by deadline: many tasks are scanned, not browsed. Sheets of paper stay one click
+// away; each person's own choice of view is remembered on this browser.
 type View = 'paper' | 'list'
 const VIEW_KEY = 'dx-tasks-view'
 function storedView(): View {
   try {
     const saved = window.localStorage.getItem(VIEW_KEY)
-    return saved === 'list' ? 'list' : 'paper'
+    return saved === 'paper' ? 'paper' : 'list'
   } catch {
-    return 'paper'
+    return 'list'
   }
 }
 const view = ref<View>(storedView())
@@ -88,7 +95,9 @@ watch(
   },
 )
 watch([scope, status, search, overdueOnly], () => (cursor.value = null))
-const filtered = computed(() => !!status.value || !!search.value || overdueOnly.value)
+const filtered = computed(
+  () => !!status.value || !!search.value || overdueOnly.value,
+)
 function clearFilters() {
   status.value = ''
   search.value = ''
@@ -116,6 +125,38 @@ const tasks = useQuery({
     ),
 })
 const items = computed(() => tasks.data.value?.items ?? [])
+const DONE = new Set(['completed', 'cancelled']) // as the server's FINAL
+/** The page's tasks by when they are due, most pressing first. Finished ones go last whatever their date. */
+const groups = computed(() => {
+  const now = new Date()
+  const endOfDay = new Date(now)
+  endOfDay.setHours(23, 59, 59, 999)
+  const inAWeek = new Date(endOfDay.getTime() + 6 * 86_400_000)
+  const buckets: { key: string; label: string; items: typeof items.value }[] = [
+    { key: 'overdue', label: 'Quá hạn', items: [] },
+    { key: 'today', label: 'Hạn hôm nay', items: [] },
+    { key: 'week', label: 'Trong 7 ngày tới', items: [] },
+    { key: 'later', label: 'Sau đó', items: [] },
+    { key: 'none', label: 'Không đặt hạn', items: [] },
+    { key: 'done', label: 'Đã xong', items: [] },
+  ]
+  for (const task of items.value) {
+    const due = task.due_at ? new Date(task.due_at) : null
+    const index = DONE.has(task.status)
+      ? 5
+      : task.overdue
+        ? 0
+        : !due
+          ? 4
+          : due <= endOfDay
+            ? 1
+            : due <= inAWeek
+              ? 2
+              : 3
+    buckets[index]!.items.push(task)
+  }
+  return buckets.filter((bucket) => bucket.items.length)
+})
 const statuses: { status: TaskStatus; label: string }[] = [
   { status: 'assigned', label: 'Chờ tiếp nhận' },
   { status: 'accepted', label: 'Đã tiếp nhận' },
@@ -125,7 +166,12 @@ const statuses: { status: TaskStatus; label: string }[] = [
   { status: 'submitted', label: 'Chờ nghiệm thu' },
   { status: 'completed', label: 'Hoàn tất' },
 ]
-const priorityLabel = { low: 'Thấp', normal: 'Bình thường', high: 'Cao', urgent: 'Khẩn' }
+const priorityLabel = {
+  low: 'Thấp',
+  normal: 'Bình thường',
+  high: 'Cao',
+  urgent: 'Khẩn',
+}
 async function created(task: Task) {
   showCreate.value = false
   await queryClient.invalidateQueries({ queryKey: ['tasks'] })
@@ -149,22 +195,35 @@ function closeCreate() {
     <div class="toolbar">
       <div class="tabs">
         <button
-          v-for="tab in tabs.filter((t) => t.value !== 'review' || t.count || scope === 'review')"
+          v-for="tab in tabs.filter(
+            (t) => t.value !== 'review' || t.count || scope === 'review',
+          )"
           :key="tab.value"
           class="tab"
           :class="{ active: scope === tab.value }"
           @click="pick(tab.value)"
         >
-          {{ tab.label }}<span v-if="tab.count" class="tab-count">{{ tab.count }}</span>
+          {{ tab.label
+          }}<span v-if="tab.count" class="tab-count">{{ tab.count }}</span>
         </button>
       </div>
       <div class="inline-actions">
-        <select v-model="status" aria-label="Lọc trạng thái" class="compact-select">
+        <select
+          v-model="status"
+          aria-label="Lọc trạng thái"
+          class="compact-select"
+        >
           <option value="">Mọi trạng thái</option>
-          <option value="assigned,accepted,in_progress,blocked,returned,submitted">
+          <option
+            value="assigned,accepted,in_progress,blocked,returned,submitted"
+          >
             Đang mở
           </option>
-          <option v-for="item in statuses" :key="item.status" :value="item.status">
+          <option
+            v-for="item in statuses"
+            :key="item.status"
+            :value="item.status"
+          >
             {{ item.label }}
           </option>
           <option value="draft">Bản nháp</option>
@@ -220,66 +279,96 @@ function closeCreate() {
           : 'Công việc được giao cho bạn hoặc đơn vị bạn điều phối sẽ xuất hiện tại đây.'
       "
       @retry="tasks.refetch()"
-      ><button v-if="filtered" class="button small secondary" @click="clearFilters">
+      ><button
+        v-if="filtered"
+        class="button small secondary"
+        @click="clearFilters"
+      >
         Xóa bộ lọc</button
-      ><button v-else-if="canCreate" class="button small" @click="showCreate = true">
+      ><button
+        v-else-if="canCreate"
+        class="button small"
+        @click="showCreate = true"
+      >
         <Plus :size="16" />Giao việc
       </button></StatePanel
     >
     <div v-if="items.length && view === 'paper'" class="paper-board">
       <TaskPaper v-for="task in items" :key="task.id" :task="task" />
     </div>
-    <div v-if="items.length && view === 'list'" class="table-wrap">
+    <div v-if="items.length && view === 'list'" class="table-wrap task-table">
       <table>
         <thead>
           <tr>
-            <th>Công việc</th>
-            <th>Người nhận</th>
-            <th>Hạn</th>
-            <th>Ưu tiên</th>
-            <th>Trạng thái</th>
+            <th class="col-task">Công việc</th>
+            <th class="col-person">Người nhận</th>
+            <th class="col-due">Hạn</th>
+            <th class="col-priority">Ưu tiên</th>
+            <th class="col-status">Trạng thái</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="task in items" :key="task.id">
-            <td>
-              <div class="primary-cell">
-                <span class="file-icon"><ListChecks :size="19" /></span>
-                <div>
-                  <RouterLink :to="`/tasks/${task.id}`" class="row-link task-title" :title="task.title">{{
-                    task.title
-                  }}</RouterLink
-                  ><small
-                    >Giao bởi {{ task.creator_name
-                    }}<template v-if="task.checklist_total">
-                      · {{ task.checklist_done }}/{{ task.checklist_total }} mục</template
-                    ></small
-                  >
-                </div>
-              </div>
-            </td>
-            <td>
-              {{ task.assignee_name || task.department_name || '—' }}
-              <small v-if="!task.assignee_id && task.department_id" class="muted"
-                >(chờ phân công)</small
+        <tbody v-for="group in groups" :key="group.key">
+          <tr class="group-row" :class="group.key">
+            <th colspan="5" scope="rowgroup">
+              {{ group.label
+              }}<span class="group-count">{{ group.items.length }}</span>
+            </th>
+          </tr>
+          <tr
+            v-for="task in group.items"
+            :key="task.id"
+            :class="{ overdue: task.overdue }"
+          >
+            <td class="col-task">
+              <RouterLink
+                :to="`/tasks/${task.id}`"
+                class="row-link task-title"
+                :title="task.title"
+                >{{ task.title }}</RouterLink
+              ><small class="row-sub"
+                >Giao bởi {{ task.creator_name
+                }}<template v-if="task.checklist_total">
+                  · {{ task.checklist_done }}/{{
+                    task.checklist_total
+                  }}
+                  mục</template
+                ></small
               >
             </td>
-            <td class="nowrap" :class="task.overdue ? 'overdue-text' : 'muted'">
-              <AlarmClock v-if="task.overdue" :size="14" />
+            <td class="col-person">
+              <span class="cell-line">{{
+                task.assignee_name || task.department_name || '—'
+              }}</span>
+              <small
+                v-if="!task.assignee_id && task.department_id"
+                class="row-sub"
+                >chờ phân công</small
+              >
+            </td>
+            <td
+              class="nowrap col-due"
+              :class="task.overdue ? 'overdue-text' : 'muted'"
+            >
               {{ task.due_at ? formatDate(task.due_at, true) : '—' }}
             </td>
-            <td>
+            <td class="col-priority">
               <span class="priority" :class="`priority-${task.priority}`">{{
                 priorityLabel[task.priority]
               }}</span>
             </td>
-            <td><StatusBadge kind="task" :status="task.status" /></td>
+            <td class="col-status">
+              <StatusBadge kind="task" :status="task.status" />
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
     <div v-if="tasks.data.value?.has_more || cursor" class="pagination">
-      <button class="button secondary small" :disabled="!cursor" @click="cursor = null">
+      <button
+        class="button secondary small"
+        :disabled="!cursor"
+        @click="cursor = null"
+      >
         Về đầu</button
       ><button
         class="button secondary small"
@@ -290,7 +379,11 @@ function closeCreate() {
       </button>
     </div>
   </section>
-  <TaskCreateDialog v-if="showCreate && canCreate" @close="closeCreate" @created="created" />
+  <TaskCreateDialog
+    v-if="showCreate && canCreate"
+    @close="closeCreate"
+    @created="created"
+  />
 </template>
 <style scoped>
 /* A cork-board of sheets: enough room around each one for its tilt and its tape. */
@@ -301,7 +394,10 @@ function closeCreate() {
   padding: 30px var(--space-6, 24px) 28px;
   border-top: 1px solid var(--border);
   background-color: var(--surface-2);
-  background-image: radial-gradient(color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--border) 70%, transparent) 1px,
+    transparent 1px
+  );
   background-size: 16px 16px;
   border-radius: 0 0 8px 8px;
 }
@@ -310,13 +406,69 @@ function closeCreate() {
   min-height: 36px;
   gap: 8px;
 }
-.task-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+.task-table table {
+  table-layout: fixed;
+  min-width: 760px;
+}
+.task-table td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  font-size: 14px;
+  vertical-align: top;
+}
+.task-table tbody tr:not(.group-row):hover {
+  background: var(--surface-2);
+}
+.task-table tr.overdue td:first-child {
+  box-shadow: inset 3px 0 0 var(--red-ink);
+}
+.group-row th {
+  padding: 8px 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+}
+.group-row.overdue th {
+  color: var(--red-ink);
+}
+.group-count {
+  margin-left: 8px;
+  font-weight: 500;
+}
+.col-person {
+  width: 180px;
+}
+.col-due {
+  width: 150px;
+}
+.col-priority {
+  width: 110px;
+}
+.col-status {
+  width: 140px;
+}
+.task-title,
+.cell-line {
+  display: block;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-title {
+  font-weight: 600;
+}
+.row-sub {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .nowrap {
   white-space: nowrap;
