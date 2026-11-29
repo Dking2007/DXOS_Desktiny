@@ -81,6 +81,8 @@ Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
 - README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, mẫu issue trình bày lại; README có sơ đồ động.
 
 ### Fixed
+- Khung Thông báo: hàng nút lọc (Tất cả, Chưa đọc, Phê duyệt…) không còn bị danh sách dài đè mất nửa dưới và sinh
+  thanh cuộn thừa; danh sách cuộn riêng phần còn lại.
 - Quy trình: hồ sơ không còn kẹt “Đang xử lý” khi nhánh hết bước mà không có bước Kết thúc (B1); người được giao gửi
   được hồ sơ do luồng tự động tạo (trước lỗi 404); hồ sơ dừng vì bước lỗi thì người tạo thu hồi được.
 - PostgreSQL: index duy nhất `ux_audit_logs_application_seq` (do migration `core_0003` tạo) nay có trong model, nên
