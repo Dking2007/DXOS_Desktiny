@@ -103,7 +103,9 @@ python scripts/check_version.py                  # số phiên bản khớp mọ
   sạch, ghi từng lệnh và kết quả.
 - Release: mở <https://github.com/Dking2007/DXOS_Desktiny/releases>, bản mới nhất có `.tar.gz`, `SHA256SUMS`; tải về
   chạy `sha256sum -c SHA256SUMS`.
-- Bản trực tuyến: `curl -s -o /dev/null -w '%{http_code}' https://desktiny.cloud/health` trả `200`.
+- Bản trực tuyến: `curl -s -o /dev/null -w '%{http_code}' https://desktiny.cloud/identity/realms/dx/.well-known/openid-configuration`
+  trả `200` (chỉ chứng minh Keycloak sống; `/health` do trang web trả nên API chết vẫn báo `200`). Đăng nhập
+  `staff` rồi mở *Hồ sơ* để chắc API chạy.
 
 ## 5. Kho Bản mở rộng (Mai1174 và Raphael-Fug)
 

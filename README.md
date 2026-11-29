@@ -18,7 +18,7 @@ Tiếng Việt | [English](README_EN.md)
   <a href="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases/latest"><img alt="Phiên bản" src="https://img.shields.io/github/v/release/Dking2007/DXOS_Desktiny?label=phi%C3%AAn%20b%E1%BA%A3n"></a>
   <a href="https://api.reuse.software/info/github.com/Dking2007/DXOS_Desktiny"><img alt="REUSE" src="https://api.reuse.software/badge/github.com/Dking2007/DXOS_Desktiny"></a>
-  <a href="https://desktiny.cloud/"><img alt="Bản chạy trực tuyến desktiny.cloud" src="https://img.shields.io/website?url=https%3A%2F%2Fdesktiny.cloud%2Fhealth&label=desktiny.cloud&up_message=%C4%91ang%20ch%E1%BA%A1y&down_message=t%E1%BA%A1m%20d%E1%BB%ABng"></a>
+  <a href="https://desktiny.cloud/"><img alt="Bản chạy trực tuyến desktiny.cloud" src="https://img.shields.io/website?url=https%3A%2F%2Fdesktiny.cloud%2Fidentity%2Frealms%2Fdx%2F.well-known%2Fopenid-configuration&label=desktiny.cloud&up_message=%C4%91ang%20ch%E1%BA%A1y&down_message=t%E1%BA%A1m%20d%E1%BB%ABng"></a>
 </p>
 
 <p align="center">
@@ -490,6 +490,17 @@ Kịch bản demo 15 phút: [docs/demo.md](docs/demo.md).
 
 Bản chạy trực tuyến: <https://desktiny.cloud/>. Chạy trên máy: [Dùng thử nhanh](#dùng-thử-nhanh); kịch bản trình diễn
 15 phút: [docs/demo.md](docs/demo.md).
+
+**Tài khoản:** ban giám khảo dùng `staff` (nhân viên), `manager` (trưởng phòng), `director` (lãnh đạo, xem Báo cáo).
+Mật khẩu gửi kèm bài nộp, không ghi trong kho. Bản trực tuyến có mật khẩu riêng, khác mọi máy phát triển.
+
+| Trên bản trực tuyến | Có | Không có (chạy trên máy trình diễn hoặc máy của bạn) |
+|---|---|---|
+| Văn phòng số | Hồ sơ, phê duyệt, công việc, kho tài liệu, nhắn tin, bảng tin; dữ liệu mẫu giả của một công ty hư cấu | Trang quản trị Keycloak (chặn từ Internet) |
+| Soạn thảo | ONLYOFFICE Document Server 10.0.0.1 (DOCX, XLSX, PPTX) | |
+| Bản mở rộng | Gói *Văn thư – điều hành* và plugin Sổ văn bản, Sổ văn bản đến, Ký số (mô phỏng), Tính hạn | Gói *Một cửa cấp xã*, *Nhân sự*, *Vận hành* |
+| Bốn nguyên lý | | `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit` (profile `ot`), quét mã độc (profile `security`) |
+| Trợ lý AI | | Mặc định tắt, kho không kèm model |
 
 <table>
   <tr>
