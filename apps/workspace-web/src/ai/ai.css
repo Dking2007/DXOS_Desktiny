@@ -2,10 +2,12 @@
 /* SPDX-FileCopyrightText: 2026 Desktiny contributors */
 /* Everything an AI produced is marked the same way: a violet edge and a sparkle, so people
    always know which text to check before relying on it. */
+/* Machine-written text is marked by one violet rule, not a tinted box: it sits among the page, not above it. */
 .ai-card {
-  border: 1px solid var(--violet-line);
-  border-radius: 14px;
-  background: var(--violet-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--violet-line);
+  border-radius: 10px;
+  background: var(--surface);
   padding: 14px 16px;
 }
 .ai-card header {

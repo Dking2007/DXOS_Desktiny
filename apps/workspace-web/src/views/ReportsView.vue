@@ -6,11 +6,16 @@ import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import {
   AlarmClock,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   CheckCheck,
   ClipboardCheck,
   Download,
   HardDrive,
   ListChecks,
+  Search,
+  Sparkles,
   Undo2,
   Workflow,
 } from 'lucide-vue-next'
@@ -37,7 +42,14 @@ interface Overview {
     completed_late: number
     late_completion_rate: number | null
     average_completion_hours: number | null
-    by_assignee: { assignee_id: string | null; display_name: string; open: number; overdue: number }[]
+    by_assignee: {
+      assignee_id: string | null
+      display_name: string
+      open: number
+      overdue: number
+      department_id?: string | null
+      department_name?: string | null
+    }[]
   }
   cases: {
     total: number
@@ -81,6 +93,46 @@ function hoursText(hours: number | null) {
 function percent(value: number | null | undefined) {
   return value === null || value === undefined ? '—' : `${Math.round(value * 100)}%`
 }
+// The per-person table can run to dozens of rows: narrow it by unit or name, sort it, show ten until asked.
+type PersonSort = 'name' | 'open' | 'overdue'
+const personDept = ref('')
+const personQuery = ref('')
+const personSort = ref<PersonSort>('overdue')
+const personDesc = ref(true)
+const showAllPeople = ref(false)
+const PEOPLE_SHOWN = 10
+const personDepts = computed(() => {
+  const seen = new Map<string, string>()
+  for (const row of data.value?.tasks.by_assignee ?? [])
+    if (row.department_id && row.department_name) seen.set(row.department_id, row.department_name)
+  return [...seen].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+})
+const people = computed(() => {
+  const words = personQuery.value.trim().toLocaleLowerCase('vi')
+  const rows = (data.value?.tasks.by_assignee ?? []).filter(
+    (row) =>
+      (!personDept.value || row.department_id === personDept.value) &&
+      (!words || row.display_name.toLocaleLowerCase('vi').includes(words)),
+  )
+  const sign = personDesc.value ? -1 : 1
+  return [...rows].sort((a, b) =>
+    personSort.value === 'name'
+      ? sign * a.display_name.localeCompare(b.display_name, 'vi')
+      : sign * (a[personSort.value] - b[personSort.value]) || b.overdue - a.overdue || b.open - a.open,
+  )
+})
+const peopleShown = computed(() => (showAllPeople.value ? people.value : people.value.slice(0, PEOPLE_SHOWN)))
+function sortPeople(key: PersonSort) {
+  if (personSort.value === key) personDesc.value = !personDesc.value
+  else {
+    personSort.value = key
+    personDesc.value = key !== 'name'
+  }
+}
+function ariaSort(key: PersonSort) {
+  return personSort.value === key ? (personDesc.value ? 'descending' : 'ascending') : 'none'
+}
+const showNarrative = ref(false)
 function bars(record: Record<string, number>) {
   const max = Math.max(1, ...Object.values(record))
   return Object.entries(record)
@@ -126,10 +178,21 @@ function bars(record: Record<string, number>) {
     />
   </section>
   <template v-if="data">
-    <p class="muted report-asof">
-      {{ SCOPE_LABEL[scope] }} · {{ PERIOD_LABEL[days] }} · số liệu lúc {{ formatDate(data.as_of, true) }}
-    </p>
-    <NarrativeCard v-if="ai.on('report_narrative')" :days="days" :scope="scope" />
+    <div class="report-asof-row">
+      <p class="muted report-asof">
+        {{ SCOPE_LABEL[scope] }} · {{ PERIOD_LABEL[days] }} · số liệu lúc {{ formatDate(data.as_of, true) }}
+      </p>
+      <button
+        v-if="ai.on('report_narrative')"
+        type="button"
+        class="button ghost small"
+        :aria-expanded="showNarrative"
+        @click="showNarrative = !showNarrative"
+      >
+        <Sparkles :size="14" />{{ showNarrative ? 'Ẩn nhận xét' : 'Nhận xét bằng AI' }}
+      </button>
+    </div>
+    <NarrativeCard v-if="showNarrative && ai.on('report_narrative')" :days="days" :scope="scope" />
     <div class="stat-grid">
       <RouterLink to="/tasks?scope=all&status=assigned,accepted,in_progress,blocked,returned,submitted" class="stat-tile">
         <span class="stat-icon"><ListChecks :size="21" /></span>
@@ -178,22 +241,69 @@ function bars(record: Record<string, number>) {
         </section>
         <section class="card">
           <header class="card-header">
-            <h2>Việc đang mở theo người</h2>
+            <h2>Việc đang mở theo người <span class="muted">({{ data.tasks.by_assignee.length }})</span></h2>
           </header>
-          <div v-if="data.tasks.by_assignee.length" class="table-wrap">
-            <table>
+          <div v-if="data.tasks.by_assignee.length > 5" class="people-tools">
+            <label class="search-box"
+              ><Search :size="15" /><input v-model="personQuery" type="search" placeholder="Tìm người…" aria-label="Tìm người"
+            /></label>
+            <select v-if="personDepts.length > 1" v-model="personDept" aria-label="Phòng" class="compact-select">
+              <option value="">Mọi phòng</option>
+              <option v-for="dept in personDepts" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
+            </select>
+          </div>
+          <div v-if="people.length" class="table-wrap">
+            <table class="people-table">
               <thead>
-                <tr><th>Người phụ trách</th><th class="num">Đang mở</th><th class="num">Quá hạn</th></tr>
+                <tr>
+                  <th :aria-sort="ariaSort('name')">
+                    <button type="button" class="sort-head" @click="sortPeople('name')">
+                      Người phụ trách<component
+                        :is="personSort !== 'name' ? ArrowUpDown : personDesc ? ArrowDown : ArrowUp"
+                        :size="13"
+                      />
+                    </button>
+                  </th>
+                  <th class="num" :aria-sort="ariaSort('open')">
+                    <button type="button" class="sort-head" @click="sortPeople('open')">
+                      Đang mở<component
+                        :is="personSort !== 'open' ? ArrowUpDown : personDesc ? ArrowDown : ArrowUp"
+                        :size="13"
+                      />
+                    </button>
+                  </th>
+                  <th class="num" :aria-sort="ariaSort('overdue')">
+                    <button type="button" class="sort-head" @click="sortPeople('overdue')">
+                      Quá hạn<component
+                        :is="personSort !== 'overdue' ? ArrowUpDown : personDesc ? ArrowDown : ArrowUp"
+                        :size="13"
+                      />
+                    </button>
+                  </th>
+                </tr>
               </thead>
               <tbody>
-                <tr v-for="row in data.tasks.by_assignee" :key="row.assignee_id ?? 'none'">
-                  <td>{{ row.display_name }}</td>
+                <tr v-for="row in peopleShown" :key="row.assignee_id ?? 'none'">
+                  <td>
+                    {{ row.display_name
+                    }}<small v-if="row.department_name && !personDept" class="person-dept">{{ row.department_name }}</small>
+                  </td>
                   <td class="num">{{ row.open }}</td>
                   <td class="num" :class="{ 'overdue-text': row.overdue }">{{ row.overdue }}</td>
                 </tr>
               </tbody>
             </table>
+            <button
+              v-if="people.length > PEOPLE_SHOWN"
+              type="button"
+              class="show-more"
+              :aria-expanded="showAllPeople"
+              @click="showAllPeople = !showAllPeople"
+            >
+              {{ showAllPeople ? 'Thu gọn' : `Xem cả ${people.length} người` }}
+            </button>
           </div>
+          <p v-else-if="data.tasks.by_assignee.length" class="card-body muted">Không có ai khớp bộ lọc.</p>
           <p v-else class="card-body muted">Không có việc đang mở.</p>
         </section>
       </div>
@@ -298,5 +408,65 @@ function bars(record: Record<string, number>) {
 }
 .department-card {
   margin-top: 24px;
+}
+.report-asof-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.people-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--space-5, 20px) 12px;
+}
+.people-tools .search-box {
+  flex: 1;
+  min-width: 160px;
+  height: 34px;
+}
+.sort-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.sort-head:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+.num .sort-head {
+  justify-content: flex-end;
+}
+.person-dept {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.show-more {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--teal-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.show-more:hover {
+  background: var(--surface-2);
 }
 </style>

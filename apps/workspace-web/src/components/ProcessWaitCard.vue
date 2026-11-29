@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '../api'
@@ -28,11 +28,20 @@ const maxWait = computed(() =>
     ...(metrics.data.value?.steps.map((step) => step.average_wait_hours ?? 0) ?? []),
   ),
 )
+// Busiest steps first, five at a time: a long process should not push the rest of the report off screen.
+const STEPS_SHOWN = 5
+const showAll = ref(false)
+const ranked = computed(() =>
+  [...(metrics.data.value?.steps ?? [])].sort(
+    (a, b) => b.overdue - a.overdue || b.waiting - a.waiting || (b.average_wait_hours ?? 0) - (a.average_wait_hours ?? 0),
+  ),
+)
+const steps = computed(() => (showAll.value ? ranked.value : ranked.value.slice(0, STEPS_SHOWN)))
 </script>
 <template>
   <section class="card wait-card">
     <header class="card-header">
-      <div><span class="eyebrow">CẢI TIẾN QUY TRÌNH</span><h2>Hồ sơ đang chờ lâu ở bước nào?</h2></div>
+      <div><span class="eyebrow">Cải tiến quy trình</span><h2>Hồ sơ đang chờ lâu ở bước nào?</h2></div>
     </header>
     <div class="card-body">
       <StatePanel :loading="metrics.isPending.value" :error="metrics.error.value"
@@ -40,7 +49,7 @@ const maxWait = computed(() =>
         @retry="metrics.refetch()" />
       <template v-if="metrics.data.value?.sample_size">
         <p class="muted wait-intro">Tính trên {{ metrics.data.value.sample_size }} lượt duyệt · {{ metrics.data.value.overdue_cases }} hồ sơ quá hạn · {{ metrics.data.value.returns }} lần trả lại<span v-if="metrics.data.value.truncated"> · chỉ lấy 2.000 lượt gần nhất</span></p>
-        <div v-for="step in metrics.data.value.steps" :key="`${step.package_version_id}:${step.step}`" class="metric-row">
+        <div v-for="step in steps" :key="`${step.package_version_id}:${step.step}`" class="metric-row">
           <div><strong>{{ step.step }}</strong><small>{{ step.count }} lượt · {{ step.waiting }} đang chờ<span v-if="step.overdue" class="overdue-text"> · {{ step.overdue }} quá hạn</span></small>
             <div v-if="step.case_ids.length" class="metric-cases"><RouterLink v-for="(caseId, n) in step.case_ids" :key="caseId" :to="`/cases/${caseId}`">Hồ sơ {{ n + 1 }}</RouterLink></div>
           </div>
@@ -49,6 +58,9 @@ const maxWait = computed(() =>
             <span class="metric-bar-label">Chờ trung bình {{ step.average_wait_hours === null ? 'chưa có' : `${step.average_wait_hours} giờ` }}</span>
           </div>
         </div>
+        <button v-if="ranked.length > STEPS_SHOWN" type="button" class="steps-more" :aria-expanded="showAll" @click="showAll = !showAll">
+          {{ showAll ? 'Thu gọn' : `Xem cả ${ranked.length} bước` }}
+        </button>
         <div v-if="metrics.data.value.suggestions.length" class="notice wait-suggestions">
           <strong>Điểm cần kiểm tra</strong>
           <p v-for="suggestion in metrics.data.value.suggestions" :key="`${suggestion.kind}:${suggestion.step}`">{{ suggestion.step ? `${suggestion.step}: ` : '' }}{{ suggestion.message }}</p>
@@ -58,6 +70,15 @@ const maxWait = computed(() =>
   </section>
 </template>
 <style scoped>
+.steps-more {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--teal-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
 .wait-card {
   margin-top: 24px;
 }
