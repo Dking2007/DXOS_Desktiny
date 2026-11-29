@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 import json
+from datetime import datetime
 
 import duckdb
 import pytest
@@ -148,3 +149,56 @@ def test_only_the_device_application_can_write_readings(setup):
     assert client.post("/core/v1/ot/readings", json={"device": "d1", "readings": {"t": 1}}).status_code == 403
     who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
     assert client.post("/core/v1/ot/readings", json={"device": "Bad Id", "readings": {"t": 1}}).status_code == 422
+
+
+def test_rows_at_or_before_the_watermark_are_not_lost(setup):
+    """#51: an export must not skip (a) a row stamped exactly at the last watermark, or (b) a row committed after the
+    export but stamped earlier (its transaction began before). Nothing may be exported twice either."""
+    from datetime import timedelta
+
+    from dx_core.audit_chain import append
+
+    client, engine, settings, _, root = setup
+    make_history(client, 2)
+    first = client.post("/core/v1/lake/exports").json()
+    mark = datetime.fromisoformat(
+        next(e for e in client.get("/core/v1/lineage").json()["runs"] if e["job"] == "lake.export.audit_logs")
+        ["facets"]["desktiny_watermark"]
+    )
+
+    def late_row(action, created_at):
+        with Session(engine) as db:
+            append(db, Audit(application="workspace", actor="bob", action=action, resource_id="r", detail={},
+                             created_at=created_at))
+            db.commit()
+
+    late_row("same-moment", mark)                          # (a)
+    late_row("began-earlier", mark - timedelta(seconds=40))  # (b)
+    second = client.post("/core/v1/lake/exports").json()
+    assert second["run_id"] and first["run_id"]
+
+    paths = [root / settings.s3_lake_bucket / k for k in
+             sorted(f["key"] for e in (first, second) for f in e["files"] if f["dataset"] == "audit_logs")]
+    rows = duckdb.sql("SELECT id, action FROM read_parquet([" + ", ".join(f"'{p}'" for p in paths) + "])").fetchall()
+    actions = [a for _, a in rows]
+    assert "same-moment" in actions and "began-earlier" in actions
+    assert len({i for i, _ in rows}) == len(rows)  # no row exported twice
+
+
+def test_first_export_after_upgrading_does_not_repeat_rows(setup):
+    """An export written before #51 has no record of the rows near its mark; the first export after upgrading must
+    not read back over them (that would export them twice)."""
+    from dx_core.models import LineageEvent
+
+    client, engine, settings, _, root = setup
+    make_history(client, 3)
+    client.post("/core/v1/lake/exports")
+    with Session(engine) as db:  # make the last export look like one written by v0.5.1
+        for event in db.scalars(select(LineageEvent)):
+            event.facets = {k: v for k, v in event.facets.items() if k != "desktiny_recent"}
+        db.commit()
+    make_history(client, 1)
+    client.post("/core/v1/lake/exports")
+    paths = [str(p) for p in (root / settings.s3_lake_bucket / "audit_logs").rglob("*.parquet")]
+    n, distinct = duckdb.sql("SELECT count(*), count(DISTINCT id) FROM read_parquet([" + ", ".join(f"'{p}'" for p in paths) + "])").fetchone()
+    assert n == distinct == 5  # 3 schemas + lake.exported + 1 schema, each once
