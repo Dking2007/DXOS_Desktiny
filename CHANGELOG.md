@@ -63,6 +63,10 @@ Chi tiết từng mục: [docs/changes/0.5.0.md](docs/changes/0.5.0.md).
   người có tìm kiếm; trình thiết kế quy trình có sao chép, dán, hoàn tác, tự sắp xếp.
 
 ### Changed
+- Tài liệu: README có link bản chạy trực tuyến <https://desktiny.cloud/>; mục đóng góp ngược ghi ONLYOFFICE đã merge
+  plugin `vn-document-format` (PR #730, 07/11) và PR của từng thành viên; `SELF_REVIEW.md` rà lại trên `main`, thêm
+  kịch bản và mẫu tự rà cho thành viên (`docs/tu-ra-soat/`); `SECURITY.md` ghi CVE của ONLYOFFICE 8.3.3 (#57).
+- `plugins/vn-document-format`: thêm `translations/langs.json` cho khớp bản ONLYOFFICE đã merge.
 - Logo mới “Văn bản đã duyệt” và favicon cho Workspace, Console (`design-system/desktiny/logo/`).
 - Core chạy riêng (`--profile core`) không còn giao diện; Core admin chuyển sang profile `console`.
 - Gói giao diện có màu riêng thì menu, nút trợ lý và trang đăng nhập theo màu gói; trang đăng nhập mặc định có khung.

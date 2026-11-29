@@ -1,6 +1,6 @@
 # Submitting `vn-document-format` to the ONLYOFFICE marketplace
 
-Status on 2026-10-30: **submitted** as [PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730), waiting for review. The steps below record how it was prepared.
+Status on 2026-11-29: **merged** on 2026-11-07 as [PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730) (submitted 2026-10-30; `translations/langs.json` added on request 2026-11-02). Follow-up ideas from the maintainers: [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56). The steps below record how it was prepared.
 The plugin is in [`plugins/vn-document-format`](../plugins/vn-document-format).
 
 Source of the process: the marketplace repository's
