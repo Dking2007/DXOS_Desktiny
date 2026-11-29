@@ -36,7 +36,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 - **ClamAV — GPL-2.0**: tùy chọn, profile `security`, container riêng; chỉ giao tiếp qua socket, không liên kết/đính kèm mã.
 - **certifi — MPL-2.0**: dùng nguyên bản, không sửa tệp.
 
-## 2. Thư viện Python (65) — nguồn: PyPI, khóa trong `requirements.lock`
+## 2. Thư viện Python (66) — nguồn: PyPI, khóa trong `requirements.lock`
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
@@ -51,6 +51,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | cffi | 2.1.1 | MIT | thư viện (pip) |
 | click | 8.5.0 | BSD-3-Clause | thư viện (pip) |
 | colorama | 0.4.6 | BSD-3-Clause | thư viện (pip) |
+| coverage | 7.17.5 | Apache-2.0 | thư viện (pip) |
 | cryptography | 46.0.2 | Apache-2.0 OR BSD-3-Clause | thư viện (pip) |
 | docstring_parser | 0.18.0 | MIT | thư viện (pip) |
 | duckdb | 1.4.1 | MIT | thư viện (pip) |

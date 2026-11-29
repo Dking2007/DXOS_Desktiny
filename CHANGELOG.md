@@ -45,6 +45,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   desktiny.cloud và lệnh kiểm trong `docs/tu-ra-soat/KICH_BAN.md` gọi `/identity/realms/dx/.well-known/openid-configuration`
   thay cho `/health` (trang web trả `/health` nên API chết vẫn báo đang chạy).
 ### Fixed
+- `requirements.lock` ghim `coverage==7.17.5` (gói con của `pytest-cov`, chỉ dùng khi chạy test, Apache-2.0); trước đây
+  không ghim nên mỗi lần cài lấy bản mới nhất. `THIRD_PARTY.md` có thêm dòng này (#71).
 - Compose đọc `COOKIE_SECURE` từ `.env` (`${COOKIE_SECURE:-false}`) như `.env.example` và `bootstrap.py` đã ghi;
   trước đây ghi cứng `"false"` nên bản triển khai HTTPS phải sửa tay `compose.yaml`.
 - Gateway giữ `X-Forwarded-Proto` do reverse proxy phía trước gửi vào (Caddy, Traefik, cân bằng tải) thay vì ghi
