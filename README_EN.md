@@ -317,6 +317,14 @@ The [Desktiny Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_pa
 packs**: each has one [interface pack](docs/packs.md) and several [plugins](docs/plugins.md). Administrators install
 the `.zip` files under **Admin › Interface packs** and **Admin › Plugins**; not a single line of Core code changes.
 
+<p align="center">
+  <img src="docs/images/mo-rong-dong.svg" width="100%" alt="Animated diagram: an administrator uploads a .zip, Workspace checks and previews it; a theme pack applies at once, packaged and connected plugins wait for permission approval and receive an install token and HMAC signing key once. At run time Workspace applies the pack's look, runs plugin pages in a sandboxed iframe, sends HMAC-signed events from its outbox and plugin_action steps to the plugin server; the plugin server calls back the plugin API with a scoped token; external systems such as devices and the citizen portal talk to the plugin server; Workspace calls Core over /core/v1/ and Core code is unchanged"><br>
+  <sub>Labels in the diagram are in Vietnamese.</sub>
+</p>
+
+<details>
+<summary>Text diagram (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
     QT["Administrator"]
@@ -345,6 +353,8 @@ flowchart TB
     SV -- "read, write within approved scope;<br/>inbound events" --> PA
     EXT --> SV
 ```
+
+</details>
 
 1. The administrator uploads the `.zip`, previews it, then **approves permissions**: only the scopes, events and
    writable fields the plugin asks for.

@@ -311,6 +311,13 @@ Repo [Desktiny Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_p
 bản gồm một [gói giao diện](docs/packs.md) và các [plugin](docs/plugins.md). Quản trị viên cài tệp `.zip` ở
 **Quản trị › Gói giao diện** và **Quản trị › Plugin**; Core không đổi một dòng mã.
 
+<p align="center">
+  <img src="docs/images/mo-rong-dong.svg" width="100%" alt="Sơ đồ động: quản trị viên tải tệp .zip, Workspace kiểm và xem trước; gói giao diện áp dụng ngay, plugin đóng gói và plugin kết nối chờ duyệt quyền, nhận token cài đặt và khóa ký HMAC một lần. Khi chạy: Workspace áp giao diện theo gói, chạy trang plugin trong khung iframe sandbox, gửi sự kiện ký HMAC từ outbox và bước plugin_action tới máy chủ plugin; máy chủ plugin gọi lại API plugin bằng token có phạm vi; hệ thống ngoài như thiết bị, cổng người dân nói chuyện với máy chủ plugin; Workspace gọi Core qua /core/v1/, Core không đổi mã">
+</p>
+
+<details>
+<summary>Sơ đồ dạng chữ (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
     QT["Quản trị viên"]
@@ -339,6 +346,8 @@ flowchart TB
     SV -- "đọc, ghi trong phạm vi đã duyệt;<br/>sự kiện gọi vào" --> PA
     EXT --> SV
 ```
+
+</details>
 
 1. Quản trị viên tải `.zip` lên, xem trước, rồi **duyệt quyền**: chỉ những phạm vi, sự kiện, trường ghi mà plugin xin.
 2. Gói giao diện và plugin đóng gói chạy ngay trong Workspace; trang của plugin luôn nằm trong khung `sandbox`.
