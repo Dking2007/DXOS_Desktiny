@@ -13,8 +13,9 @@ spec.loader.exec_module(rc)
 class FakeHost:
     """Answers git and docker compose like a host would, and records what was run."""
 
-    def __init__(self, head="aaa", tags="v0.3.0\nv0.10.0\nv0.4.0\nnot-semver", dirty="", health="healthy"):
+    def __init__(self, head="aaa", tags="v0.3.0\nv0.10.0\nv0.4.0\nnot-semver", dirty="", health="healthy", gone=()):
         self.head, self.tags, self.dirty, self.health, self.calls = head, tags, dirty, health, []
+        self.gone = set(gone)  # services whose container was deleted; `up -d` brings them back
 
     def __call__(self, cmd, check=True):
         self.calls.append(cmd)
@@ -27,6 +28,10 @@ class FakeHost:
         if cmd[:2] == ["git", "checkout"]:
             self.head = cmd[-1]
             return ""
+        if "config" in cmd:
+            return "core-api\ngateway\ncore-migrate"
+        if "up" in cmd:
+            self.gone.clear()
         if "ps" in cmd:
             return "\n".join(
                 json.dumps(row)
@@ -35,6 +40,7 @@ class FakeHost:
                     {"Service": "gateway", "State": "running", "Health": ""},
                     {"Service": "core-migrate", "State": "exited", "ExitCode": 0, "Health": ""},
                 )
+                if row["Service"] not in self.gone
             )
         return ""
 
@@ -65,6 +71,19 @@ def test_in_sync_still_brings_missing_containers_back_without_rebuilding():
     host = FakeHost(head="aaa")
     assert rc.cycle("origin/main", PROFILES, 30, run=host, log=lambda _: None) == "in_sync"
     assert host.ran("up", "-d") and not host.ran("--build")
+
+
+def test_a_deleted_container_is_brought_back_and_the_heal_is_confirmed():
+    host, said = FakeHost(head="aaa", gone={"gateway"}), []
+    assert rc.cycle("origin/main", PROFILES, 30, run=host, sleep=lambda _: None, log=said.append) == "healed"
+    assert "gateway (thiếu)" in said[0] and said[-1] == "Đã tự phục hồi, mọi container khỏe."
+    assert not host.ran("--build")
+
+
+def test_a_heal_that_does_not_come_back_healthy_is_reported():
+    host, said = FakeHost(head="aaa", health="unhealthy"), []
+    assert rc.cycle("origin/main", PROFILES, 0, run=host, sleep=lambda _: None, log=said.append) == "unhealthy"
+    assert "core-api (unhealthy)" in said[-1]
 
 
 def test_local_edits_are_never_overwritten():

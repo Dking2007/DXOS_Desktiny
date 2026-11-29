@@ -7,7 +7,8 @@ Each cycle:
   1. fetch, and resolve the target: a branch (`origin/main`) or the newest release tag (`tag:v*`);
   2. if it differs from what runs, check it out and `docker compose up -d --build`, then wait until every
      container is running and healthy; if that fails, go back to the previous commit and bring it up again;
-  3. if nothing changed, still run `docker compose up -d`: a container that crashed or was deleted comes back.
+  3. if nothing changed, still run `docker compose up -d`: a container that crashed or was deleted comes back. It then
+     waits until every container is healthy again and says what it repaired, so a heal is confirmed, not assumed.
 
     python scripts/reconcile.py --ref tag:v* --once          # one pass, e.g. from a systemd timer or cron
     python scripts/reconcile.py --ref origin/main --interval 300
@@ -63,6 +64,20 @@ def healthy(profiles, run=sh):
     return True
 
 
+def problems(profiles, run=sh):
+    """Services that are missing, stopped or unhealthy, by name: what this cycle is about to repair."""
+    wanted = set(run([*COMPOSE, *profiles, "config", "--services"]).split())
+    rows = [json.loads(line) for line in run([*COMPOSE, *profiles, "ps", "--all", "--format", "json"]).splitlines() if line.strip()]
+    seen, bad = set(), []
+    for item in rows:
+        seen.add(item.get("Service"))
+        if item.get("State") == "exited" and item.get("ExitCode") == 0:
+            continue
+        if item.get("State") != "running" or item.get("Health") not in ("", "healthy"):
+            bad.append(f"{item.get('Service')} ({item.get('Health') or item.get('State')})")
+    return sorted(f"{name} (thiếu)" for name in wanted - seen) + sorted(bad)
+
+
 def up(profiles, build, run=sh):
     run([*COMPOSE, *profiles, "up", "-d", "--remove-orphans", *(["--build"] if build else [])])
 
@@ -82,11 +97,21 @@ def cycle(ref, profiles, timeout, dry_run=False, run=sh, sleep=time.sleep, log=p
     target, name = resolve(ref, run)
     current = run(["git", "rev-parse", "HEAD"])
     if target == current:
+        broken = problems(profiles, run)
         if dry_run:
-            log(f"Đang chạy đúng {name} ({current[:8]}); sẽ chạy `up -d` để dựng lại container thiếu.")
+            log(f"Đang chạy đúng {name} ({current[:8]}); "
+                + (f"sẽ dựng lại: {', '.join(broken)}." if broken else "mọi container khỏe."))
             return "noop"
         up(profiles, build=False, run=run)
-        return "in_sync"
+        if not broken:
+            log(f"Đang chạy đúng {name} ({current[:8]}), mọi container khỏe.")
+            return "in_sync"
+        log(f"Đang chạy đúng {name} ({current[:8]}); dựng lại: {', '.join(broken)}.")
+        if wait_healthy(profiles, timeout, run, sleep):
+            log("Đã tự phục hồi, mọi container khỏe.")
+            return "healed"
+        log(f"Chưa khỏe sau {timeout}s: {', '.join(problems(profiles, run)) or 'không rõ'}.")
+        return "unhealthy"
     if run(["git", "status", "--porcelain", "--untracked-files=no"]):
         log("Có thay đổi chưa commit trong thư mục mã; không chuyển phiên bản.")
         return "dirty"
@@ -117,7 +142,7 @@ def main():
     while True:
         result = cycle(args.ref, profiles, args.timeout, args.dry_run)
         if args.once:
-            return 1 if result in ("dirty", "rolled_back") else 0
+            return 1 if result in ("dirty", "rolled_back", "unhealthy") else 0
         time.sleep(args.interval)
 
 
