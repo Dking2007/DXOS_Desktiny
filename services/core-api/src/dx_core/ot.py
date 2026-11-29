@@ -141,6 +141,15 @@ def ingest(
         _audit(db, application, "ot.reading_late", twin.id, {"device": device, "observed_at": observed_at.isoformat()}, subject)
         db.commit()
         return {"device": device, "status": previous["status"], "late": True, "revision": twin.revision}
+    repeat = (
+        bool(previous)
+        and observed_at.isoformat() == previous.get("observed_at")
+        and all(previous.get("readings", {}).get(k) == float(v) for k, v in readings.items())
+    )
+    if repeat:  # the broker delivered the same message again (MQTT QoS 1): nothing new, nothing written
+        db.commit()
+        return {"device": device, "status": previous["status"], "breaches": previous.get("breaches", []),
+                "revision": twin.revision, "record_id": twin.id, "incident_run_id": None, "duplicate": True}
     merged = {**previous.get("readings", {}), **{k: float(v) for k, v in readings.items()}}
     caps = limits(settings)
     breaches = sorted(k for k, v in merged.items() if k in caps and v > caps[k])
