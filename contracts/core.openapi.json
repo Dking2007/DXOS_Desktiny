@@ -1962,6 +1962,47 @@
         }
       }
     },
+    "/core/v1/lineage/incidents": {
+      "get": {
+        "summary": "Lineage Incidents",
+        "description": "One report figure traced to its source: incidents handled → readings → lake files and their checks.",
+        "operationId": "lineage_incidents_core_v1_lineage_incidents_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 3650,
+              "minimum": 1,
+              "default": 90,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/core/v1/ot/readings": {
       "post": {
         "summary": "Ot Reading",

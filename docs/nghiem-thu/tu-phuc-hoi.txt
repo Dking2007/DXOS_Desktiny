@@ -1,0 +1,17 @@
+Tự phục hồi trên v0.6.0 (024a2ff0), stack dxnghiemthu, 2026-11-29
+## trước sự cố 17:18:27
+  core-api (/core/v1/schemas) 401 · workspace-api (/workspace/v1/me) 401   [401 = dịch vụ chạy, chưa đăng nhập; 502 = dịch vụ chết]
+## gây sự cố 17:18:27: docker stop core-api; docker rm -f workspace-api
+  core-api (/core/v1/schemas) 502 · workspace-api (/workspace/v1/me) 502   [401 = dịch vụ chạy, chưa đăng nhập; 502 = dịch vụ chết]
+## python3 scripts/reconcile.py --ref 'tag:v*' --once --profile workspace --profile security   (17:18:42)
+  reconcile kết thúc sau 11 s (bản v0.6.0 không in gì khi đang đúng tag)
+## khỏe lại 17:18:59, 17 s sau khi chạy reconcile
+  core-api (/core/v1/schemas) 401 · workspace-api (/workspace/v1/me) 401   [401 = dịch vụ chạy, chưa đăng nhập; 502 = dịch vụ chết]
+## bản sửa (nhánh nghiem-thu/v0.6.0), cùng sự cố 17:21:00
+  core-api 502 · workspace-api 502
+  [dry-run] Đang chạy đúng v0.6.0 (024a2ff0); sẽ dựng lại: workspace-api (thiếu), core-api (exited).
+  Đang chạy đúng v0.6.0 (024a2ff0); dựng lại: workspace-api (thiếu), core-api (exited).
+  Đã tự phục hồi, mọi container khỏe.
+  mã thoát 0 sau 23 s
+  core-api 401 · workspace-api 401
+  [chạy lại] Đang chạy đúng v0.6.0 (024a2ff0), mọi container khỏe.

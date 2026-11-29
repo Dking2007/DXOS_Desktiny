@@ -1,0 +1,146 @@
+{
+  "base_url": "http://localhost:8095",
+  "started_at": "2026-11-29T17:13:21.383Z",
+  "steps": [
+    {
+      "step": "Đăng nhập staff qua Keycloak",
+      "ok": true,
+      "ms": 1052,
+      "detail": "Lê Hoàng Nam",
+      "screenshot": "01"
+    },
+    {
+      "step": "Cài gói giao diện từ tệp phát hành",
+      "ok": true,
+      "ms": 1777,
+      "detail": "mot-cua-xa/goi-mot-cua-xa-1.2.1.zip → đang dùng giao diện của gói Một cửa cấp xã",
+      "screenshot": "02"
+    },
+    {
+      "step": "Cài và duyệt quyền plugin đóng gói",
+      "ok": true,
+      "ms": 827,
+      "detail": "Tính hạn theo ngày làm việc=enabled",
+      "screenshot": "03"
+    },
+    {
+      "step": "Tải tệp 1 lên Kho tài liệu",
+      "ok": true,
+      "ms": 1977,
+      "detail": "to-trinh-20261129171327.txt",
+      "screenshot": "04"
+    },
+    {
+      "step": "Tạo hồ sơ nháp",
+      "ok": true,
+      "ms": 2119,
+      "detail": "Nghiệm thu 2026-11-29T17:13 (ae00ec9c-bd44-4729-a1c3-30f80563a785)",
+      "screenshot": "05"
+    },
+    {
+      "step": "Đính tệp 1 vào hồ sơ",
+      "ok": true,
+      "ms": 2222,
+      "detail": "1 tệp",
+      "screenshot": "06"
+    },
+    {
+      "step": "Trình hồ sơ (lần 1)",
+      "ok": true,
+      "ms": 3738,
+      "detail": "processing",
+      "screenshot": "07"
+    },
+    {
+      "step": "Người duyệt trả lại kèm lý do",
+      "ok": true,
+      "ms": 5204,
+      "detail": "manager trả lại → needs_revision"
+    },
+    {
+      "step": "Tải tệp 2 lên Kho tài liệu",
+      "ok": true,
+      "ms": 1946,
+      "detail": "giay-to-bo-sung-20261129171327.txt",
+      "screenshot": "09"
+    },
+    {
+      "step": "Sửa hồ sơ: đính thêm tệp 2",
+      "ok": true,
+      "ms": 2283,
+      "detail": "2 tệp",
+      "screenshot": "10"
+    },
+    {
+      "step": "Trình lại (lần 2)",
+      "ok": true,
+      "ms": 3812,
+      "detail": "pending_workflow_start",
+      "screenshot": "11"
+    },
+    {
+      "step": "Duyệt bước 1",
+      "ok": true,
+      "ms": 3844,
+      "detail": "manager duyệt → processing"
+    },
+    {
+      "step": "Duyệt bước 2",
+      "ok": true,
+      "ms": 3866,
+      "detail": "director duyệt → approved"
+    },
+    {
+      "step": "Đối chiếu trạng thái cuối, phiên bản tệp và lịch sử",
+      "ok": true,
+      "ms": 1655,
+      "detail": "approved; 2 lần trình (tệp chốt 1 và 2); quyết định return → approve → approve; 8 mục lịch sử",
+      "screenshot": "14"
+    }
+  ],
+  "case_files": [
+    [
+      {
+        "name": "to-trinh-20261129171327.txt",
+        "sha256": "5f981fb1bdde872a0d12d937e899a85fbf2f1ad67435f2a2785c01cd3174bf8a"
+      }
+    ],
+    [
+      {
+        "name": "giay-to-bo-sung-20261129171327.txt",
+        "sha256": "6f2c46d9e24b2cc71e8a3633a2c8a861ad917391ec46c1e1784533f0139e255d"
+      },
+      {
+        "name": "to-trinh-20261129171327.txt",
+        "sha256": "5f981fb1bdde872a0d12d937e899a85fbf2f1ad67435f2a2785c01cd3174bf8a"
+      }
+    ]
+  ],
+  "case": {
+    "id": "ae00ec9c-bd44-4729-a1c3-30f80563a785",
+    "status": "approved",
+    "submissions": 2,
+    "pinned": [
+      1,
+      2
+    ],
+    "decisions": [
+      "return",
+      "approve",
+      "approve"
+    ],
+    "history": [
+      "case.created",
+      "case.updated",
+      "case.submitted",
+      "case.decision",
+      "case.updated",
+      "case.submitted",
+      "case.decision",
+      "case.decision"
+    ]
+  },
+  "finished_at": "2026-11-29T17:14:01.811Z",
+  "passed": 14,
+  "failed": 0
+}

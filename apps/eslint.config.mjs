@@ -27,4 +27,9 @@ export default tseslint.config(
       'vue/first-attribute-linebreak': 'off',
     },
   },
+  // Acceptance scripts run in Node and hand functions to the browser (page.evaluate): both sets of globals.
+  {
+    files: ['tests/acceptance/**/*.mjs'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
 )

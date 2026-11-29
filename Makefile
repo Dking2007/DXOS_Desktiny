@@ -14,7 +14,7 @@ VERSION  ?= $(shell $(PYTHON) -c "import re,sys;print(re.search(r'version = \"(.
 COMPOSE  := docker compose --env-file .env -f infra/compose/compose.yaml
 
 .PHONY: help venv deps build test lint check install dist up up-ot up-secure down seed reuse licenses third-party clean \
-        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav reconcile
+        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace reconcile
 
 help:
 	@echo "venv        tạo $(VENV) và cài phụ thuộc Python (khóa bằng requirements.lock)"
@@ -30,6 +30,7 @@ help:
 	@echo "demo-lake   (i) đẩy lịch sử ra hồ dữ liệu Parquet, đọc bằng DuckDB"
 	@echo "demo-ot     (ii) số đo MQTT → bản sao số → quy trình sự cố"
 	@echo "demo-lineage (iii) phả hệ và kiểm chất lượng dữ liệu"
+	@echo "demo-trace  (iii) truy ngược chỉ số sự cố đã xử lý về số đo và tệp Parquet"
 	@echo "demo-audit  (iv) sửa nhật ký bị chặn, rồi bị phát hiện"
 	@echo "demo-clamav (iv) tệp EICAR bị chặn ở cửa vào (cần up-secure)"
 	@echo "reconcile   (iv) GitOps: chạy theo tag phát hành mới nhất, tự quay về khi lỗi"
@@ -93,7 +94,7 @@ down:
 	$(COMPOSE) --profile workspace --profile office --profile core --profile console --profile ot --profile security down
 
 # Bốn nguyên lý kỹ thuật của đề, mỗi lệnh một nguyên lý, chạy trên stack đang chạy (make up / up-ot / up-secure).
-demo-lake demo-ot demo-lineage demo-audit demo-clamav:
+demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace:
 	$(COMPOSE) --profile workspace exec -T core-api python -m dx_core.demo $(@:demo-%=%)
 
 demo: demo-lake demo-ot demo-lineage demo-audit

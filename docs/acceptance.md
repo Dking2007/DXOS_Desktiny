@@ -6,6 +6,13 @@ Một phần 28/10: E2E tạo hồ sơ nháp và tải lại; luồng gửi/tr�
 release phải ghi commit/source snapshot, dependency lock, image digest, cấu hình,
 lệnh, ngày chạy và kết quả. Không suy ra test đạt chỉ vì đã có endpoint hoặc UI.
 
+### Cập nhật 29/11/2026: nghiệm thu trên đúng cặp bản phát hành
+
+Dựng từ `dxos-0.6.0.tar.gz` (SHA khớp) theo hướng dẫn công khai, cài Expansion Pack v1.1.0 từ tệp phát hành; luồng hồ sơ
+qua trình duyệt 14/14 bước, ClamAV 3/3 ca, tự phục hồi đạt. Chi tiết, bằng chứng và cách chạy lại:
+[nghiem-thu.md](nghiem-thu.md). Thay phần lớn mục I01 (cài sạch từ tag phát hành); còn thiếu lượt chạy trên Windows và
+do người ngoài nhóm.
+
 ### Cập nhật 28/11/2026 (Ubuntu, Docker Engine 29.8, mã `main` `b582216`)
 
 Project Compose riêng dựng bằng `up --build` từ `main`, PostgreSQL 17.5, cơ sở dữ liệu trống; dùng `.env` và realm đã

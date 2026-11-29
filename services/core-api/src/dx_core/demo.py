@@ -7,6 +7,7 @@
     python -m dx_core.demo lineage   # (iii) lineage graph and data-quality checks of the last runs
     python -m dx_core.demo audit     # (iv) tampering with the audit log is blocked, then detected
     python -m dx_core.demo clamav    # (iv) the EICAR test file is refused at upload, a clean file passes
+    python -m dx_core.demo trace     # (iii) a report figure traced back to the reading and the lake file
 
 Every step prints what it checked. Nothing is left changed except the lake files, twins and lineage
 events the demos are meant to create; the audit demo rolls its tampering back.
@@ -22,10 +23,11 @@ from dx_platform.database import make_engine
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from . import lake, ot
+from . import lake, ot, trace
 from .audit_chain import entry_digest, verify_chain
-from .models import Audit, Run, Workflow
+from .models import Audit, HumanTask, Run, Workflow
 from .storage import BlobStore, scan_content
+from .workflow import advance
 
 INCIDENT = "xu-ly-su-co-thiet-bi"
 
@@ -98,8 +100,8 @@ def demo_ot(db, store, settings):
         time.sleep(2)  # the bridge applies the last messages
     else:
         ok("broker MQTT chưa chạy (profile ot): gọi thẳng bước nhận số đo, cùng mã với cầu MQTT")
-        for index in range(6):
-            ot.ingest(db, settings, device, {"temperature": 50.0 + 3 * index, "vibration": 2.0})
+        for index in range(6):  # written under its own name, so tracing never passes it off as MQTT
+            ot.ingest(db, settings, device, {"temperature": 50.0 + 3 * index, "vibration": 2.0}, subject=ot.DIRECT)
     db.expire_all()
     twin = next((t for t in ot.twins(db, settings) if t["device"] == device), None)
     if twin is None:
@@ -196,7 +198,69 @@ def demo_audit(db, store, settings):
     ok(f"hoàn tác: chuỗi trở lại ok={verify_chain(db, application)['ok']}")
 
 
-DEMOS = {"lake": demo_lake, "ot": demo_ot, "lineage": demo_lineage, "audit": demo_audit, "clamav": demo_clamav}
+def _close_incident(db, settings, run_id: str, who: str = "ky-thuat-truc") -> bool:
+    """The technician on duty marks the incident handled: the same change `POST /human-tasks/{id}/complete` makes
+    for the run's owner, written here because the demo has no technician's session."""
+    task = db.scalar(select(HumanTask).where(HumanTask.run_id == run_id, HumanTask.state == "pending"))
+    if task is None:
+        return False
+    task.state, task.revision = "completed", task.revision + 1
+    task.result = {"ket_qua": "Đã kiểm tra, hạ tải bơm, nhiệt độ về ngưỡng", "nguoi_xu_ly": who}
+    db.flush()
+    advance(db, run_id)
+    ot._audit(db, settings.ot_application, "human_task.completed", task.id, {"run_id": run_id}, who)
+    db.commit()
+    return True
+
+
+VIA = {"mqtt": "qua broker MQTT", "http": "qua API HTTP của dịch vụ", "direct": "giả lập, gọi thẳng (không qua broker)"}
+
+
+def demo_trace(db, store, settings):
+    print("(iii) Truy ngược chỉ số “Sự cố vượt ngưỡng đã xử lý” về dữ liệu nguồn")
+    demo_ot(db, store, settings)
+    db.expire_all()
+    run = db.scalar(
+        select(Run).where(Run.external_key.like("ot:%"), Run.state != "succeeded").order_by(Run.created_at.desc()).limit(1)
+    )
+    if run is not None and _close_incident(db, settings, run.id):
+        db.expire_all()
+        ok(f"kỹ thuật trực xử lý xong sự cố {run.id[:8]}… → {db.get(Run, run.id).state}")
+    result = lake.export(db, store, settings)
+    ok(f"xuất hồ dữ liệu: {len(result['files'])} tệp mới" if result["run_id"] else "xuất hồ dữ liệu: không có dòng mới")
+    report = trace.incidents(db, store, settings, 365)
+    metric = report["metric"]
+    ok(f"chỉ số “{metric['name']}” = {metric['value']} (đang mở {metric['open']}); "
+       f"truy được nguồn {report['traced']['with_source']}/{metric['value']}, "
+       f"có trong hồ dữ liệu {report['traced']['in_lake']}/{metric['value']}")
+    item = next((i for i in report["items"] if i["handled"]), None)
+    if item is None:
+        fail("chưa có sự cố nào đã xử lý")
+    source = item["source"] or {}
+    print(f"      sự cố {item['run_id'][:8]}…  thiết bị {item['device']}  vượt {item['breaches']}  ngưỡng {item['limits']}")
+    print(f"      ← số đo {source.get('readings')} lúc {source.get('observed_at')} {VIA.get(source.get('via'), '?')}"
+          + (f", topic {source.get('topic')}" if source.get("via") == "mqtt" else ""))
+    print(f"      ← bản sao số {str(source.get('record_id'))[:8]}… phiên bản {source.get('revision')}")
+    for title, place in (("lượt chạy", item["lake"]), ("phiên bản bản sao số", source.get("lake"))):
+        if not place:
+            print(f"      → {title}: chưa có trong hồ dữ liệu")
+            continue
+        q = place["quality"]
+        print(f"      → {title} trong {place['file']}")
+        ok(f"đọc lại bằng DuckDB: {'có dòng này' if place['found_in_file'] else 'KHÔNG thấy'}; "
+           f"SHA-256 {'khớp' if place['sha256_matches'] else 'KHÔNG khớp'}; lượt xuất {q['rows']} dòng, "
+           f"thiếu {sum(q['missing'].values())} ô khóa, trùng {q['duplicate_ids']} id")
+    ok("cùng chuỗi này xem trên giao diện: /console/ › Phả hệ & chất lượng (tài khoản technical-admin)")
+
+
+DEMOS = {
+    "lake": demo_lake,
+    "ot": demo_ot,
+    "lineage": demo_lineage,
+    "audit": demo_audit,
+    "clamav": demo_clamav,
+    "trace": demo_trace,
+}
 
 
 def main():

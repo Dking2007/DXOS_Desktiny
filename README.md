@@ -40,8 +40,10 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 **v0.6.0** (29/11/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
-> Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. Kết quả nghiệm thu và những bước còn
-> cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
+> Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Biên bản nghiệm thu trên đúng cặp bản
+> phát hành Core v0.6.0 + Expansion Pack v1.1.0** (dựng từ tệp phát hành, luồng hồ sơ qua trình duyệt, ClamAV, tự phục
+> hồi, truy ngược một chỉ số) và cách chạy lại: [docs/nghiem-thu.md](docs/nghiem-thu.md). Lịch sử các lượt kiểm và
+> những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
 
 [Bài toán](#bài-toán) · [Người dùng](#người-dùng) · [Giải pháp](#giải-pháp) · [Tính năng](#tính-năng-chính) ·
 [Kiến trúc](#kiến-trúc) · [Luồng nghiệp vụ](#luồng-nghiệp-vụ) · [Bản mở rộng](#bản-mở-rộng) ·
@@ -398,7 +400,7 @@ Mỗi nguyên lý của đề có một bản chạy thật trong Core và một
 |---|---|---|---|
 | (i) Vòng đời dữ liệu, đẩy lịch sử xuống hồ dữ liệu | `make demo-lake` | `core-worker` mỗi giờ xuất nhật ký, phiên bản bản ghi, lượt chạy đã xong ra Parquet trong bucket riêng `dx-lake`, chia theo tháng, tăng dần; manifest có SHA-256 từng tệp, nối chuỗi. Phân tích đọc hồ dữ liệu bằng DuckDB, không truy vấn PostgreSQL | Chưa Iceberg/Delta, chưa công cụ truy vấn phân tán |
 | (ii) Hội tụ IT/OT, bản sao số | `make demo-ot` | Số đo qua MQTT (Mosquitto) hoặc HTTP cập nhật bản sao số của từng thiết bị: một bản ghi Core có phiên bản theo từng số đo. Vượt ngưỡng thì cảnh báo, ghi nhật ký và mở quy trình sự cố | Thiết bị giả lập; chưa OPC UA, chưa CSDL chuỗi thời gian |
-| (iii) Phả hệ, chất lượng dữ liệu | `make demo-lineage` | Mỗi lần xuất và mỗi thiết bị mới ghi sự kiện OpenLineage: bộ dữ liệu vào, job, bộ dữ liệu ra, kèm số dòng, ô trống, kiểm `id` không trống và không trùng; `GET /core/v1/lineage` trả đồ thị | Chưa có trang đồ thị trong giao diện |
+| (iii) Phả hệ, chất lượng dữ liệu | `make demo-lineage`, `make demo-trace` | Mỗi lần xuất và mỗi thiết bị mới ghi sự kiện OpenLineage: bộ dữ liệu vào, job, bộ dữ liệu ra, kèm số dòng, ô trống, kiểm `id` không trống và không trùng. Core Admin › **Phả hệ & chất lượng** vẽ đồ thị và truy ngược chỉ số "Sự cố vượt ngưỡng đã xử lý" về từng số đo, thiết bị, tệp Parquet chứa nó (đọc lại bằng DuckDB, so SHA-256) và kết quả kiểm thiếu/trùng của lượt xuất đó | Mới làm trọn cho một chỉ số; chưa phả hệ đến từng cột của mọi báo cáo |
 | (iv) Zero-Trust, GitOps, kiểm dịch ở biên, tự phục hồi | `make demo-audit`, `make demo-clamav`, `make reconcile` | Mọi lời gọi kiểm token và quyền theo tài nguyên; tệp tải lên qua ClamAV, không quét được thì từ chối; nhật ký không sửa được mà không bị phát hiện, kể cả khi tính lại cả chuỗi (đầu chuỗi neo ở hồ dữ liệu); `scripts/reconcile.py` đi theo tag phát hành, tự quay về bản trước khi lỗi, dựng lại container bị xóa | Chưa mTLS giữa dịch vụ; ClamAV mặc định tắt (cơ sở dữ liệu virus khoảng 300 MB) |
 
 Đối chiếu đầy đủ với đề (4 dịch vụ bắt buộc, 7 cụm, H-P-D-I, PoF, câu hỏi hội đồng):
@@ -594,6 +596,7 @@ npm run dev --workspace apps/workspace-web
 | `python -m pytest -q` | Core, Workspace, flowkit, script | `requirements-dev.txt`; test PostgreSQL thật cần `DX_TEST_POSTGRES_URL` |
 | `npm run lint && npm run typecheck && npm run test && npm run build` | ESLint, vue-tsc, Vitest, build | `npm ci` |
 | `npm run test:e2e` | Playwright E2E có đăng nhập | Stack đang chạy và đã seed |
+| `node tests/acceptance/nghiem-thu.mjs` · `kiem-dich.mjs` | Nghiệm thu qua trình duyệt trên stack dựng từ tệp phát hành ([cách chạy](docs/nghiem-thu.md#cách-chạy-lại)) | Stack đang chạy, tệp credential, gói cài của Pack |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | Header SPDX, chuẩn REUSE | Node.js; công cụ `reuse` |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` khớp lockfile | `npm ci` |
 
@@ -635,7 +638,7 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 | [Tính năng chi tiết](docs/tinh-nang.md) · [Tính năng AI](docs/ai-features.md) · [Kịch bản demo](docs/demo.md) | Người dùng, người đánh giá |
 | [Quy trình nghiệp vụ, chạy thử, truy vết](docs/process-packages.md) · [Gói giao diện](docs/packs.md) · [Plugin](docs/plugins.md) | Người viết gói, plugin |
 | [Kiến trúc](docs/architecture.md) · [Thiết kế gốc](docs/design/Thiet_ke_DX_Workspace_FastAPI_Vue3.md) · [Inventory bên thứ ba](docs/third-party-inventory.md) | Nhà phát triển |
-| [Đối chiếu đề thi](docs/doi-chieu-de-thi.md) · [Tự rà soát PoF](SELF_REVIEW.md) · [Nghiệm thu](docs/acceptance.md) | Giám khảo |
+| [Đối chiếu đề thi](docs/doi-chieu-de-thi.md) · [Biên bản nghiệm thu v0.6.0 + Pack v1.1.0](docs/nghiem-thu.md) · [Tự rà soát PoF](SELF_REVIEW.md) · [Lịch sử nghiệm thu](docs/acceptance.md) | Giám khảo |
 | [CHANGELOG](CHANGELOG.md) · [V3 khác V2](docs/V3_CHANGES.md) · [V2 khác V1](docs/V2_CHANGES.md) · [Lộ trình](ROADMAP.md) | Mọi người |
 
 ## Đóng góp ngược cho cộng đồng nguồn mở

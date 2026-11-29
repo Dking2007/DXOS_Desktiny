@@ -222,3 +222,50 @@ def test_first_export_after_upgrading_does_not_repeat_rows(setup):
     paths = [str(p) for p in (root / settings.s3_lake_bucket / "audit_logs").rglob("*.parquet")]
     n, distinct = duckdb.sql("SELECT count(*), count(DISTINCT id) FROM read_parquet([" + ", ".join(f"'{p}'" for p in paths) + "])").fetchone()
     assert n == distinct == 5  # 3 schemas + lake.exported + 1 schema, each once
+
+
+def test_an_incident_figure_traces_back_to_the_reading_and_the_lake_file(setup):
+    """The report figure "incidents handled" opens onto each incident: the reading that caused it, the twin version
+    it came from, the Parquet file that holds it (read back and checksummed) and that export's quality checks."""
+    client, engine, settings, who, root = setup
+    with Session(engine) as db:
+        db.add(
+            Workflow(
+                application="equipment", owner="x", name="su-co", state="published",
+                graph={"nodes": [{"id": "start", "type": "start"}, {"id": "end", "type": "end"}],
+                       "edges": [{"from": "start", "to": "end"}]},
+            )
+        )
+        db.commit()
+    settings.ot_incident_workflow = "su-co"
+    who["actor"] = Actor("service-account-core-example", "equipment", set(), "token", service=True)
+    for value in (50, 62):  # the second reading crosses 60 and opens one incident (ends at once: start → end)
+        assert client.post("/core/v1/ot/readings", json={"device": "may-bom-7", "readings": {"temperature": value}}).status_code == 200
+    who["actor"] = Actor("alice", "workspace", {"technical_admin"}, "token")
+
+    before = client.get("/core/v1/lineage/incidents").json()
+    assert before["metric"]["value"] == 1 and before["metric"]["open"] == 0
+    (item,) = before["items"]
+    assert item["device"] == "may-bom-7" and item["breaches"] == ["temperature"] and item["limits"] == {"temperature": 60.0}
+    source = item["source"]
+    assert source["revision"] == 2 and source["readings"]["temperature"] == 62 and source["via"] == "http"
+    assert source["topic"] is None  # came over HTTP from a service: no broker topic is claimed
+    assert item["lake"] is None and source["lake"] is None  # nothing exported yet: said, not guessed
+
+    client.post("/core/v1/lake/exports")
+    after = client.get("/core/v1/lineage/incidents").json()
+    (item,) = after["items"]
+    for place in (item["lake"], item["source"]["lake"]):
+        assert place["found_in_file"] is True and place["sha256_matches"] is True
+        assert place["quality"]["duplicate_ids"] == 0 and all(a["success"] for a in place["quality"]["assertions"])
+    assert item["lake"]["key"].startswith("workflow_runs/month=")
+    assert after["traced"] == {"with_source": 1, "in_lake": 1}
+
+    # A file changed after export no longer matches the checksum the export recorded.
+    path = root / settings.s3_lake_bucket / item["lake"]["key"]
+    path.write_bytes(path.read_bytes() + b"x")
+    changed = client.get("/core/v1/lineage/incidents").json()["items"][0]["lake"]
+    assert changed["sha256_matches"] is False and changed["found_in_file"] is None
+
+    who["actor"] = Actor("bob", "workspace", set(), "token")
+    assert client.get("/core/v1/lineage/incidents").status_code == 403
