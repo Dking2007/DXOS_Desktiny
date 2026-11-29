@@ -34,6 +34,13 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Security
+- Nâng bản vá image dịch vụ sau khi tra NVD lúc tự rà soát (#74): PostgreSQL `17.12` (CVE-2026-14662, -14663),
+  Keycloak `26.8.2` (nhiều CVE của dòng 26, ví dụ CVE-2026-15572), Valkey `8.1.12` (CVE-2026-56684, -63639,
+  -130822, -136156), Eclipse Mosquitto `2.0.23` (CVE-2026-126708, -126763), ClamAV `1.4.7`, Nginx `1.28.3`,
+  RustFS `1.0.7`. Chạy thật trên stack mới (dữ liệu trống): healthcheck, OIDC, nạp dữ liệu mẫu, năm lệnh
+  `make demo-*`, E2E 3/3, tài khoản `lanh-dao-mfa` vẫn bị bắt cài TOTP, sao lưu.
+
 ### Added
 - Tên cơ quan của gói giao diện viết được nhiều dòng (xuống dòng trong ô *Tên cơ quan*): trang đăng nhập hiện mỗi
   dòng một hàng giữa hai đường kẻ, nơi khác nối bằng " · ".
