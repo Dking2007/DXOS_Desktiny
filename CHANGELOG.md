@@ -39,6 +39,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   dòng một hàng giữa hai đường kẻ, nơi khác nối bằng " · ".
 
 ### Changed
+- README mục Demo: bản trực tuyến bật trợ lý AI (Google Gemini, 50 lượt/người/ngày) để người chấm dùng thử; bản cài mới
+  vẫn mặc định tắt AI.
 - README mục Demo ghi tài khoản cho ban giám khảo và những gì có, không có trên bản trực tuyến; huy hiệu
   desktiny.cloud và lệnh kiểm trong `docs/tu-ra-soat/KICH_BAN.md` gọi `/identity/realms/dx/.well-known/openid-configuration`
   thay cho `/health` (trang web trả `/health` nên API chết vẫn báo đang chạy).

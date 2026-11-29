@@ -509,7 +509,7 @@ from every development machine.
 | Editing | ONLYOFFICE Document Server 10.0.0.1 (DOCX, XLSX, PPTX) | |
 | Expansions | *Records office* pack with the Document register, Incoming register, Signing (simulated), Deadline plugins | *Commune one-stop*, *HR*, *Operations* packs |
 | Four principles | | `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit` (profile `ot`), malware scanning (profile `security`) |
-| AI assistant | | Off by default; no model is bundled |
+| AI assistant | On for trying out: Google Gemini (`gemini-3.1-flash-lite`), 19 features, 50 requests per person per day; what you ask is sent to Google | A self-hosted model (Ollama, vLLM). A fresh install has AI off and bundles no model |
 
 <table>
   <tr>
