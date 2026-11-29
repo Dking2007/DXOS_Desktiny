@@ -39,6 +39,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   trước đây ghi cứng `"false"` nên bản triển khai HTTPS phải sửa tay `compose.yaml`.
 - Gateway giữ `X-Forwarded-Proto` do reverse proxy phía trước gửi vào (Caddy, Traefik, cân bằng tải) thay vì ghi
   đè bằng `http`; trước đây ONLYOFFICE sau proxy TLS tạo địa chỉ `http://` và trình duyệt chặn (Mixed Content).
+- Ô ngày hoặc ô chọn không bắt buộc để trống không còn chặn tạo hồ sơ (`ngay_van_ban: '' is not a 'date'`); chuỗi rỗng
+  của hai loại ô này được coi là chưa nhập, ô bắt buộc vẫn báo "là bắt buộc".
 - Trình soạn thảo ONLYOFFICE ở chế độ chỉ xem (tài liệu trong hồ sơ, tệp chỉ được chia sẻ quyền đọc) ghi "Chế độ chỉ xem"
   thay cho "Đang mở phiên chỉnh sửa" và không còn nhắc "Sau khi sửa xong…".
 - IT/OT: hai số đo đầu tiên của một thiết bị đến cùng lúc không còn tạo hai bản sao số (#50); bản sao số và schema
