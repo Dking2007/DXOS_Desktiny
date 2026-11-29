@@ -1,63 +1,104 @@
-# Tự rà soát PoF – Nhóm Desktiny (Desktiny 0.3.0) – OLP PMNM 2026
+# Tự rà soát PoF – Nhóm Desktiny – OLP PMNM 2026
 
-Ngày rà soát: 26/10/2026 (lần 1, bản nháp; cập nhật 01/11/2026); rà lại cho 0.3.0 ngày 15/11/2026 · Người thực hiện: Claude (hỗ trợ) — **chưa có thành viên ký** ·
-Commit được rà: commit mang tag `v0.3.0` (bản 0.3.0; so sánh với 0.2.0 ở [docs/V3_CHANGES.md](docs/V3_CHANGES.md)). Các dòng có ngày trước 15/11 là kết quả của 0.2.0 (`v0.2.0`), giữ làm lịch sử.
+| | |
+|---|---|
+| Bản được rà | `main` sau bản phát hành **v0.4.0**, chờ 0.5.0 (commit ghi ở từng dòng "Đã kiểm") |
+| Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), **29/11/2026** (`main`) |
+| Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
+| Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
+| Kho liên quan | [Desktiny_expansion_pack](https://github.com/Dking2007/Desktiny_expansion_pack) có bản tự rà riêng (`SELF_REVIEW.md` của kho đó) |
 
-> Đây là bản nháp trung thực để thành viên nhóm kiểm lại, **không** phải xác nhận cuối. Mỗi dòng "Đã kiểm" nêu lệnh
-> đã chạy; dòng "Chưa kiểm" cần người chạy trước 23–29/11 và 03/12.
+> Bản khai trung thực, không phải xác nhận cuối. Mỗi dòng "Đã kiểm" ghi ngày, commit và lệnh đã chạy. Dòng
+> "Chưa kiểm" là việc còn mở, có người chịu trách nhiệm ở mục 4. Dòng có ngày cũ giữ làm lịch sử, không xóa.
 
 ## 1. Giấy phép dự án
-- Giấy phép: **Apache-2.0** ([LICENSE](LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)). Lý do: xem README, mục Giấy phép.
-- Đã kiểm: `node scripts/add_spdx_headers.mjs --check` → mọi tệp mã/cấu hình có header SPDX (180 tệp được thêm ở 0.1.1).
-- Đã kiểm 15/11 (0.3.0): `add_spdx_headers --check` đạt; `reuse lint` trên bản clone trong container: 434/434 tệp có bản quyền và giấy phép, đạt REUSE 3.3.
+
+- Giấy phép: **Apache-2.0** ([LICENSE](LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)); ảnh và tài
+  liệu thiết kế theo CC-BY-4.0 ([LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt)). Lý do chọn: README, mục Giấy phép.
+- Đã kiểm 26/10: `node scripts/add_spdx_headers.mjs --check`, mọi tệp mã và cấu hình có header SPDX (180 tệp được
+  thêm ở 0.1.1).
+- Đã kiểm 15/11 (0.3.0): `reuse lint` trên bản clone trong container: 434/434 tệp, đạt REUSE 3.3.
+- **Đã kiểm 29/11 (`main` `05a7d74`):** `reuse lint` trên `git archive` (không qua `core.autocrlf`): **567/567** tệp có
+  bản quyền và giấy phép, đạt REUSE 3.3; `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho sạch, 574 tệp.
+- Huy hiệu REUSE trên README cần chủ kho xác nhận e-mail đăng ký ở api.reuse.software; `reuse lint` vẫn chạy trong
+  CI ở mọi lần push (job `compliance`).
 - **Chưa kiểm**: ScanCode.
 
 ## 2. Thành phần bên ngoài
-Danh sách đầy đủ trong [THIRD_PARTY.md](THIRD_PARTY.md) (0.3.0: 310 npm, 63 Python, 9 dịch vụ). Điểm cần chú ý:
+
+Danh sách đầy đủ trong [THIRD_PARTY.md](THIRD_PARTY.md), sinh bằng `scripts/gen_third_party.mjs` và kiểm khớp lockfile
+trong CI. Điểm cần chú ý:
 
 | Thành phần | Phiên bản | Giấy phép (SPDX) | Nguồn | Cách dùng |
 |---|---|---|---|---|
 | psycopg | 3.2.10 | LGPL-3.0-only | PyPI | thư viện pip thuần Python, không sửa; nạp libpq5 của hệ điều hành |
-| ONLYOFFICE Docs | 8.3.3 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, mặc định tắt |
+| ONLYOFFICE Docs | 8.3.3 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, profile `office`, mặc định tắt. **Có CVE**, xem mục 4 |
+| ClamAV | 1.4.3 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
+| Eclipse Mosquitto | 2.0.20 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
+| DuckDB | 1.4.1 | MIT | PyPI | đọc Parquet trong hồ dữ liệu |
+| paho-mqtt | 2.1.0 | EPL-2.0 OR BSD-3-Clause | PyPI | cầu nối MQTT trong `core-worker` |
 | RustFS | 1.0.3 | Apache-2.0 | image chính thức | dịch vụ S3 chạy riêng (thay MinIO) |
 | Valkey | 8.1.1 | BSD-3-Clause | image chính thức | dịch vụ chạy riêng (thay Redis) |
 | @fontsource/* | 5.1.1 | OFL-1.1 | npm | font gói qua npm |
 
-- Đã kiểm: giấy phép npm đọc từ `node_modules` bằng `scripts/gen_third_party.mjs` — 0 gói ngoài danh sách OSI.
-- **Chưa kiểm**: giấy phép 54 gói Python (ghi theo metadata upstream) — cần `pip-licenses`; mở LICENSE đúng phiên bản cho `certifi`, `psycopg`.
-- Đã kiểm 15/11 (0.3.0): `gen_third_party.mjs` sinh lại `THIRD_PARTY.md` không khác biệt (0 gói cần duyệt); `pip-licenses` trên `requirements.lock` trong container: trong các gói của dự án chỉ `psycopg` là LGPL-3.0 (đã khai báo); `python-debian` (GPL-2.0+) chỉ xuất hiện vì cài công cụ `reuse` để kiểm, không phải phụ thuộc của Desktiny.
-- Không có `vendor/`, `node_modules/`, tệp nhị phân của bên khác trong Git (`git ls-files | grep node_modules` → 0).
+- Đã kiểm 15/11: `gen_third_party.mjs` sinh lại `THIRD_PARTY.md` không khác; `pip-licenses` trên `requirements.lock`
+  trong container: trong gói của dự án chỉ `psycopg` là LGPL-3.0 (đã khai báo); `python-debian` (GPL-2.0+) chỉ có vì
+  cài công cụ `reuse` để kiểm, không phải phụ thuộc của Desktiny.
+- Đã kiểm 29/11: CI `compliance` trên `main` `05a7d74` xanh, gồm `THIRD_PARTY.md` khớp lockfile và giấy phép Python
+  khớp khai báo.
+- Không có `vendor/`, `node_modules/` hay tệp nhị phân của bên khác trong Git (`audit_repo.mjs`).
+- Plugin `plugins/vn-document-format` là mã của nhóm, đã được ONLYOFFICE nhận vào kho của họ (mục 6). Ngày 29/11 so
+  từng tệp (hash Git) với bản đã merge: 25/26 khớp, chép về tệp còn thiếu `translations/langs.json`.
 
-## 3. Biên dịch, phát hành, tài liệu
-- Đã chạy trên Windows/Node 24: `npm run lint`, `typecheck`, `test` (45/45 đạt), `build` — đều thành công.
-- Đã kiểm 27/10 (Docker Desktop trên Windows, container Linux): `ruff check` sạch; `pytest` 108 đạt với PostgreSQL 17.5 thật; `python -m unittest discover -s infra/tests` 2 đạt; `export_contracts.py` sinh ra contract trùng bản đã commit; build image `api.Dockerfile` cho `core-api` và `workspace-api`; chạy BUILD.md cách B trong `ubuntu:24.04` sạch (`make venv deps`, `build`, `test`, `install PREFIX=`, xóa mã nguồn, `desktiny-migrate core` tạo 23 bảng, `uvicorn` khởi động từ bản đã cài). Lượt chạy này tìm ra và sửa 3 lỗi của `make install` (xem CHANGELOG).
-- Đã kiểm 28/10 trên stack Docker Compose đang chạy (11 container: Keycloak, RustFS, Postgres, Valkey, gateway, 2 API, 2 worker, 2 web; `identity`, `core-api`, `workspace-api`, `postgres`, `broker` báo healthy; gateway `:8080` trả 200, OIDC discovery 200). Stack này dựng từ một bản sao cục bộ khác thư mục, image dựng trước nhánh này, nên **chưa phải** lượt chạy `make up` từ chính commit của nhánh. Playwright E2E có đăng nhập (`tests/e2e`, Chromium, tài khoản demo `staff`): 3/3 đạt sau khi sửa lỗi họ trống của người dùng demo (xem CHANGELOG) và tạo một biểu mẫu đã phát hành bằng tài khoản `manager`, vì `seed` không tạo biểu mẫu. `reuse lint` trên bản clone sạch: 227/227 tệp đạt (REUSE 3.3); `add_spdx_headers --check` và đối chiếu `THIRD_PARTY.md` đạt. Đã kiểm thêm 28/10: `pip-licenses` trên image runtime (47 gói: chỉ psycopg là LGPL-3.0, không có giấy phép bị cấm; uvloop ghi Apache/MIT, khớp THIRD_PARTY.md; gói tự viết nay khai báo Apache-2.0); Core chạy độc lập khi dừng Workspace (I03, `examples/core-client`). **Chưa kiểm**: ONLYOFFICE Document Server thật, backup/restore, `make up` từ chính commit này, ScanCode, `make dist`/Release từ nhánh này.
-- Đã kiểm 15/11 (0.3.0, nhánh `release/v3.0.0`, Windows 11 + Docker Desktop): `npm run typecheck` sạch; vitest 83/83 đạt; `ruff check` sạch; `pytest` 351 đạt trong container `python:3.13-slim` + `postgres:17.5-alpine` theo cấu hình job `backend` của CI; `audit_repo.mjs`: kho sạch (439 tệp). Build Docker Compose từ code 0.3.0 trên CSDL đang có dữ liệu của `main` trước đó (image build thành công sau khi sửa; migration `workspace_0022`–`workspace_0027` chạy được trên CSDL đang có dữ liệu ở `workspace_0021`; `/` và `/console/` trả 200, đăng nhập chuyển hướng sang Keycloak). Lượt build đầu tìm ra lỗi thiếu `examples/plugins` trong `web.Dockerfile`, đã sửa (xem CHANGELOG).
-- Release: tag `v0.1.0` (hồi tố), `v0.1.1` (mốc lịch sử), `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0` (đánh lại số 28/11/2026, đối chiếu tag cũ ở CHANGELOG); workflow `release.yml` tạo `.tar.gz` + `SHA256SUMS`. Đã kiểm 27/11: API công khai của GitHub (không đăng nhập) liệt kê 5 Release (`v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0`), mỗi bản kèm `.tar.gz` và `SHA256SUMS`; `v0.1.0` chỉ có tag.
-- Đã kiểm 28/11 (nhánh `tich-hop/olp-2026-11-28`, `610f2a3`): `pytest` 399 đạt, 1 bỏ qua (test PostgreSQL cần `DX_TEST_POSTGRES_URL`); CI GitHub (backend, frontend, compliance) xanh, gồm kiểm contract OpenAPI và kiểu TypeScript sinh ra khớp mã. Kho Pack: job `cai-vao-desktiny` chạy trên GitHub với tag `v0.4.0` (6 đạt, 2 bỏ qua cho hai lỗi đã sửa sau 0.4.0), 8/8 trên máy với nhánh tích hợp. Sao lưu, khôi phục đã diễn tập 28/11 (số đo trong `docs/operations.md`). **Chưa kiểm**: chạy lại từ đầu trên Ubuntu sạch theo `BUILD.md` từ tag mới, ScanCode.
-- Bug tracker: đã kiểm 29/10 qua API công khai của GitHub — repo có 28 issue (#1–#28, trạng thái mở/đóng theo `docs/issues-backlog.json`) và 5 milestone. Cập nhật 01/11: đã có Pull Request #30–#33 (đã đóng/merge), trong đó PR #32 gồm 3 commit của thành viên `Raphael-Fug` (tài khoản riêng) đã merge vào `main` (e236157).
+## 3. Biên dịch, phát hành, tài liệu, vận hành
+
+- Đã chạy 26/10 trên Windows/Node 24: `npm run lint`, `typecheck`, `test` (45/45), `build`.
+- Đã kiểm 27/10 (container Linux): `ruff check` sạch; `pytest` 108 đạt với PostgreSQL 17.5 thật; build image
+  `api.Dockerfile`; chạy BUILD.md cách B trong `ubuntu:24.04` sạch (`make venv deps build test`, `make install PREFIX=`,
+  xóa mã nguồn, `desktiny-migrate core`, `uvicorn` chạy từ bản đã cài). Lượt này tìm ra và sửa 3 lỗi của
+  `make install` (CHANGELOG).
+- Đã kiểm 28/10: stack Compose 11 container khỏe; Playwright E2E có đăng nhập 3/3; `pip-licenses` trên image runtime.
+- Đã kiểm 15/11 (0.3.0): `typecheck` sạch; vitest 83/83; `pytest` 351 đạt (`python:3.13-slim` + `postgres:17.5-alpine`);
+  migration `workspace_0022`–`0027` chạy được trên CSDL đang có dữ liệu.
+- Đã kiểm 28/11 (nhánh tích hợp `610f2a3`): `pytest` 399 đạt; sao lưu, khôi phục diễn tập trọn vòng (số đo trong
+  `docs/operations.md`).
+- **Đã kiểm 29/11 (`main` `05a7d74`):** CI GitHub `backend`, `frontend`, `compliance` xanh (gồm 421 test với PostgreSQL
+  thật theo #47, contract OpenAPI và kiểu TypeScript sinh ra khớp mã); `python scripts/check_version.py`: 0.4.0 khớp ở
+  20 chỗ khai báo; `pytest tests/test_backup_restore.py` 3/3 (sau #55).
+- **Bản chạy trực tuyến:** <https://desktiny.cloud/>, kiểm 29/11: `/`, `/console/`, `/health` trả 200;
+  `/office/` trả 502 (ONLYOFFICE không chạy trên bản này).
+- Release: `v0.1.0` (chỉ tag), `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0` (Latest), giữ ngày đăng gốc, số đánh
+  lại theo SemVer ngày 28/11 (bảng đối chiếu tag cũ ở CHANGELOG). Mỗi bản kèm `.tar.gz` và `SHA256SUMS`.
+- Bug tracker: 32 issue (21 mở), 5 milestone, nhãn theo loại việc; 21 PR đã merge (29/11, API GitHub).
+- **Chưa kiểm**: chạy lại từ đầu trên Ubuntu sạch theo `BUILD.md` từ tag mới; ScanCode; `make dist` từ `main`.
 
 ## 4. Rủi ro còn lại và cách xử lý
-- Tiêu chí nhiều thành viên: từ `v0.2.0` đến `v0.3.0` có commit của ba tài khoản (`Dking2007` 51, `Raphael-Fug` 28, `Mai1174` 17, không tính merge) và PR #34–#38 merge trên GitHub. Một số commit cũ trên `main` còn trailer đồng tác giả công cụ AI — nhóm quyết định có viết lại lịch sử hay không. Người chịu trách nhiệm: nhóm trưởng.
-- Giấy phép Python: đã quét bằng `pip-licenses` trong container ngày 15/11; nên chạy lại khi đổi `requirements.lock` — người chịu trách nhiệm: thành viên phụ trách tuân thủ.
-- 0.3.0 áp dụng lại gói ngành (PR #37) mà `main` đã revert ở PR #38; nhóm cần thống nhất trước khi merge `release/v3.0.0` vào `main`. Kho chưa có `.gitattributes`, máy Windows đặt `core.autocrlf=true` sẽ hỏng script khởi tạo Postgres (xem docs/V3_CHANGES.md, mục 5).
-- Cập nhật README/docs nói "chưa nghiệm thu" ở nhiều nơi: giữ nguyên, không tuyên bố quá mức.
+
+| Rủi ro | Mức | Việc cần làm | Người | Hạn |
+|---|---|---|---|---|
+| ONLYOFFICE 8.3.3 nằm trong dải ảnh hưởng CVE-2026-110385 (8.7, chạy lệnh khi có JWT hợp lệ) và CVE-2026-110652 (SSRF khi tắt JWT; compose bật JWT). Chưa rõ CVE-2026-113631, 113630 có ảnh hưởng 8.3.3 không | Cao khi bật profile `office` | Nâng lên `10.0.0.1`, chạy thật mở/sửa/lưu và chế độ chỉ xem ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)). Tạm thời không bật `office` trên máy công khai (SECURITY.md) | Dking2007 | trước 0.5.0 |
+| Chưa phát hành 0.5.0: các thay đổi từ 24/11 (bốn nguyên lý, sao lưu cấu hình, ClamAV…) chưa có trong Release | Trung bình | Phát hành `v0.5.0` theo CONTRIBUTING, rồi Bản mở rộng `v1.0.0` đổi `requirements.txt` sang tag | Dking2007 | 03/12 |
+| Ba lỗi nhỏ trong Core từ review #47 | Thấp | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) | Mai1174 | 05/12 |
+| Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
+| PR #49 (khung Thông báo) chưa merge | Thấp | Merge #54 vào nhánh, rồi merge #49 | Raphael-Fug | 01/12 |
+| 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
+| Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 
 ## 5. Đối chiếu yêu cầu đề thi
 
-Nguồn đã đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/the-le-olp-phan-mem-nguon-mo-nam-2026-760.html)
+Nguồn đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/the-le-olp-phan-mem-nguon-mo-nam-2026-760.html)
 (09/06/2026) và [Đề thi](https://vfossa.vn/tin-tuc/de-thi-phan-mem-nguon-mo-olp-2026-798.html) (30/09/2026).
 
 ### 5.1 Tiêu chí PoF (50 điểm) và bằng chứng
 
 | Tiêu chí (tối đa) | Lỗi bị trừ theo thể lệ | Bằng chứng trong kho |
 |---|---|---|
-| 1. Quản lý mã nguồn (5) | không web viewer, không truy cập mở, không thực sự dùng | Kho công khai trên GitHub; lịch sử commit của ba thành viên; PR #30–#39 |
-| 2. Giấy phép OSI (10) | thiếu giấy phép trong từng tệp; không tương thích; thiếu thông báo mục đích; thiếu toàn văn | Apache-2.0; header SPDX trong mọi tệp mã (`add_spdx_headers --check`); [LICENSE](LICENSE), [LICENSES/](LICENSES/); README mục Giấy phép nêu lý do và tính tương thích |
-| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) tag `v0.1.0`, `v0.1.1`, `v0.1.2`, `v0.2.0`, `v0.3.0`, `v0.4.0` (`git tag`), gói `.tar.gz` kèm `SHA256SUMS` (gói zip do GitHub tự thêm, không phải bản phân phối) |
-| 4. Biên dịch từ mã nguồn (10) | thiếu hướng dẫn; sửa tay header; không cấu hình được; công cụ đóng; không chạy ngoài thư mục nguồn | [BUILD.md](BUILD.md): `make venv deps build test`, cấu hình qua biến môi trường/`.env`, `make install PREFIX=` rồi chạy từ bản đã cài (mục 3) |
-| 5. Thư viện, gói đính kèm (10) | không dùng thư viện hệ thống; đính kèm gói dự án khác; sửa mã gói đính kèm | [THIRD_PARTY.md](THIRD_PARTY.md); phụ thuộc lấy qua npm/PyPI/image chính thức; không có `vendor/` hay mã bên thứ ba trong Git (mục 2) |
-| 6. Tài liệu, giao tiếp (10) | thiếu bug tracker; thiếu changelog; thiếu README | [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues); [CHANGELOG.md](CHANGELOG.md); [README.md](README.md), [docs/installation.md](docs/installation.md) |
+| 1. Quản lý mã nguồn (5) | không web viewer, không truy cập mở, không thực sự dùng | Kho công khai trên GitHub; commit không tính merge: Dking2007 113, Raphael-Fug 51, Mai1174 34 (29/11, `git shortlog -sn --no-merges`); PR #29–#55, review chéo giữa thành viên (README, mục Pull request trong hai kho của nhóm) |
+| 2. Giấy phép OSI (10) | thiếu giấy phép trong từng tệp; không tương thích; thiếu thông báo mục đích; thiếu toàn văn | Apache-2.0; SPDX trong mọi tệp mã; `reuse lint` 567/567; [LICENSE](LICENSE), [LICENSES/](LICENSES/); README mục Giấy phép nêu lý do và tính tương thích |
+| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) `v0.1.1`–`v0.4.0` theo SemVer, `.tar.gz` kèm `SHA256SUMS` |
+| 4. Biên dịch từ mã nguồn (10) | thiếu hướng dẫn; sửa tay header; không cấu hình được; công cụ đóng; không chạy ngoài thư mục nguồn | [BUILD.md](BUILD.md): `make venv deps build test`, cấu hình qua `.env`, `make install PREFIX=` rồi chạy từ bản đã cài (mục 3) |
+| 5. Thư viện, gói đính kèm (10) | không dùng thư viện hệ thống; đính kèm gói dự án khác; sửa mã gói đính kèm | [THIRD_PARTY.md](THIRD_PARTY.md); phụ thuộc lấy qua npm, PyPI, image chính thức; `psycopg` nạp libpq của hệ điều hành; không có `vendor/` (mục 2) |
+| 6. Tài liệu, giao tiếp (10) | thiếu bug tracker; thiếu changelog; thiếu README | [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues) (32 issue, 5 milestone); [CHANGELOG.md](CHANGELOG.md); [README.md](README.md), [README_EN.md](README_EN.md); [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md); bản chạy trực tuyến <https://desktiny.cloud/> |
 
 ### 5.2 Yêu cầu bắt buộc của đề
 
@@ -68,25 +109,28 @@ Nguồn đã đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin
 | API Gateway | Nginx (`infra/gateway/nginx.conf`): định tuyến, giới hạn tần suất, CSP, chặn `/internal/` | Có |
 | Dữ liệu có cấu trúc và phi cấu trúc | Schema/record có phiên bản (PostgreSQL); tệp có phiên bản (RustFS, S3) | Có |
 | Workflow | Engine đồ thị (`packages/flowkit`), run, human task | Có |
-| Ít nhất một ứng dụng giao diện trong H-P-D-I | Workspace: H (giao việc, trao đổi), P (hồ sơ, phê duyệt, quy trình), D (báo cáo, một phần) | Có. I (Trí tuệ) có ở mức tính năng hỗ trợ, nêu giới hạn ngay dưới bảng này |
+| Ít nhất một ứng dụng giao diện trong H-P-D-I | Workspace: H (giao việc, trao đổi), P (hồ sơ, phê duyệt, quy trình), D (báo cáo, một phần) | Có. I (Trí tuệ) ở mức tính năng hỗ trợ, giới hạn ghi ngay dưới bảng |
 
 Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/src/dx_workspace` và [docs/ai-features.md](docs/ai-features.md):
 
-- Có trợ lý trả lời cách dùng phần mềm và quy trình (`assistant.py`, `POST /assistant/chat`), chỉ dựa trên bài tri thức do quản trị viên viết hoặc sinh từ gói quy trình đã phát hành. Có 19 tính năng AI khai trong `ai_core.py` (`FEATURES`), gồm hỏi đáp về hồ sơ (`POST /ai/cases/{id}/ask`), đọc tài liệu điền biểu mẫu, soạn văn bản hành chính, tóm tắt, giao việc bằng câu nói và tìm theo ý nghĩa (`POST /ai/search`). `docs/ai-features.md` liệt kê đủ 19.
-- Mặc định **tắt hết**: cấu hình trợ lý có `enabled=False`, mọi tính năng cần được người giữ quyền `assistant.manage` bật riêng. Dự án **không kèm model nào**: cần quản trị viên khai một dịch vụ AI bên ngoài (Anthropic, OpenAI, Gemini, DeepSeek, Ollama, vLLM hoặc cổng tương thích). Tính năng chưa bật thì lệnh gọi trả lỗi 409 `ai_feature_disabled`.
-- Giới hạn: AI chỉ đề xuất, không tự trình, duyệt hay giao việc; mặc định 50 lượt AI/người/ngày; đọc tối đa 60 trang một tệp; tìm theo ý nghĩa cần thêm dịch vụ và model tạo vector, vector lưu trong cột JSON và tính độ giống bằng Python, chưa dùng cơ sở dữ liệu vector. Dùng dịch vụ đám mây nghĩa là nội dung người dùng được xem sẽ được gửi ra dịch vụ đó.
-- Mức đã kiểm: có test backend với dịch vụ AI giả (`tests/test_ai.py`, `test_assistant.py`); ngày 31/10/2026 gọi thật Ollama `gpt-oss:20b` và `bge-m3`. **Chưa thử** với Claude, OpenAI, Gemini thật, và chưa thử tài liệu scan với model có thị giác.
+- Trợ lý trả lời cách dùng phần mềm và quy trình (`assistant.py`, `POST /assistant/chat`), chỉ dựa trên bài tri thức do
+  quản trị viên viết hoặc sinh từ gói quy trình đã phát hành. 19 tính năng AI khai trong `ai_core.py` (`FEATURES`),
+  gồm hỏi đáp về hồ sơ, đọc tài liệu điền biểu mẫu, soạn văn bản hành chính, tóm tắt, giao việc bằng câu nói, tìm theo ý nghĩa.
+- Mặc định **tắt hết**; dự án **không kèm model**, quản trị viên khai một dịch vụ AI bên ngoài (Anthropic, OpenAI,
+  Gemini, DeepSeek, Ollama, vLLM hoặc cổng tương thích). Tính năng chưa bật trả 409 `ai_feature_disabled`.
+- Giới hạn: AI chỉ đề xuất, không tự trình, duyệt hay giao việc; 50 lượt/người/ngày; tối đa 60 trang một tệp; vector
+  lưu trong cột JSON, chưa dùng cơ sở dữ liệu vector. Dùng dịch vụ đám mây nghĩa là nội dung được gửi ra dịch vụ đó.
+- Mức đã kiểm: test backend với dịch vụ AI giả (`tests/test_ai.py`, `test_assistant.py`); 31/10 gọi thật Ollama
+  `gpt-oss:20b` và `bge-m3`. **Chưa thử** với dịch vụ đám mây thật và tài liệu scan.
 
-### 5.3 Bốn nguyên lý kỹ thuật (đề nêu nền tảng cần được xây dựng dựa trên)
-
-Đề yêu cầu nền tảng xây dựng dựa trên bốn nguyên lý này, nên bảng dưới ghi từng nguyên lý đã có gì và còn thiếu gì, không coi là tùy chọn.
+### 5.3 Bốn nguyên lý kỹ thuật
 
 | Nguyên lý | Đã có (bằng chứng, lệnh demo) | Còn thiếu |
 |---|---|---|
-| Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | `core-worker` xuất lịch sử ra Parquet trong bucket `dx-lake`, manifest SHA-256 nối chuỗi, đọc bằng DuckDB (`dx_core/lake.py`, `make demo-lake`, test `test_lake_ot.py`) | Iceberg/Delta, truy vấn phân tán |
+| Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | `core-worker` xuất lịch sử ra Parquet trong bucket `dx-lake`, manifest SHA-256 nối chuỗi, đọc bằng DuckDB (`dx_core/lake.py`, `make demo-lake`, `test_lake_ot.py`) | Iceberg/Delta, truy vấn phân tán; lọc watermark có thể sót dòng ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)) |
 | Hội tụ IT/OT, dữ liệu cảm biến | MQTT (Mosquitto) hoặc HTTP → bản sao số có phiên bản → cảnh báo và quy trình sự cố (`dx_core/ot.py`, `make demo-ot`) | OPC UA, CSDL chuỗi thời gian; thiết bị giả lập |
-| Phả hệ, nguồn gốc, chất lượng dữ liệu | Sự kiện OpenLineage có facet chất lượng, đồ thị `GET /core/v1/lineage` (`make demo-lineage`); phiên bản tệp SHA-256; vết quyết định quy trình | Trang đồ thị trong giao diện |
-| Zero-Trust, GitOps, quét mã độc ở biên | OIDC và quyền theo tài nguyên cho mọi API; ClamAV từ chối tệp không quét được (`make demo-clamav`); nhật ký chuỗi băm neo ra hồ dữ liệu (`make demo-audit`); `scripts/reconcile.py` theo tag, tự quay về, dựng lại container (`make reconcile`) | mTLS, két mật mã riêng, GitOps nhiều máy |
+| Phả hệ, nguồn gốc, chất lượng dữ liệu | Sự kiện OpenLineage có facet chất lượng, `GET /core/v1/lineage` (`make demo-lineage`); phiên bản tệp SHA-256 | Trang đồ thị trong giao diện |
+| Zero-Trust, GitOps, quét mã độc ở biên | OIDC và quyền theo tài nguyên cho mọi API; ClamAV từ chối tệp không quét được (`make demo-clamav`); nhật ký chuỗi băm neo ra hồ dữ liệu (`make demo-audit`); `scripts/reconcile.py` theo tag, tự quay về (`make reconcile`) | mTLS, két mật mã riêng, GitOps nhiều máy |
 
 Đối chiếu đầy đủ: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
@@ -96,7 +140,24 @@ Email trước **17:00 06/12/2026** tới `olpvietnam@vaip.vn` và `thuky@vfossa
 `BÀI THI PMNM 2026 - [Tên Đội] - [Tên Trường]`, nội dung theo mẫu của BTC (thành viên, người hướng dẫn, đường dẫn kho,
 xác nhận đăng ký qua trường, cam kết bản quyền). Chấm kho mã 07–09/12; chung kết 10/12, trình bày 15 phút.
 
-## 6. Xác nhận
-Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.
+## 6. Đóng góp ra ngoài
 
-Người ký lần 1: ________________  Ngày: ________   ·   Người ký lần 2 (03/12): ________________  Ngày: ________
+| Việc | Nơi nhận | Trạng thái 29/11 |
+|---|---|---|
+| Plugin `vn-document-format` (Nghị định 30/2020/NĐ-CP) | [ONLYOFFICE PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730) | **Đã merge 07/11/2026** |
+| Ghi chú nâng cấp 26.7.5 | [Keycloak PR #54464](https://github.com/keycloak/keycloak/pull/54464) | Chờ người bảo trì xét |
+
+Chi tiết và phản hồi của người bảo trì: [docs/contribution-log.md](docs/contribution-log.md).
+
+## 7. Phân công rà lại và ký
+
+Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md), ghi kết quả bằng
+[MAU.md](docs/tu-ra-soat/MAU.md) vào PR sửa tệp này (thêm dòng "Đã kiểm <ngày>" vào đúng mục), rồi ký ở bảng dưới.
+
+| Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.0) |
+|---|---|---|---|
+| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | ________ | ________ |
+| Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | ________ | ________ |
+| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | ________ | ________ |
+
+Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.
