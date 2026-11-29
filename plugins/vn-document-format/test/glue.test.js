@@ -176,6 +176,24 @@ test("a style chain that loops or an editor without style getters does not hang 
   assert.deepEqual(pick(load("en-US", [bare]).model.paragraphs[0].runs[0]), [null, null]);
 });
 
+test("ONLYOFFICE 10 has no ApiStyle.GetBasedOn: a style's unknown base is skipped, never guessed from the defaults", () => {
+  // Measured in Document Server 10.0.0.1 (docbuilder): GetTextPr exists on styles, GetBasedOn does not.
+  const style = (props, name) => ({ GetTextPr: () => fakeTextPr(props), GetName: () => name });
+  const normal = style({}, "Normal");
+  const defaults = fakeTextPr({ font: "Arial", sizeHp: 22 });
+  const read = (paragraphStyle, run = fakeRun("x", plain)) =>
+    load("en-US", [fakeParagraph([run], { style: paragraphStyle })], { defaultStyle: normal, defaultTextPr: defaults })
+      .model.paragraphs[0].runs[0];
+
+  // "Tiêu ngữ" sets only the size and is based on a Times New Roman style the API cannot reach.
+  assert.deepEqual(pick(read(style({ sizeHp: 28 }, "Tieu ngu"))), [null, 28]);
+  // The default paragraph style has no base, so the document defaults do apply.
+  assert.deepEqual(pick(read(null)), ["Arial", 22]);
+  assert.deepEqual(pick(read(style({}, "Normal"))), ["Arial", 22]);
+  // A character style with an unknown base stops the lookup too.
+  assert.deepEqual(pick(read(null, fakeRun("x", { ...plain, style: style({ sizeHp: 26 }, "Nhan manh") }))), [null, 26]);
+});
+
 test("a failure inside the editor is shown as an error, never as a clean result", () => {
   const { model, elements } = load("en-US", [], { fail: true });
   assert.equal(model.error, "boom");
