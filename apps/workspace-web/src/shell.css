@@ -167,6 +167,7 @@ kbd {
   overflow: hidden;
 }
 .notification-panel-head {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -202,6 +203,8 @@ kbd {
   font-weight: 600;
 }
 .notification-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding-bottom: 6px;
 }
@@ -1032,7 +1035,11 @@ main:focus {
   box-shadow: 0 -6px 18px #0f2a4112;
 }
 .notification-panel .chip-row {
+  /* Never shrinks in the panel's column: with overflow-x set it could, and a long list squeezed it to half.
+     Scoped here: .chip-row is shared with Home and the pack builder, where overflow-y: hidden clips focus rings. */
+  flex: none;
   flex-wrap: wrap;
+  overflow-y: hidden;
 }
 
 /* ---- Appearance ---- */
