@@ -1,6 +1,6 @@
 # Changelog
 
-Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi bản ghi ngày đăng GitHub Release (giờ Việt
+Định dạng theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Mỗi bản ghi ngày đăng GitHub Release (giờ Việt
 Nam), commit hoặc PR thật; bản lớn có trang chi tiết trong [`docs/changes/`](docs/changes/). So sánh theo đợt:
 [0.1.0 → 0.2.0](docs/V2_CHANGES.md), [0.2.0 → 0.3.0](docs/V3_CHANGES.md).
 
