@@ -432,8 +432,8 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Services | FastAPI · Starlette · Uvicorn | 0.118.0 · 0.48.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | pip library |
 | Workflow | dx-flowkit (this project) | 0.2.0 | Apache-2.0 | Validates and runs process graphs | package in this repo |
 | Workflow | jsonschema | 4.25.1 | MIT | Form data validation | pip library |
-| Interface | Vue · Vue Router · Pinia | 3.5.44 · 4.5.0 · 2.3.1 | MIT | Workspace web, Core admin | npm library |
-| Interface | TanStack Vue Query · Vue Flow | 5.66.0 · 1.48.2 | MIT | Cached API calls; process canvas | npm library |
+| Interface | Vue · Vue Router · Pinia | 3.5.46 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | npm library |
+| Interface | TanStack Vue Query · Vue Flow | 5.66.11 · 1.48.2 | MIT | Cached API calls; process canvas | npm library |
 | Interface | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | PDF viewer; icons | npm library |
 | Interface | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Self-hosted fonts | npm library |
 | Documents | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Office file editing | optional, off by default, separate service |
@@ -443,7 +443,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
 | Extension | desktiny-plugin (this project) | 0.4.0 | Apache-2.0 | SDK and CLI to check, package and sign plugins and packs | package in this repo |
 | Operations | Node.js | 22.17.0 | MIT | Frontend build | build time only |
-| Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
+| Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.6 · 5.7.3 · 4.1.12 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
 
 Every component uses an OSI-approved licence; no third-party code is copied into the repository. Copyleft components
