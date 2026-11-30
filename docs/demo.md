@@ -5,8 +5,27 @@ SPDX-License-Identifier: Apache-2.0
 
 # Kịch bản trình diễn 15 phút
 
-Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Mọi lệnh và màn hình dưới đây đã chạy được trên
-bản 0.5.0 (29/11/2026). Dữ liệu là dữ liệu mẫu giả; không đưa `.env`, tệp mật khẩu demo hay khóa AI lên màn hình chiếu.
+Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Trình diễn **đúng cặp tag nộp** (Core `v0.8.0`,
+Pack `v1.1.2`, xem [nop-bai.md](nop-bai.md)), không dùng tính năng chỉ có trên `main`. Dữ liệu là dữ liệu mẫu giả; không
+đưa `.env`, tệp mật khẩu demo hay khóa AI lên màn hình chiếu.
+
+Bước nào dùng giả lập hay script thì nói ra khi diễn, đánh dấu *(giả lập)* hoặc *(script)* trong bảng dưới: thiết bị
+IT/OT là script gửi số đo MQTT thật; bước kỹ thuật viên đóng sự cố trong `make demo-trace` do script làm (chưa có màn
+hình Workspace cho tài khoản kỹ thuật trực của ứng dụng thiết bị); ký số văn bản là mô phỏng.
+
+## Checklist trước giờ diễn
+
+Dựng một project riêng cho buổi diễn (`COMPOSE_PROJECT_NAME=dxdemo`), từ thư mục giải nén `dxos-0.8.0`, để đặt lại dữ
+liệu mà không đụng máy đang chứa dữ liệu khác. Không dùng `docker system prune -a --volumes` trên máy có dữ liệu cần giữ.
+
+| # | Kiểm | Lệnh hay cách làm | Đạt khi |
+|---|---|---|---|
+| 1 | Dịch vụ khỏe, cấu hình đúng | `COMPOSE_PROJECT_NAME=dxdemo make doctor` | 0 lỗi; ClamAV `healthy` |
+| 2 | Dữ liệu mẫu sạch | Đặt lại *chỉ project demo*: `docker compose -p dxdemo --env-file .env -f infra/compose/compose.yaml --profile workspace --profile ot --profile security down -v`, rồi dựng lại như mục Chuẩn bị | Trang chủ có đúng dữ liệu mẫu, không còn hồ sơ của lần dượt trước |
+| 3 | Tài khoản | Đăng nhập lần lượt `staff`, `manager`, `director`, `technical-admin` (mật khẩu trong tệp credential, không chiếu lên màn hình) | Cả bốn vào được |
+| 4 | Gói mở rộng | Workspace › Gói giao diện: gói *Một cửa cấp xã* đã cài; Plugin: Tính hạn, Sổ văn bản, Ký số đã duyệt quyền | Xem trước gói báo đúng nhà phát hành (hoặc "chưa ký" nếu Pack chưa ký) |
+| 5 | Lệnh bốn nguyên lý chạy trước một lượt | `make demo` (ot → lake → lineage → audit), `make demo-clamav`, `make demo-trace` | Mọi dòng có ✓, không dòng ✗ |
+| 6 | Phương án dự phòng | Mở sẵn GIF trong `docs/media/`, <https://desktiny.cloud/>, kết quả CI gần nhất | Mở được không cần mạng nội bộ |
 
 ## Chuẩn bị (trước giờ trình bày 30 phút)
 
@@ -68,17 +87,20 @@ nó tạo ra là dữ liệu để `demo-lake` có cái xuất ra hồ dữ li�
 
 | Lệnh | Nguyên lý | Chỉ vào |
 |---|---|---|
-| `make demo-ot` | (ii) Hội tụ IT/OT | Số đo MQTT vượt ngưỡng → bản sao số chuyển `alert` → mở quy trình sự cố |
+| `make demo-ot` | (ii) Hội tụ IT/OT *(thiết bị giả lập)* | Số đo MQTT ký Ed25519 vượt ngưỡng → bản sao số chuyển `alert` → mở quy trình sự cố; 3 số đo giả mạo bị từ chối |
 | `make demo-lake` | (i) Vòng đời dữ liệu | Lịch sử xuất ra Parquet trong bucket `dx-lake`, DuckDB đọc mà không truy vấn PostgreSQL |
 | `make demo-lineage` | (iii) Phả hệ, chất lượng | Đồ thị OpenLineage từ thiết bị tới bảng, kiểm `not_null`, `unique` |
-| `make demo-audit` | (iv) Zero-Trust | Sửa nhật ký bằng SQL bị chặn; tắt trigger rồi sửa thì kiểm chuỗi phát hiện, đầu chuỗi neo ở hồ dữ liệu không khớp |
+| `make demo-audit` | (iv) Zero-Trust | Sửa nhật ký bằng SQL bị chặn; tắt trigger rồi sửa thì kiểm chuỗi phát hiện, đầu chuỗi neo ở hồ dữ liệu không khớp; thử xóa bản neo bị S3 Object Lock chặn |
 | `make demo-clamav` | (iv) Quét ở biên | Tệp EICAR bị từ chối, tệp sạch qua |
+| `make demo-trace` | (iii) Truy ngược chỉ số *(bước kỹ thuật viên do script)* | Chỉ số "Sự cố vượt ngưỡng đã xử lý" → số đo, bản sao số, tệp Parquet; mở thêm Console › Phả hệ & chất lượng |
 
 GitOps: nói thêm `make reconcile` (theo tag phát hành, tự quay về khi lỗi), không chạy trên máy trình diễn.
 
 ### 13–15: Nguồn mở và giới hạn
 
-- Giấy phép Apache-2.0, REUSE đạt cho mọi tệp, Release theo SemVer kèm SBOM và `SHA256SUMS`, CI ba job.
+- Giấy phép Apache-2.0, REUSE đạt cho mọi tệp, Release theo SemVer kèm SBOM, `SHA256SUMS`, chữ ký Sigstore và
+  chứng nhận nguồn gốc bản dựng; CI dựng stack thật ở mỗi lần đẩy mã (bốn nguyên lý, luồng hồ sơ, ClamAV, vượt rào,
+  tiếp cận WCAG, tự phục hồi, sao lưu → khôi phục).
 - Đóng góp ra ngoài: ONLYOFFICE đã merge plugin `vn-document-format` (PR #730).
 - Giới hạn nói thẳng: Ký số là mô phỏng, IT/OT dùng thiết bị giả lập, hồ dữ liệu chưa Iceberg, AI cần dịch vụ ngoài và
   mặc định tắt; lỗi còn mở có issue công khai.
