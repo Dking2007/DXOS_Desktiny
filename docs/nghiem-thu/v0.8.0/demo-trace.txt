@@ -1,0 +1,25 @@
+(iii) Truy ngược chỉ số “Sự cố vượt ngưỡng đã xử lý” về dữ liệu nguồn
+(ii) Hội tụ IT/OT: số đo thiết bị → bản sao số → quy trình sự cố
+  ✓ ngưỡng: {"temperature": 60, "vibration": 8}
+  ✓ đăng ký khóa công khai Ed25519 của may-bom-2769; mỗi số đo được ký tại thiết bị
+  ✓ gửi qua MQTT mqtt:1883, topic desktiny/devices/may-bom-2769/readings
+  gửi may-bom-2769: nhiệt độ 50.0 °C, có chữ ký
+  gửi may-bom-2769: nhiệt độ 53.0 °C, có chữ ký
+  gửi may-bom-2769: nhiệt độ 56.0 °C, có chữ ký
+  gửi may-bom-2769: nhiệt độ 59.0 °C, có chữ ký
+  gửi may-bom-2769: nhiệt độ 62.0 °C, có chữ ký
+  gửi may-bom-2769: nhiệt độ 65.0 °C, có chữ ký
+  ✓ 3 số đo giả mạo qua broker (không chữ ký, sửa số đo sau khi ký, ký bằng khóa khác) bị cầu MQTT từ chối, bản sao số giữ nguyên, nhật ký ot.reading_rejected: signature_invalid, signature_invalid, signature_missing
+  ✓ bản sao số may-bom-2769: {'temperature': 65.0, 'vibration': 2.0} → trạng thái alert, 6 phiên bản
+  ✓ vượt ngưỡng ['temperature'] → mở quy trình sự cố, lượt chạy e88ba3f0… trạng thái waiting
+  ✓ kỹ thuật trực xử lý xong sự cố e88ba3f0… → succeeded
+  ✓ xuất hồ dữ liệu: 3 tệp mới
+  ✓ chỉ số “Sự cố vượt ngưỡng đã xử lý” = 2 (đang mở 2); truy được nguồn 2/2, có trong hồ dữ liệu 2/2
+      sự cố e88ba3f0…  thiết bị may-bom-2769  vượt ['temperature']  ngưỡng {'temperature': 60.0}
+      ← số đo {'temperature': 62.0, 'vibration': 2.0} lúc 2026-11-30T18:19:29.104065+00:00 qua broker MQTT, topic desktiny/devices/may-bom-2769/readings
+      ← bản sao số e4674989… phiên bản 5
+      → lượt chạy trong s3://dx-lake/workflow_runs/month=2026-11/part-621ef48f-3285-4bf1-aea4-a57f07708c15.parquet
+  ✓ đọc lại bằng DuckDB: có dòng này; SHA-256 khớp; lượt xuất 1 dòng, thiếu 0 ô khóa, trùng 0 id
+      → phiên bản bản sao số trong s3://dx-lake/record_versions/month=2026-11/part-621ef48f-3285-4bf1-aea4-a57f07708c15.parquet
+  ✓ đọc lại bằng DuckDB: có dòng này; SHA-256 khớp; lượt xuất 7 dòng, thiếu 0 ô khóa, trùng 0 id
+  ✓ cùng chuỗi này xem trên giao diện: /console/ › Phả hệ & chất lượng (tài khoản technical-admin)

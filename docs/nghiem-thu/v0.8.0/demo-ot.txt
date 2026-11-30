@@ -1,0 +1,13 @@
+(ii) Hội tụ IT/OT: số đo thiết bị → bản sao số → quy trình sự cố
+  ✓ ngưỡng: {"temperature": 60, "vibration": 8}
+  ✓ đăng ký khóa công khai Ed25519 của may-bom-2746; mỗi số đo được ký tại thiết bị
+  ✓ gửi qua MQTT mqtt:1883, topic desktiny/devices/may-bom-2746/readings
+  gửi may-bom-2746: nhiệt độ 50.0 °C, có chữ ký
+  gửi may-bom-2746: nhiệt độ 53.0 °C, có chữ ký
+  gửi may-bom-2746: nhiệt độ 56.0 °C, có chữ ký
+  gửi may-bom-2746: nhiệt độ 59.0 °C, có chữ ký
+  gửi may-bom-2746: nhiệt độ 62.0 °C, có chữ ký
+  gửi may-bom-2746: nhiệt độ 65.0 °C, có chữ ký
+  ✓ 3 số đo giả mạo qua broker (không chữ ký, sửa số đo sau khi ký, ký bằng khóa khác) bị cầu MQTT từ chối, bản sao số giữ nguyên, nhật ký ot.reading_rejected: signature_invalid, signature_invalid, signature_missing
+  ✓ bản sao số may-bom-2746: {'temperature': 65.0, 'vibration': 2.0} → trạng thái alert, 6 phiên bản
+  ✓ vượt ngưỡng ['temperature'] → mở quy trình sự cố, lượt chạy 6c34487a… trạng thái waiting

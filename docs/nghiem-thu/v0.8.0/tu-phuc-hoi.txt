@@ -1,0 +1,2 @@
+Đang chạy đúng HEAD (cf015b4c); dựng lại: workspace-api (thiếu), core-api (exited).
+Đã tự phục hồi, mọi container khỏe.

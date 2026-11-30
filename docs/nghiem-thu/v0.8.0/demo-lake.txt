@@ -1,0 +1,13 @@
+(i) Vòng đời dữ liệu: đẩy lịch sử khỏi CSDL giao dịch xuống hồ dữ liệu
+  ✓    33 dòng → s3://dx-lake/audit_logs/month=2026-11/part-dec73874-e935-481c-bda9-fefa048bd4c0.parquet  sha256 154d3446cf9d…
+  ✓    10 dòng → s3://dx-lake/record_versions/month=2026-11/part-dec73874-e935-481c-bda9-fefa048bd4c0.parquet  sha256 8e538219b853…
+  ✓     4 dòng → s3://dx-lake/workflow_runs/month=2026-11/part-dec73874-e935-481c-bda9-fefa048bd4c0.parquet  sha256 b9078400fd15…
+  ✓ manifest c610f1f4e308… nối với manifest trước, giữ đầu chuỗi nhật ký
+  ✓ bucket dx-lake ghi một lần (S3 Object Lock COMPLIANCE, 365 ngày): tệp Parquet và manifest không xóa, không ghi đè được
+  ✓ DuckDB đọc 3 tệp Parquet, 89 dòng nhật ký, không truy vấn PostgreSQL
+      2026-11: 89 dòng
+      resource.grants.updated: 18
+      workflow.started: 16
+      record.created: 11
+      ot.reading_rejected: 9
+      human_task.completed: 9

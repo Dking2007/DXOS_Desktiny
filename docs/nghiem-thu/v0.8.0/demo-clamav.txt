@@ -1,0 +1,3 @@
+(iv) Kiểm dịch mã độc ở cửa vào: mọi tệp tải lên qua ClamAV trước khi lưu
+  ✓ tệp thử EICAR bị từ chối (malware_detected); khi tải lên thật, Core ghi nhật ký file.malware_detected
+  ✓ tệp sạch qua quét bình thường

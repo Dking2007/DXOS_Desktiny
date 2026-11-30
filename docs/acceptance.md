@@ -8,8 +8,8 @@ lệnh, ngày chạy và kết quả. Không suy ra test đạt chỉ vì đã c
 
 ### Cập nhật 30/11/2026: cặp nộp bài và kiểm tự động
 
-Cặp nộp bài chốt là Core `v0.8.0` + Pack `v1.1.2` ([nop-bai.md](nop-bai.md)). Kết quả 29/11 bên dưới là trên cặp **cũ**
-v0.6.0 + v1.1.0; lượt nghiệm thu trên cặp nộp bài ghi riêng trong [nghiem-thu.md](nghiem-thu.md) sau khi gắn tag. Từ
+Cặp nộp bài chốt là Core `v0.8.0` + Pack `v1.1.2` ([nop-bai.md](nop-bai.md)), đã nghiệm thu từ tệp phát hành ngày 30/11:
+tất cả đạt ([nghiem-thu.md](nghiem-thu.md), mục đầu). Kết quả 29/11 bên dưới là trên cặp **cũ** v0.6.0 + v1.1.0. Từ
 30/11 CI chạy `scripts/chay_that.sh` trên `main` ở mỗi lần đẩy mã (bốn nguyên lý, luồng hồ sơ 14 bước, ClamAV, thử vượt
 rào, khả năng truy cập 22 màn hình, tự phục hồi, sao lưu → khôi phục) và `scripts/chay_chi_core.sh` dựng Core một mình
 từ gói nguồn phát hành. CI chưa thay hai mục: cài trên máy sạch do người ngoài nhóm (#96) và chạy trên Windows.

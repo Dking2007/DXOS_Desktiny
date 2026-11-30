@@ -1,0 +1,146 @@
+{
+  "base_url": "http://localhost:8098",
+  "started_at": "2026-11-30T18:19:50.631Z",
+  "steps": [
+    {
+      "step": "Đăng nhập staff qua Keycloak",
+      "ok": true,
+      "ms": 1700,
+      "detail": "Lê Hoàng Nam",
+      "screenshot": "01-dang-nhap-staff-qua-keycloak.png"
+    },
+    {
+      "step": "Cài gói giao diện từ tệp phát hành",
+      "ok": true,
+      "ms": 2198,
+      "detail": "mot-cua-xa/goi-mot-cua-xa-1.2.1.zip → đang dùng giao diện của gói Một cửa cấp xã",
+      "screenshot": "02-cai-goi-giao-dien-tu-tep-phat-hanh.png"
+    },
+    {
+      "step": "Cài và duyệt quyền plugin đóng gói",
+      "ok": true,
+      "ms": 825,
+      "detail": "Tính hạn theo ngày làm việc=enabled",
+      "screenshot": "03-cai-va-duyet-quyen-plugin-dong-goi.png"
+    },
+    {
+      "step": "Tải tệp 1 lên Kho tài liệu",
+      "ok": true,
+      "ms": 2037,
+      "detail": "to-trinh-20261130181957.txt",
+      "screenshot": "04-tai-tep-1-len-kho-tai-lieu.png"
+    },
+    {
+      "step": "Tạo hồ sơ nháp",
+      "ok": true,
+      "ms": 2420,
+      "detail": "Nghiệm thu 2026-11-30T18:20 (87203395-eea7-4901-9608-4295a0a19eac)",
+      "screenshot": "05-tao-ho-so-nhap.png"
+    },
+    {
+      "step": "Đính tệp 1 vào hồ sơ",
+      "ok": true,
+      "ms": 2330,
+      "detail": "1 tệp",
+      "screenshot": "06-dinh-tep-1-vao-ho-so.png"
+    },
+    {
+      "step": "Trình hồ sơ (lần 1)",
+      "ok": true,
+      "ms": 3661,
+      "detail": "processing",
+      "screenshot": "07-trinh-ho-so-lan-1.png"
+    },
+    {
+      "step": "Người duyệt trả lại kèm lý do",
+      "ok": true,
+      "ms": 5975,
+      "detail": "manager trả lại → needs_revision"
+    },
+    {
+      "step": "Tải tệp 2 lên Kho tài liệu",
+      "ok": true,
+      "ms": 2022,
+      "detail": "giay-to-bo-sung-20261130181957.txt",
+      "screenshot": "09-tai-tep-2-len-kho-tai-lieu.png"
+    },
+    {
+      "step": "Sửa hồ sơ: đính thêm tệp 2",
+      "ok": true,
+      "ms": 2308,
+      "detail": "2 tệp",
+      "screenshot": "10-sua-ho-so-dinh-them-tep-2.png"
+    },
+    {
+      "step": "Trình lại (lần 2)",
+      "ok": true,
+      "ms": 3954,
+      "detail": "processing",
+      "screenshot": "11-trinh-lai-lan-2.png"
+    },
+    {
+      "step": "Duyệt bước 1",
+      "ok": true,
+      "ms": 3766,
+      "detail": "manager duyệt → processing"
+    },
+    {
+      "step": "Duyệt bước 2",
+      "ok": true,
+      "ms": 4607,
+      "detail": "director duyệt → approved"
+    },
+    {
+      "step": "Đối chiếu trạng thái cuối, phiên bản tệp và lịch sử",
+      "ok": true,
+      "ms": 1582,
+      "detail": "approved; 2 lần trình (tệp chốt 1 và 2); quyết định return → approve → approve; 8 mục lịch sử",
+      "screenshot": "14-doi-chieu-trang-thai-cuoi-phien-ban-tep-va-lich-su.png"
+    }
+  ],
+  "case_files": [
+    [
+      {
+        "name": "to-trinh-20261130181957.txt",
+        "sha256": "503a66993e516e7d11977d20f13190d8f1e9317b7fdfae8daa40d30ccdd617ac"
+      }
+    ],
+    [
+      {
+        "name": "giay-to-bo-sung-20261130181957.txt",
+        "sha256": "fcc235a5bcf53f793e422dbdafdf665de8e5cae76ac021d81c5ebabb049a2592"
+      },
+      {
+        "name": "to-trinh-20261130181957.txt",
+        "sha256": "503a66993e516e7d11977d20f13190d8f1e9317b7fdfae8daa40d30ccdd617ac"
+      }
+    ]
+  ],
+  "case": {
+    "id": "87203395-eea7-4901-9608-4295a0a19eac",
+    "status": "approved",
+    "submissions": 2,
+    "pinned": [
+      1,
+      2
+    ],
+    "decisions": [
+      "return",
+      "approve",
+      "approve"
+    ],
+    "history": [
+      "case.created",
+      "case.updated",
+      "case.submitted",
+      "case.decision",
+      "case.updated",
+      "case.submitted",
+      "case.decision",
+      "case.decision"
+    ]
+  },
+  "finished_at": "2026-11-30T18:20:33.999Z",
+  "passed": 14,
+  "failed": 0
+}

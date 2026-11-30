@@ -40,9 +40,10 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 **v0.8.0** (30/11/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
-> Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Biên bản nghiệm thu trên đúng cặp bản
-> phát hành Core v0.6.0 + Expansion Pack v1.1.0** (lượt cũ 29/11; cặp nộp bài v0.8.0 + v1.1.2 ở [nop-bai.md](docs/nop-bai.md); dựng từ tệp phát hành, luồng hồ sơ qua trình duyệt, ClamAV, tự phục
-> hồi, truy ngược một chỉ số) và cách chạy lại: [docs/nghiem-thu.md](docs/nghiem-thu.md). Lịch sử các lượt kiểm và
+> Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Biên bản nghiệm thu trên đúng cặp nộp bài
+> Core v0.8.0 + Expansion Pack v1.1.2** (30/11/2026, tất cả đạt: dựng từ tệp phát hành có chữ ký, bốn nguyên lý, luồng
+> hồ sơ qua trình duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục):
+> [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
 
 [Bài toán](#bài-toán) · [Người dùng](#người-dùng) · [Giải pháp](#giải-pháp) · [Tính năng](#tính-năng-chính) ·

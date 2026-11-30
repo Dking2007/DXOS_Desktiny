@@ -1,0 +1,4 @@
+{"case":"sach","file":"kiem-dich-sach-1796062835155.txt","status":201,"code":null,"message":null,"in_drive":true}
+{"case":"eicar","file":"kiem-dich-eicar-1796062838349.txt","status":422,"code":"malware_detected","message":null,"in_drive":false}
+{"case":"dung","file":"kiem-dich-dung-1796062842032.txt","status":503,"code":"scan_unavailable","message":null,"in_drive":false}
+{"case":"sach","file":"kiem-dich-sach-1796062870783.txt","status":201,"code":null,"message":null,"in_drive":true}
