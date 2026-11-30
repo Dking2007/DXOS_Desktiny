@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+# Cập nhật phụ thuộc theo tuần, gom theo nhóm để mỗi hệ sinh thái chỉ ra một PR. Mọi PR đều qua CI chạy thật trên stack.
+# Python khóa bằng requirements.lock (pip-compile) nên không ở đây: pip-audit trong CI báo lỗ hổng của nó.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /infra/compose
+    schedule: { interval: weekly }
+    groups:
+      images: { patterns: ['*'] }

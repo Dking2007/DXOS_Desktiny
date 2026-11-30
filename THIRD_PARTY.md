@@ -180,10 +180,11 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | vue-demi | 0.14.10 | MIT | thư viện (npm) |
 | vue-router | 4.5.0 | MIT | thư viện (npm) |
 
-## 4. Thư viện npm chỉ dùng khi phát triển/build/test (243)
+## 4. Thư viện npm chỉ dùng khi phát triển/build/test (245)
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
+| @axe-core/playwright | 4.14.0 | MPL-2.0 | thư viện (npm) |
 | @babel/code-frame | 7.29.7 | MIT | thư viện (npm) |
 | @esbuild/aix-ppc64 | 0.25.12 | MIT | thư viện (npm) |
 | @esbuild/android-arm | 0.25.12 | MIT | thư viện (npm) |
@@ -292,6 +293,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | ansi-styles | 4.3.0 | MIT | thư viện (npm) |
 | argparse | 2.0.1 | Python-2.0 | thư viện (npm) |
 | assertion-error | 2.0.1 | MIT | thư viện (npm) |
+| axe-core | 4.14.1 | MPL-2.0 | thư viện (npm) |
 | balanced-match | 4.0.4 | MIT | thư viện (npm) |
 | balanced-match | 1.0.2 | MIT | thư viện (npm) |
 | boolbase | 1.0.0 | ISC | thư viện (npm) |
