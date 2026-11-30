@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+[Unit]
+Description=Chạy desktiny-reconcile mỗi phút
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+# Một lượt đang chạy (đang build bản mới) thì lượt kế tiếp chờ, không chạy chồng.
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
