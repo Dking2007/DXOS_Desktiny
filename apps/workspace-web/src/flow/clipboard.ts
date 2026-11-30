@@ -134,7 +134,8 @@ export function pasteClip(clip: FlowClip, options: PasteOptions): PasteResult {
 
   const takenIds = new Set(options.existing.map((node) => node.id))
   const takenNames = new Set(options.existing.map((node) => nodeReference(node.id, node.data)))
-  const ids: Record<string, string> = {}
+  // No prototype: a pasted node id such as `__proto__` stays an ordinary key (CodeQL js/remote-property-injection).
+  const ids: Record<string, string> = Object.create(null)
   const names = new Map<string, string>()
   const configs = new Map<string, Record<string, unknown>>()
   for (const node of chosen) {
