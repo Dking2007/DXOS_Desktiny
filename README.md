@@ -435,7 +435,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | An ninh | ClamAV | 1.4.7 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
-| Mở rộng | desktiny-plugin (của dự án) | 0.3.1 | Apache-2.0 | SDK và CLI kiểm plugin | gói trong kho |
+| Mở rộng | desktiny-plugin (của dự án) | 0.4.0 | Apache-2.0 | SDK và CLI kiểm, đóng gói, ký plugin và gói | gói trong kho |
 | Vận hành | Node.js | 22.17.0 | MIT | Build frontend | chỉ lúc build |
 | Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |
@@ -596,12 +596,15 @@ npm run dev --workspace apps/workspace-web
 | `python -m pytest -q` | Core, Workspace, flowkit, script | `requirements-dev.txt`; test PostgreSQL thật cần `DX_TEST_POSTGRES_URL` |
 | `npm run lint && npm run typecheck && npm run test && npm run build` | ESLint, vue-tsc, Vitest, build | `npm ci` |
 | `npm run test:e2e` | Playwright E2E có đăng nhập | Stack đang chạy và đã seed |
-| `scripts/chay_that.sh` | Dựng stack rồi chạy thật: `make demo-*`, luồng hồ sơ qua trình duyệt, ClamAV, tự phục hồi (CI chạy ở mỗi lần đẩy mã) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
+| `scripts/chay_that.sh` | Dựng stack rồi chạy thật: `make demo-*`, luồng hồ sơ qua trình duyệt, ClamAV, thử vượt rào (`vuot-rao.mjs`), khả năng truy cập, tự phục hồi, sao lưu → khôi phục vào project tạm (CI chạy ở mỗi lần đẩy mã) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
+| `scripts/chay_chi_core.sh` | Core chạy một mình (`--profile core`): Workspace và trang web vắng mặt, ứng dụng ngoài `examples/core-client` và 5 lệnh demo chạy được; CI dựng từ chính gói nguồn phát hành | Docker, Python 3.13 |
+| `node tests/acceptance/tiep-can.mjs` | Khả năng truy cập WCAG 2.1 A/AA của 11 trang chính (axe-core); lỗi mức cao làm lệnh thất bại | Stack đang chạy, tệp credential |
+| `make doctor` | Tự chẩn đoán máy, `.env` (khóa thiếu, giá trị mẫu, cookie Secure) và stack đang chạy, kèm cách sửa; chỉ đọc | Python 3 |
 | `node tests/acceptance/nghiem-thu.mjs` · `kiem-dich.mjs` | Nghiệm thu qua trình duyệt trên stack dựng từ tệp phát hành ([cách chạy](docs/nghiem-thu.md#cách-chạy-lại)) | Stack đang chạy, tệp credential, gói cài của Pack |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | Header SPDX, chuẩn REUSE | Node.js; công cụ `reuse` |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` khớp lockfile | `npm ci` |
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) chạy các bước trên (trừ E2E) cho mỗi lần đẩy và PR. Test doubles kiểm được
+CI ([`ci.yml`](.github/workflows/ci.yml)) chạy các bước trên (trừ E2E) cho mỗi lần đẩy và PR; [`codeql.yml`](.github/workflows/codeql.yml) phân tích tĩnh Python và TypeScript, [`scorecard.yml`](.github/workflows/scorecard.yml) chấm OpenSSF Scorecard. Mọi action trong workflow ghim theo SHA commit; dependabot cập nhật hằng tuần. Test doubles kiểm được
 logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay cài sạch: [docs/acceptance.md](docs/acceptance.md).
 
 ## Giới hạn

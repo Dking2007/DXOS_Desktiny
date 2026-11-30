@@ -41,8 +41,35 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   `infra/systemd/desktiny-reconcile.{service,timer}` chạy mỗi phút.
 - Bản phát hành kèm `SHA256SUMS.sigstore.json`: chữ ký Sigstore (cosign, keyless) của `SHA256SUMS`.
 - `tests/test_tai_lieu.py`: liên kết trong README và `docs/` trỏ tới tệp có thật, lệnh `make` được nhắc tới đều tồn tại.
+- IT/OT ký tại thiết bị: mỗi số đo mang chữ ký Ed25519 của thiết bị; `PUT`/`DELETE /core/v1/ot/devices/{device}/key`
+  đăng ký, xoay, thu hồi khóa công khai (lưu như bản ghi Core có phiên bản); `POST /core/v1/ot/readings` nhận thêm
+  `signed` + `sig`. Số đo thiếu, sai hay mượn chữ ký bị từ chối (401) và ghi `ot.reading_rejected`. `python -m
+  dx_core.ot keygen`, `simulate --key`; `make demo-ot` gửi thử 3 số đo giả mạo qua broker.
+- Hồ dữ liệu ghi một lần: `storage-init` bật versioning và S3 Object Lock cho bucket `dx-lake` (COMPLIANCE 365 ngày,
+  `LAKE_LOCK_MODE`, `LAKE_LOCK_DAYS`); `make demo-lake` báo quy tắc khóa, `make demo-audit` thử xóa manifest giữ đầu
+  chuỗi nhật ký và bị từ chối.
+- `scripts/chay_chi_core.sh` và job CI `core`: dựng `--profile core` từ chính gói nguồn phát hành (giải nén, không
+  `.git`), kiểm Workspace và mọi trang web vắng mặt, chạy `examples/core-client` bằng token client credentials và 5
+  lệnh demo của Core; gói nguồn dựng hai lần phải ra cùng SHA-256.
+- `scripts/check_core_vocabulary.py` (CI và `tests/test_boundaries.py`): chặn tên và chuỗi nghiệp vụ của Workspace
+  (hồ sơ, phê duyệt, phòng ban…) lọt vào mã Core.
+- `tests/acceptance/vuot-rao.mjs`: 15 kịch bản tấn công trên stack thật (token giả, thiếu CSRF, tệp chạy được đội lốt
+  PDF, HTML có script, vượt quyền, dồn yêu cầu…); `chay_that.sh` thêm kiểm chỉ gateway mở cổng và container khóa quyền.
+- `tests/acceptance/tiep-can.mjs`: axe-core đo WCAG 2.1 A/AA trên 11 trang; lỗi mức cao làm CI thất bại.
+- `scripts/thu_khoi_phuc.sh`: sao lưu stack đang chạy, khôi phục vào project tạm, đối chiếu 13 bảng và kho đối tượng;
+  bước cuối của `chay_that.sh`.
+- Chữ ký nhà phát hành trên gói `.zip` (gói giao diện và plugin đóng gói): `desktiny.sig` ký Ed25519 trên danh sách tệp;
+  `PACK_TRUSTED_KEYS`, `PACK_REVOKED` (khóa hoặc gói đã thu hồi), `PACK_REQUIRE_SIGNATURE`. Xem trước và cài trả thêm
+  `signature` (verified / untrusted / unsigned), giao diện ghi rõ; chữ ký sai hay đã thu hồi bị từ chối; nhật ký cài
+  ghi nhà phát hành và SHA-256. `desktiny-plugin` 0.3.1 → 0.4.0: lệnh `keygen` và `sign` (tùy chọn `[ky]`).
+- `make doctor` (`scripts/doctor.py`): tự chẩn đoán máy, `.env` và stack đang chạy, kèm cách sửa; chỉ đọc.
+- Workflow `ban-truc-tuyen.yml`: mỗi ngày so phiên bản desktiny.cloud với bản phát hành mới nhất, lệch thì đỏ.
+- `docs/operations.md`: mục Tự chẩn đoán, Nâng cấp và lùi bản (từ git hoặc tệp phát hành, cùng project, những thay đổi
+  cần biết khi lên bản này).
 
 ### Changed
+- `OT_REQUIRE_SIGNATURE=true` trong Compose: thiết bị chưa đăng ký khóa không gửi được số đo. Đặt `false` trong `.env`
+  để giữ cách cũ trong lúc chuyển (thiết bị đã có khóa vẫn bắt buộc ký).
 - Huy hiệu REUSE lấy từ workflow `reuse.yml` (`fsfe/reuse-action` chạy `reuse lint` trên mỗi lần push và PR), thay
   huy hiệu của api.reuse.software: kho đã đăng ký và xác nhận e-mail nhưng máy chủ REUSE chưa trả kết quả
   (`uninitialised`).
@@ -52,6 +79,16 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   CRITICAL/HIGH đã có bản vá giảm từ 78 xuống 5 (image API, còn lại nằm trong pip/setuptools của image nền) và từ 92
   xuống 14 (image web, còn lại nằm trong nginx 1.28.3, bản mới nhất của dòng 1.28).
 - CI quét khóa và mật khẩu lộ trong mã bằng gitleaks.
+- Container dựng từ mã (API, worker, migrate, web) chạy với hệ tệp gốc chỉ đọc, `cap_drop: [ALL]`,
+  `no-new-privileges`; gateway bỏ mọi capability trừ bốn cái nginx cần.
+- Mọi GitHub Action ghim theo SHA commit; thêm CodeQL (Python, TypeScript), OpenSSF Scorecard, dependabot (Actions,
+  npm, image Docker). Bản phát hành thêm SBOM SPDX (Syft) và chứng nhận nguồn gốc bản dựng (GitHub attestation),
+  kiểm bằng `gh attestation verify`.
+
+### Fixed
+- Khả năng truy cập (axe-core, WCAG 2.1 AA): tên đọc của logo, ô tìm kiếm, nút thông báo, hồ sơ cá nhân và liên kết
+  console khớp chữ hiển thị; ảnh đại diện trong Trò chuyện đủ tương phản (≥ 4,7:1); bảng cuộn ngang dùng được bằng
+  bàn phím; liên kết trong đoạn văn có gạch chân.
 
 ## [0.7.0] - 2026-11-30
 

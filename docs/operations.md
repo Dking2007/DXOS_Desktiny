@@ -26,6 +26,13 @@ Migration là one-shot service `core-migrate`/`workspace-migrate`. Sau đổi mi
 chạy lại job migrate có chủ ý; không cho mỗi process API tự migrate. Nếu migration
 job lỗi, API không được khởi động thành công giả.
 
+## Tự chẩn đoán
+
+`make doctor` (hoặc `python3 scripts/doctor.py`) kiểm máy (Docker, Compose v2, RAM, ổ đĩa), `.env` (khóa thiếu, còn giá
+trị mẫu `REPLACE_WITH…` hay quá ngắn, `https` mà cookie chưa `Secure`, quyền đọc tệp) và stack đang chạy (container,
+job migrate, Core và Workspace qua cổng, realm Keycloak, ClamAV). Mỗi dòng ĐẠT / CẢNH BÁO / LỖI kèm cách sửa; chỉ đọc,
+không in giá trị bí mật nào. Stack chạy với project khác: `python3 scripts/doctor.py --project <tên>`.
+
 ## Readiness và lỗi phổ biến
 
 - Docker báo `dockerDesktopLinuxEngine` không tồn tại: bật Docker Desktop, chờ engine
@@ -64,6 +71,43 @@ journalctl -u desktiny-reconcile -f      # "Đang chạy đúng v…, mọi cont
 Mã thoát khác 0, ghi trong journal, khi: tag mới chưa ký hoặc chữ ký không khớp khóa đã tin (`unsigned`), có sửa đổi
 chưa commit trong thư mục mã (`dirty`), bản mới không khỏe và đã quay về (`rolled_back`), hoặc dựng lại mà vẫn không
 khỏe (`unhealthy`). Thử trước, không đổi gì: `python3 scripts/reconcile.py --once --dry-run --require-signed`.
+
+## Nâng cấp và lùi bản
+
+Một bản phát hành là một tag `vX.Y.Z` có `dxos-X.Y.Z.tar.gz`, `SHA256SUMS`, chữ ký Sigstore và chứng nhận nguồn gốc bản
+dựng. Migration chỉ thêm (không xóa cột hay bảng trong cùng bản MAJOR), nên bản cũ vẫn chạy được trên CSDL đã nâng.
+
+**Cài từ kho git (đề xuất, cũng là cách `reconcile.py` làm):**
+
+```bash
+make doctor                                   # máy và stack đang ổn trước khi đổi
+python3 scripts/backup.py --project dx-workspace --out /duong/dan/ngoai/repo/truoc-nang-cap  # mục Sao lưu bên dưới
+git fetch --tags && git verify-commit vX.Y.Z  # chỉ nâng lên bản có chữ ký
+git checkout vX.Y.Z
+docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace up --build -d
+make doctor                                   # migrate xong, mọi dịch vụ khỏe
+```
+
+**Cài từ tệp phát hành:** tải `dxos-X.Y.Z.tar.gz` và `SHA256SUMS`, kiểm `sha256sum -c SHA256SUMS --ignore-missing`, giải
+nén cạnh bản đang chạy, chép `.env` và `infra/identity/generated/` của bản cũ sang, rồi chạy lệnh `up` như trên **cùng tên
+project** (`COMPOSE_PROJECT_NAME` hoặc mặc định `dx-workspace`) để dùng lại volume.
+
+**Lùi bản:** `git checkout <tag cũ>` (hoặc thư mục giải nén cũ) rồi cùng lệnh `up --build -d`. `reconcile.py` tự làm việc
+này khi bản mới không khỏe. Chỉ khôi phục bản sao lưu khi bản mới đã sửa dữ liệu theo cách bản cũ không đọc được; CHANGELOG
+ghi rõ ở mục **Changed** khi có trường hợp đó.
+
+**Thay đổi cần biết khi lên bản sau 0.7.0:**
+
+- IT/OT: `OT_REQUIRE_SIGNATURE=true` trong Compose. Thiết bị thật phải có khóa: `python -m dx_core.ot keygen --out
+  thiet-bi.pem` trên thiết bị, rồi quản trị kỹ thuật của ứng dụng `equipment` đăng ký khóa công khai bằng
+  `PUT /core/v1/ot/devices/{mã}/key` (body `{"public_key": "<base64>"}`); thu hồi bằng `DELETE`. Muốn giữ cách cũ (không ký)
+  trong lúc chuyển: `OT_REQUIRE_SIGNATURE=false` trong `.env`; thiết bị đã đăng ký khóa thì vẫn bắt buộc ký.
+- Hồ dữ liệu: `storage-init` bật versioning và S3 Object Lock cho bucket `dx-lake` (COMPLIANCE, 365 ngày; đổi bằng
+  `LAKE_LOCK_MODE`, `LAKE_LOCK_DAYS`, `LAKE_LOCK_DAYS=0` để bỏ qua). Từ đó tệp Parquet và manifest **không xóa được**
+  trước hạn, kể cả bằng khóa kho lưu trữ; chỉ `docker compose down -v` (xóa cả volume) mới xóa. Muốn thử trước, đặt
+  `LAKE_LOCK_MODE=GOVERNANCE`.
+- Container dựng từ mã chạy chỉ đọc (`read_only`), bỏ mọi capability, `no-new-privileges`; thư mục tạm là `/tmp` trong
+  bộ nhớ (512 MB). Plugin hay tích hợp tự thêm ghi tệp ra ổ đĩa của container sẽ cần một volume riêng.
 
 ## Sao lưu và khôi phục
 
@@ -125,6 +169,13 @@ Nguồn: stack đang chạy `dxos-main` (chỉ đọc, không dừng); đích: p
 Giải thích số: dữ liệu demo rất nhỏ nên thời gian ngắn; RTO thực tế sẽ tăng theo kích thước dữ liệu và chưa gồm
 thời gian dựng hạ tầng, nạp `.env`, khởi động API/gateway. Chưa đo: đăng nhập SSO trên môi trường đã khôi phục,
 tải tệp qua API, workflow đang chờ.
+
+### Diễn tập tự động ở mỗi lần đẩy mã
+
+`scripts/thu_khoi_phuc.sh` (bước cuối của `scripts/chay_that.sh`, chạy trong CI): sao lưu stack vừa kiểm, khôi phục vào
+một project tạm chỉ có `postgres` và `object-storage` (không mở cổng), so số dòng 13 bảng chính của ba CSDL và số tệp
+trong kho đối tượng, rồi gỡ project tạm. Lượt 30/11/2026 trên máy phát triển: sao lưu 6 giây, khôi phục 6 giây, 13 bảng
+và 16 tệp khớp. Bước này không thay diễn tập có đăng nhập ở trên.
 
 **RPO khuyến nghị:** sao lưu mỗi ngày (cron/Task Scheduler gọi `backup.py`), tức mất tối đa tới 24 giờ dữ liệu;
 giảm xuống theo nhu cầu vì một lần backup chỉ mất vài giây ở quy mô này. **RTO đã đo:** 6,2 giây cho bước khôi phục

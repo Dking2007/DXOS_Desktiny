@@ -119,6 +119,31 @@ Tài nguyên (logo, favicon, ảnh nền) được lưu trong cơ sở dữ li�
 đại diện, vì Core không nhận SVG và trang đăng nhập cần hiển thị logo trước khi có phiên. Chúng được phục vụ ở
 `/workspace/v1/appearance/assets/{id}` với `Content-Security-Policy: default-src 'none'` và `nosniff`.
 
+## Chữ ký nhà phát hành
+
+Một gói `.zip` (gói giao diện, hoặc plugin đóng gói) có thể mang chữ ký Ed25519 của nhà phát hành: tệp `desktiny.sig`
+ở gốc gói, ký trên danh sách `<sha256>  <đường dẫn>` của mọi tệp còn lại. Sửa, thêm hay bớt một tệp bất kỳ làm hỏng
+chữ ký; nén lại thì không.
+
+```bash
+pip install "desktiny-plugin[ky]"
+desktiny-plugin keygen nha-phat-hanh.pem          # một lần; in khóa công khai, giữ kín tệp .pem
+desktiny-plugin sign dist/*.zip --key nha-phat-hanh.pem --key-id vn.nha-phat-hanh
+```
+
+Tổ chức cài gói khai trong `.env` (Compose truyền vào Workspace):
+
+| Biến | Ý nghĩa |
+|---|---|
+| `PACK_TRUSTED_KEYS` | JSON `{"vn.nha-phat-hanh": {"name": "Tên hiển thị", "public_key": "<base64>"}}`: nhà phát hành tin cậy |
+| `PACK_REVOKED` | Danh sách cách nhau dấu phẩy: mã khóa đã thu hồi, hoặc SHA-256 danh sách tệp của một gói cụ thể |
+| `PACK_REQUIRE_SIGNATURE` | `true`: chỉ nhận gói ký bởi nhà phát hành tin cậy. Mặc định `false` để gói cũ vẫn cài được |
+
+Màn hình xem trước ghi rõ: đã xác minh nhà phát hành nào, ký bằng khóa chưa tin cậy, hay chưa ký. Chữ ký sai (gói bị
+sửa sau khi ký), khóa hay gói đã thu hồi thì luôn bị từ chối (422). Nhật ký `pack.installed` và `plugin.installed` ghi
+trạng thái chữ ký, nhà phát hành và SHA-256 danh sách tệp, nên có thể tra lại đúng bản nào đã được cài. Gói đi kèm bản
+phát hành (`builtin`) không cần ký: chúng đến cùng mã nguồn đã kiểm bằng `SHA256SUMS` và chữ ký Sigstore.
+
 ## Gói của cơ quan (trình tạo gói)
 
 Nút **Tạo gói của cơ quan** mở trình tạo gói: tab **Giao diện** chỉnh trực quan với **xem trước** (thanh bên, thẻ,

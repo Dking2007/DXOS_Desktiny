@@ -441,7 +441,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Security | ClamAV | 1.4.7 | GPL-2.0-only | Malware scan of uploads | optional, off by default, separate service |
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
-| Extension | desktiny-plugin (this project) | 0.3.1 | Apache-2.0 | Plugin SDK and checker CLI | package in this repo |
+| Extension | desktiny-plugin (this project) | 0.4.0 | Apache-2.0 | SDK and CLI to check, package and sign plugins and packs | package in this repo |
 | Operations | Node.js | 22.17.0 | MIT | Frontend build | build time only |
 | Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
@@ -603,10 +603,14 @@ npm run dev --workspace apps/workspace-web
 | `python -m pytest -q` | Core, Workspace, flowkit, scripts | `requirements-dev.txt`; real PostgreSQL tests need `DX_TEST_POSTGRES_URL` |
 | `npm run lint && npm run typecheck && npm run test && npm run build` | ESLint, vue-tsc, Vitest, build | `npm ci` |
 | `npm run test:e2e` | Playwright E2E with sign-in | Running, seeded stack |
+| `scripts/chay_that.sh` | Builds the stack and runs it for real: `make demo-*`, the case flow in a browser, ClamAV, attack scenarios (`vuot-rao.mjs`), accessibility, self-healing, backup → restore into a scratch project (CI runs it on every push) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
+| `scripts/chay_chi_core.sh` | Core alone (`--profile core`): no Workspace and no web page, while the external `examples/core-client` and 5 demos work; CI builds it from the release source archive | Docker, Python 3.13 |
+| `node tests/acceptance/tiep-can.mjs` | WCAG 2.1 A/AA accessibility of 11 main pages (axe-core); serious findings fail the command | Running stack, credential file |
+| `make doctor` | Read-only self-check of the host, `.env` (missing keys, sample values, Secure cookie) and the running stack, with fixes | Python 3 |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | SPDX headers, REUSE compliance | Node.js; the `reuse` tool |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` matches the lockfiles | `npm ci` |
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) runs the steps above (except E2E) on every push and pull request. Test
+CI ([`ci.yml`](.github/workflows/ci.yml)) runs the steps above (except E2E) on every push and pull request; [`codeql.yml`](.github/workflows/codeql.yml) runs static analysis of Python and TypeScript and [`scorecard.yml`](.github/workflows/scorecard.yml) the OpenSSF Scorecard. Every action is pinned to a commit SHA; dependabot proposes updates weekly. Test
 doubles check the logic but do not replace acceptance with real PostgreSQL, SSO, Office or a clean install:
 [docs/acceptance.md](docs/acceptance.md).
 
