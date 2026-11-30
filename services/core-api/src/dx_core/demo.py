@@ -14,6 +14,7 @@ events the demos are meant to create; the audit demo rolls its tampering back.
 """
 
 import argparse
+import base64
 import socket
 import sys
 import time
@@ -48,6 +49,10 @@ def demo_lake(db, store, settings):
         for item in result["files"]:
             ok(f"{item['rows']:>5} dòng → s3://{settings.s3_lake_bucket}/{item['key']}  sha256 {item['sha256'][:12]}…")
         ok(f"manifest {result['manifest_sha256'][:12]}… nối với manifest trước, giữ đầu chuỗi nhật ký")
+    lock = lake.lock_status(store, settings)
+    if lock and lock["enabled"]:
+        ok(f"bucket {settings.s3_lake_bucket} ghi một lần (S3 Object Lock {lock['mode']}, {lock['days']} ngày): "
+           "tệp Parquet và manifest không xóa, không ghi đè được")
     else:
         last = lake.latest_manifest(store, settings.s3_lake_bucket)
         when = f" (lần xuất gần nhất {last['created_at'][:19]} UTC, core-worker tự xuất định kỳ)" if last else ""
@@ -95,9 +100,11 @@ def demo_ot(db, store, settings):
     _incident_workflow(db, settings)
     device = f"may-bom-{int(time.time()) % 10000}"
     if settings.mqtt_host and _reachable(settings.mqtt_host, settings.mqtt_port):
+        key = _device_key(db, settings, device)
         ok(f"gửi qua MQTT {settings.mqtt_host}:{settings.mqtt_port}, topic {ot.TOPIC.format(device=device)}")
-        ot.simulate(settings.mqtt_host, settings.mqtt_port, device, 6, 50.0, 3.0, 0.5)
+        ot.simulate(settings.mqtt_host, settings.mqtt_port, device, 6, 50.0, 3.0, 0.5, key)
         time.sleep(2)  # the bridge applies the last messages
+        _forgeries(db, settings, device, key)
     else:
         ok("broker MQTT chưa chạy (profile ot): gọi thẳng bước nhận số đo, cùng mã với cầu MQTT")
         for index in range(6):  # written under its own name, so tracing never passes it off as MQTT
@@ -111,6 +118,48 @@ def demo_ot(db, store, settings):
     if twin["status"] != "alert" or run is None:
         fail("chưa thấy cảnh báo hoặc quy trình sự cố")
     ok(f"vượt ngưỡng {twin['breaches']} → mở quy trình sự cố, lượt chạy {run.id[:8]}… trạng thái {run.state}")
+
+
+def _device_key(db, settings, device):
+    """The device's key pair, made here for the demo; a real device makes it itself and keeps the private half."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    key = Ed25519PrivateKey.generate()
+    raw = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    ot.register_key(db, settings, device, base64.b64encode(raw).decode(), "technical-admin")
+    ok(f"đăng ký khóa công khai Ed25519 của {device}; mỗi số đo được ký tại thiết bị")
+    return key
+
+
+def _forgeries(db, settings, device, key):
+    """Three messages an attacker on the network could send: none may change the twin."""
+    from datetime import UTC, datetime
+
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    db.expire_all()
+    before = next(t for t in ot.twins(db, settings) if t["device"] == device)["revision"]
+    at = datetime.now(UTC).isoformat()
+    genuine = ot.sign(key, device, {"temperature": 20.0}, at)
+    attempts = [
+        ("không chữ ký", {"readings": {"temperature": 20.0}, "at": at}),
+        ("sửa số đo sau khi ký", {**genuine, "signed": genuine["signed"].replace("20.0", "21.0")}),
+        ("ký bằng khóa khác", ot.sign(Ed25519PrivateKey.generate(), device, {"temperature": 20.0}, at)),
+    ]
+    ot.publish(settings.mqtt_host, settings.mqtt_port, device, [body for _, body in attempts])
+    time.sleep(2)
+    db.expire_all()
+    after = next(t for t in ot.twins(db, settings) if t["device"] == device)["revision"]
+    rejected = db.scalars(
+        select(Audit).where(Audit.application == settings.ot_application, Audit.action == "ot.reading_rejected")
+        .order_by(Audit.created_at.desc()).limit(3)
+    ).all()
+    reasons = sorted(a.detail.get("reason") for a in rejected if a.detail.get("device") == device)
+    if after != before or len(reasons) != 3:
+        fail(f"số đo giả mạo lọt qua hoặc không được ghi nhật ký (phiên bản {before}→{after}, từ chối {reasons})")
+    ok(f"3 số đo giả mạo qua broker ({', '.join(n for n, _ in attempts)}) bị cầu MQTT từ chối, "
+       f"bản sao số giữ nguyên, nhật ký ot.reading_rejected: {', '.join(reasons)}")
 
 
 def _reachable(host, port):
@@ -194,6 +243,11 @@ def demo_audit(db, store, settings):
         print("      (chưa có bản xuất hồ dữ liệu nào giữ đầu chuỗi; chạy demo lake trước để thấy bước này)")
     else:
         ok(f"so với đầu chuỗi đã chép ra hồ dữ liệu (manifest {anchor['manifest'][:8]}…): khớp={anchor['ok']}")
+        if (lake.lock_status(store, settings) or {}).get("enabled"):
+            answer = lake.try_erase_manifest(store, settings, anchor["manifest"])
+            if answer != "refused":
+                fail(f"xóa manifest giữ đầu chuỗi: {answer}")
+            ok("kẻ có khóa kho lưu trữ thử xóa manifest giữ đầu chuỗi: bị từ chối (Object Lock), bản neo còn nguyên")
     db.rollback()
     ok(f"hoàn tác: chuỗi trở lại ok={verify_chain(db, application)['ok']}")
 

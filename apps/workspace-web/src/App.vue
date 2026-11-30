@@ -136,12 +136,12 @@ function toggleSidebarCollapsed() {
     <div v-if="sidebar" class="sidebar-scrim" @click="sidebar = false" />
     <aside class="sidebar" :class="{ open: sidebar }">
       <div class="sidebar-head">
-        <RouterLink to="/home" class="brand" aria-label="Trang chủ"
+        <RouterLink to="/home" class="brand"
           ><span class="brand-mark has-logo" aria-hidden="true"
             ><img :src="brand.logo || STOCK_LOGO" alt="" width="28" height="28" /></span
           ><span class="brand-text" :title="[brand.name, brand.org].filter(Boolean).join(' · ')"
             ><span>{{ brand.name }}</span><small v-if="brand.org">{{ brand.org }}</small></span
-          ></RouterLink
+          ><span class="sr-only">, về trang chủ</span></RouterLink
         >
         <button
           class="sidebar-collapse"
@@ -199,7 +199,6 @@ function toggleSidebarCollapsed() {
           v-if="session.user?.roles?.includes('technical_admin')"
           href="/console/"
           class="console-link"
-          aria-label="Mở bảng điều khiển kỹ thuật của nền tảng"
           title="Công cụ cho quản trị kỹ thuật: schema, luồng, lượt chạy, nhật ký nền tảng. Không dùng cho nghiệp vụ hằng ngày."
           ><span class="console-link-text">Bảng điều khiển kỹ thuật</span><span aria-hidden="true">↗</span></a
         >
@@ -224,7 +223,6 @@ function toggleSidebarCollapsed() {
           class="topbar-search"
           type="button"
           data-tour="search"
-          aria-label="Tìm kiếm hoặc gõ lệnh (Ctrl + K)"
           aria-keyshortcuts="Control+K"
           @click="palette?.show()"
         >
@@ -246,11 +244,12 @@ function toggleSidebarCollapsed() {
           /></RouterLink>
           <NotificationPanel data-tour="notifications" />
           <span class="topbar-separator" />
-          <RouterLink to="/profile" class="user-profile" title="Hồ sơ cá nhân" aria-label="Hồ sơ cá nhân">
+          <RouterLink to="/profile" class="user-profile" title="Hồ sơ cá nhân">
             <span class="avatar" aria-hidden="true">{{ initials }}<AvatarPhoto :url="session.user?.avatar_url" /></span>
             <div>
               <strong>{{ session.user?.display_name }}</strong
-              ><small>{{ session.user?.job_title || roleLabel(session.user?.role) }}</small>
+              ><small>{{ session.user?.job_title || roleLabel(session.user?.role) }}</small
+              ><span class="sr-only">, hồ sơ cá nhân</span>
             </div>
           </RouterLink>
           <button

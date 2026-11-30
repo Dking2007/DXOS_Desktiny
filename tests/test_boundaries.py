@@ -21,6 +21,23 @@ def test_core_does_not_depend_on_workspace_business():
             )
 
 
+def test_core_uses_no_business_vocabulary(tmp_path):
+    """scripts/check_core_vocabulary.py: Core sạch, và một tệp có tên nghiệp vụ thì bị bắt (câu văn thì không)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("vocab", ROOT / "scripts/check_core_vocabulary.py")
+    vocab = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vocab)
+    assert vocab.main() == 0
+    sample = tmp_path / "sample.py"
+    sample.write_text(
+        'def list_cases(db):\n    """In this case the approval waits."""\n'
+        '    return db.get("/departments/{id}"), "Mở hồ sơ cases cũ"  # cases\n',
+        encoding="utf-8",
+    )
+    assert [hit for _, _, hit in vocab.scan(sample)] == ["cases", "departments"]
+
+
 def test_workspace_does_not_import_core_implementation():
     for path in (ROOT / "services/workspace-api/src").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))

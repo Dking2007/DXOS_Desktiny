@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+# Bản chạy trực tuyến có đúng bản phát hành mới nhất không: so số phiên bản Core và Workspace mà desktiny.cloud báo
+# (OpenAPI công khai, không cần đăng nhập) với tag phát hành mới nhất. Lệch thì lượt chạy đỏ, để người triển khai biết
+# cần cập nhật; không tự triển khai gì.
+name: Bản trực tuyến khớp bản phát hành
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  so-phien-ban:
+    runs-on: ubuntu-24.04
+    env:
+      SITE: https://desktiny.cloud
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: So phiên bản
+        run: |
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          want="${latest#v}"
+          fail=0
+          for api in core workspace; do
+            have=$(curl -sf --max-time 20 "$SITE/$api/v1/openapi.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])' || echo "không trả lời")
+            echo "$api: $SITE đang chạy $have, bản phát hành mới nhất $want" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$have" = "$want" ] || fail=1
+          done
+          if [ "$fail" = 1 ]; then
+            echo "::error::$SITE chưa chạy $latest. Cập nhật theo docs/operations.md (Nâng cấp và lùi bản)."
+            exit 1
+          fi

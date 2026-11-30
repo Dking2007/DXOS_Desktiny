@@ -747,6 +747,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/core/v1/ot/devices/{device}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ot Register Key
+         * @description Register or rotate the Ed25519 public key a device signs its readings with.
+         */
+        put: operations["ot_register_key_core_v1_ot_devices__device__key_put"];
+        post?: never;
+        /**
+         * Ot Revoke Key
+         * @description Revoke a device's key: its readings are refused until a new key is registered.
+         */
+        delete: operations["ot_revoke_key_core_v1_ot_devices__device__key_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/core/v1/ot/twins": {
         parameters: {
             query?: never;
@@ -812,6 +836,14 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** DeviceKeyInput */
+        DeviceKeyInput: {
+            /**
+             * Public Key
+             * @description Khóa công khai Ed25519, 32 byte mã hóa base64
+             */
+            public_key: string;
+        };
         /** GrantInput */
         GrantInput: {
             /** Subject */
@@ -850,11 +882,15 @@ export interface components {
             /** Device */
             device: string;
             /** Readings */
-            readings: {
+            readings?: {
                 [key: string]: number;
             };
             /** Observed At */
             observed_at?: string | null;
+            /** Signed */
+            signed?: string | null;
+            /** Sig */
+            sig?: string | null;
         };
         /** RecordInput */
         RecordInput: {
@@ -2465,6 +2501,72 @@ export interface operations {
                 "application/json": components["schemas"]["ReadingInput"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ot_register_key_core_v1_ot_devices__device__key_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceKeyInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ot_revoke_key_core_v1_ot_devices__device__key_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

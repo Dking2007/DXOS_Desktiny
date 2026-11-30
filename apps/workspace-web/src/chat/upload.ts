@@ -73,7 +73,8 @@ export function avatarColor(seed: string) {
   let hash = 0
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) | 0
   const hues = [188, 205, 262, 330, 24, 145, 46, 220]
-  return `hsl(${hues[Math.abs(hash) % hues.length]} 55% 46%)`
+  // 33% lightness keeps white initials at 4.7:1 or more on every hue (WCAG AA for small text).
+  return `hsl(${hues[Math.abs(hash) % hues.length]} 55% 33%)`
 }
 
 export function initials(name: string) {
