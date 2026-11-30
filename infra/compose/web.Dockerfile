@@ -14,6 +14,8 @@ RUN npm run build --workspace apps/${APP}
 RUN cp -R apps/${APP}/dist /web-dist
 
 FROM nginx:1.28.3-alpine
+# Bản vá bảo mật Alpine ra sau ngày dựng image nền (libcrypto3, curl, brotli…).
+RUN apk upgrade --no-cache
 COPY infra/compose/web.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /web-dist /usr/share/nginx/html
 EXPOSE 80

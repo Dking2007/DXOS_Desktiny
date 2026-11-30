@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
-FROM python:3.13.5-slim-bookworm
+FROM python:3.13.18-slim-bookworm
 ARG SERVICE
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends libpq5 \
+# upgrade: bản vá bảo mật Debian ra sau ngày dựng image nền (Trivy trong CI báo phần còn lại).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.lock /app/requirements.lock
 COPY packages/platform-kit /app/packages/platform-kit
