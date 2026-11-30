@@ -2039,90 +2039,6 @@
         }
       }
     },
-    "/core/v1/ot/devices/{device}/key": {
-      "put": {
-        "summary": "Ot Register Key",
-        "description": "Register or rotate the Ed25519 public key a device signs its readings with.",
-        "operationId": "ot_register_key_core_v1_ot_devices__device__key_put",
-        "parameters": [
-          {
-            "name": "device",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Device"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DeviceKeyInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Ot Revoke Key",
-        "description": "Revoke a device's key: its readings are refused until a new key is registered.",
-        "operationId": "ot_revoke_key_core_v1_ot_devices__device__key_delete",
-        "parameters": [
-          {
-            "name": "device",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Device"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/core/v1/ot/twins": {
       "get": {
         "summary": "Ot Twins",
@@ -2265,23 +2181,6 @@
         ],
         "title": "CompleteInput"
       },
-      "DeviceKeyInput": {
-        "properties": {
-          "public_key": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 40,
-            "title": "Public Key",
-            "description": "Khóa công khai Ed25519, 32 byte mã hóa base64"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "public_key"
-        ],
-        "title": "DeviceKeyInput"
-      },
       "GrantInput": {
         "properties": {
           "subject": {
@@ -2385,6 +2284,7 @@
             },
             "type": "object",
             "maxProperties": 50,
+            "minProperties": 1,
             "title": "Readings"
           },
           "observed_at": {
@@ -2398,36 +2298,13 @@
               }
             ],
             "title": "Observed At"
-          },
-          "signed": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 8000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Signed"
-          },
-          "sig": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sig"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "device"
+          "device",
+          "readings"
         ],
         "title": "ReadingInput"
       },
