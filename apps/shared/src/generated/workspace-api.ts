@@ -3616,10 +3616,7 @@ export interface components {
         };
         /** Body_attach_file_workspace_v1_plugin_v1_cases__case_id__files_post */
         Body_attach_file_workspace_v1_plugin_v1_cases__case_id__files_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
             /** Node Id */
             node_id?: string | null;
@@ -3644,10 +3641,7 @@ export interface components {
         };
         /** Body_install_workspace_v1_plugins_post */
         Body_install_workspace_v1_plugins_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_preview_workspace_v1_packs_preview_post */
@@ -3659,18 +3653,12 @@ export interface components {
         };
         /** Body_preview_workspace_v1_plugins_preview_post */
         Body_preview_workspace_v1_plugins_preview_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_put_avatar_workspace_v1_me_avatar_put */
         Body_put_avatar_workspace_v1_me_avatar_put: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_upload_asset_workspace_v1_packs__pack_id__assets_post */
@@ -3680,36 +3668,24 @@ export interface components {
              * @enum {string}
              */
             role: "logo" | "favicon" | "background";
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_upload_attachment_workspace_v1_conversations__conversation_id__attachments_post */
         Body_upload_attachment_workspace_v1_conversations__conversation_id__attachments_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_upload_file_workspace_v1_drive_files_post */
         Body_upload_file_workspace_v1_drive_files_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
             /** Folder Id */
             folder_id?: string | null;
         };
         /** Body_upload_media_workspace_v1_post_attachments_post */
         Body_upload_media_workspace_v1_post_attachments_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** CaseCreate */
@@ -4841,6 +4817,10 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /** WithdrawInput */
         WithdrawInput: {

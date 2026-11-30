@@ -97,7 +97,7 @@ down:
 demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace:
 	$(COMPOSE) --profile workspace exec -T core-api python -m dx_core.demo $(@:demo-%=%)
 
-demo: demo-lake demo-ot demo-lineage demo-audit
+demo: demo-ot demo-lake demo-lineage demo-audit
 
 # GitOps: kéo tag phát hành mới nhất, dựng lại, quay về bản trước nếu không khỏe (thêm --interval để chạy liên tục).
 reconcile:

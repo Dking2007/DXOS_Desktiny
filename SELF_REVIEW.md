@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Bản được rà | Bản phát hành **v0.5.0** (29/11/2026, `b38a225`), **v0.5.1** (sửa CVE ONLYOFFICE) và `main`; commit ghi ở từng dòng "Đã kiểm" |
-| Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), **29/11/2026** (`main`) |
+| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (hiện là `v0.6.0`; nếu phát hành `v0.6.1` thì rà trên `v0.6.1`). Commit ghi ở từng dòng "Đã kiểm" |
+| Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
 | Kho liên quan | [Desktiny_expansion_pack](https://github.com/Dking2007/Desktiny_expansion_pack) có bản tự rà riêng (`SELF_REVIEW.md` của kho đó) |
@@ -124,6 +124,7 @@ trong CI. Điểm cần chú ý:
 | PR #49 (khung Thông báo) chưa merge | Đã xử lý | Merge #54 rồi #49, có trong 0.5.0 | Raphael-Fug | xong |
 | 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
 | CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Đã xử lý trên `main` | Nâng bản vá (17.12, 26.8.2, 8.1.12, 2.0.23, 1.4.7; Nginx 1.28.3, RustFS 1.0.7), chạy thật trên stack mới ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74), `docs/acceptance.md`); phát hành `v0.6.0` 29/11/2026 | Dking2007 | xong |
+| `npm audit`: 12 cảnh báo mức vừa, đều ở công cụ phát triển (eslint, vitest, vite, vue-tsc); gói chạy trong sản phẩm: 0 (`npm audit --omit=dev`, 29/11) | Thấp | Nâng công cụ phát triển sau khi nộp; không vào bản phân phối | Raphael-Fug | sau 06/12 |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 
 ## 5. Đối chiếu yêu cầu đề thi

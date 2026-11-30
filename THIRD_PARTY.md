@@ -36,26 +36,27 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 - **ClamAV — GPL-2.0**: tùy chọn, profile `security`, container riêng; chỉ giao tiếp qua socket, không liên kết/đính kèm mã.
 - **certifi — MPL-2.0**: dùng nguyên bản, không sửa tệp.
 
-## 2. Thư viện Python (66) — nguồn: PyPI, khóa trong `requirements.lock`
+## 2. Thư viện Python (67) — nguồn: PyPI, khóa trong `requirements.lock`
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
 | alembic | 1.16.5 | MIT | thư viện (pip) |
 | annotated-types | 0.8.0 | MIT | thư viện (pip) |
 | anthropic | 2.3.0 | Apache-2.0 | thư viện (pip) |
+| annotated-doc | 0.0.7 | MIT | thư viện (pip) |
 | anyio | 4.15.1 | MIT | thư viện (pip) |
 | attrs | 26.1.0 | MIT | thư viện (pip) |
 | boto3 | 1.40.44 | Apache-2.0 | thư viện (pip) |
 | botocore | 1.40.76 | Apache-2.0 | thư viện (pip) |
-| certifi | 2026.7.22 | MPL-2.0 | thư viện (pip) |
+| certifi | 2026.11.20 | MPL-2.0 | thư viện (pip) |
 | cffi | 2.1.1 | MIT | thư viện (pip) |
 | click | 8.5.0 | BSD-3-Clause | thư viện (pip) |
 | colorama | 0.4.6 | BSD-3-Clause | thư viện (pip) |
 | coverage | 7.17.5 | Apache-2.0 | thư viện (pip) |
-| cryptography | 46.0.2 | Apache-2.0 OR BSD-3-Clause | thư viện (pip) |
+| cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause | thư viện (pip) |
 | docstring_parser | 0.18.0 | MIT | thư viện (pip) |
-| duckdb | 1.4.1 | MIT | thư viện (pip) |
-| fastapi | 0.118.0 | MIT | thư viện (pip) |
+| duckdb | 1.4.5 | MIT | thư viện (pip) |
+| fastapi | 0.165.0 | MIT | thư viện (pip) |
 | greenlet | 3.5.6 | MIT AND PSF-2.0 | thư viện (pip) |
 | h11 | 0.16.0 | MIT | thư viện (pip) |
 | httpcore | 1.0.9 | BSD-3-Clause | thư viện (pip) |
@@ -81,13 +82,13 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | pydantic-settings | 2.11.0 | MIT | thư viện (pip) |
 | pydantic_core | 2.50.1 | MIT | thư viện (pip) |
 | Pygments | 2.21.0 | BSD-2-Clause | thư viện (pip) |
-| PyJWT | 2.10.1 | MIT | thư viện (pip) |
-| pypdf | 6.20.1 | BSD-3-Clause | thư viện (pip) |
-| pytest | 8.4.2 | MIT | thư viện (pip) |
-| pytest-cov | 7.0.0 | MIT | thư viện (pip) |
+| PyJWT | 2.15.1 | MIT | thư viện (pip) |
+| pypdf | 6.21.4 | BSD-3-Clause | thư viện (pip) |
+| pytest | 9.2.0 | MIT | thư viện (pip) |
+| pytest-cov | 7.1.0 | MIT | thư viện (pip) |
 | python-dateutil | 2.9.0.post0 | Apache-2.0 OR BSD-3-Clause | thư viện (pip) |
 | python-dotenv | 1.2.4 | BSD-3-Clause | thư viện (pip) |
-| python-multipart | 0.0.20 | Apache-2.0 | thư viện (pip) |
+| python-multipart | 0.0.34 | Apache-2.0 | thư viện (pip) |
 | PyYAML | 6.0.3 | MIT | thư viện (pip) |
 | referencing | 0.37.0 | MIT | thư viện (pip) |
 | rpds-py | 2026.9.1 | MIT | thư viện (pip) |
@@ -96,7 +97,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | six | 1.17.0 | MIT | thư viện (pip) |
 | sniffio | 1.3.1 | MIT OR Apache-2.0 | thư viện (pip) |
 | SQLAlchemy | 2.0.43 | MIT | thư viện (pip) |
-| starlette | 0.48.0 | BSD-3-Clause | thư viện (pip) |
+| starlette | 1.10.0 | BSD-3-Clause | thư viện (pip) |
 | truststore | 0.10.5 | MIT | thư viện (pip) |
 | typing-inspection | 0.4.4 | MIT | thư viện (pip) |
 | typing_extensions | 4.16.0 | PSF-2.0 | thư viện (pip) |

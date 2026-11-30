@@ -19,8 +19,9 @@ bản 0.5.0 (29/11/2026). Dữ liệu là dữ liệu mẫu giả; không đưa 
    python scripts/seed.py --confirm-demo && python scripts/seed_demo.py --confirm-demo
    ```
 
-3. Cài bản mở rộng từ [Release v1.0.0](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.0.0):
-   gói *Một cửa cấp xã* và các plugin của nó; khai **người được phân công** trong cấu hình Sổ văn bản, Ký số (để
+3. Cài bản mở rộng từ [Release mới nhất](https://github.com/Dking2007/Desktiny_expansion_pack/releases/latest):
+   gói *Một cửa cấp xã* và các plugin của nó (cảnh *Một cửa* diễn trên máy trình diễn: bản trực tuyến chỉ cài gói
+   *Văn thư – điều hành*, xem README mục Demo); khai **người được phân công** trong cấu hình Sổ văn bản, Ký số (để
    trống thì không ai cấp số, ký được).
 4. Mở sẵn ba cửa sổ trình duyệt riêng (hồ sơ trình duyệt khác nhau, tránh lẫn phiên đăng nhập): `director`, `manager`,
    `staff`; một cửa sổ terminal chữ to cho phần bốn nguyên lý.
@@ -62,12 +63,13 @@ bản 0.5.0 (29/11/2026). Dữ liệu là dữ liệu mẫu giả; không đưa 
 
 ### 9–13: Bốn nguyên lý (terminal)
 
-Mỗi lệnh in từng bước đã kiểm, chạy khoảng 30–60 giây. Đọc dòng có dấu ✓.
+Mỗi lệnh in từng bước đã kiểm, chạy khoảng 30–60 giây. Đọc dòng có dấu ✓. Chạy `demo-ot` trước: trên máy mới, số đo
+nó tạo ra là dữ liệu để `demo-lake` có cái xuất ra hồ dữ liệu (`make demo` đã chạy đúng thứ tự này).
 
 | Lệnh | Nguyên lý | Chỉ vào |
 |---|---|---|
-| `make demo-lake` | (i) Vòng đời dữ liệu | Lịch sử xuất ra Parquet trong bucket `dx-lake`, DuckDB đọc mà không truy vấn PostgreSQL |
 | `make demo-ot` | (ii) Hội tụ IT/OT | Số đo MQTT vượt ngưỡng → bản sao số chuyển `alert` → mở quy trình sự cố |
+| `make demo-lake` | (i) Vòng đời dữ liệu | Lịch sử xuất ra Parquet trong bucket `dx-lake`, DuckDB đọc mà không truy vấn PostgreSQL |
 | `make demo-lineage` | (iii) Phả hệ, chất lượng | Đồ thị OpenLineage từ thiết bị tới bảng, kiểm `not_null`, `unique` |
 | `make demo-audit` | (iv) Zero-Trust | Sửa nhật ký bằng SQL bị chặn; tắt trigger rồi sửa thì kiểm chuỗi phát hiện, đầu chuỗi neo ở hồ dữ liệu không khớp |
 | `make demo-clamav` | (iv) Quét ở biên | Tệp EICAR bị từ chối, tệp sạch qua |
