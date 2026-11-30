@@ -5,6 +5,8 @@
     desktiny-plugin init thu-nghiem --id vn.co-quan.thu-nghiem --name "Thử nghiệm"
     desktiny-plugin check thu-nghiem/desktiny-plugin.json
     desktiny-plugin pack thu-nghiem -o thu-nghiem.zip
+    desktiny-plugin keygen nha-phat-hanh.pem               # một lần; khóa công khai đưa cho tổ chức cài gói
+    desktiny-plugin sign thu-nghiem.zip --key nha-phat-hanh.pem --key-id vn.co-quan
     desktiny-plugin dev event case.submitted --subject case:HS1 --secret <khoá> --url http://localhost:9100
     desktiny-plugin dev step tra_cuu_mst --config ma_so=0101 --secret <khoá> --manifest thu-nghiem/desktiny-plugin.json
 
@@ -26,7 +28,7 @@ import uuid
 import zipfile
 from pathlib import Path
 
-from . import sign
+from . import publisher, sign
 
 API_VERSION = 2
 SCOPES = {
@@ -192,6 +194,20 @@ def cmd_pack(args) -> int:
     return 0
 
 
+def cmd_keygen(args) -> int:
+    public = publisher.keygen(Path(args.output))
+    print(f"✓ Khóa riêng: {args.output} (giữ kín, chỉ máy đóng gói dùng)")
+    print(f"Khóa công khai (đưa vào PACK_TRUSTED_KEYS của tổ chức cài gói): {public}")
+    return 0
+
+
+def cmd_sign(args) -> int:
+    for path in args.zip:
+        digest = publisher.sign_zip(Path(path), Path(args.key), args.key_id)
+        print(f"✓ Đã ký {path} (khóa {args.key_id}, danh sách tệp sha256 {digest})")
+    return 0
+
+
 SERVER = '''# Máy chủ plugin tối thiểu: nhận sự kiện và bước quy trình đã ký, trả lời bằng JSON.
 import json
 import os
@@ -347,6 +363,14 @@ def main(argv: list[str] | None = None) -> int:
     pack.add_argument("path", nargs="?", default=".")
     pack.add_argument("-o", "--output")
     pack.set_defaults(run=cmd_pack)
+    keygen = commands.add_parser("keygen", help="Tạo cặp khóa Ed25519 của nhà phát hành.")
+    keygen.add_argument("output", help="tệp khóa riêng (PEM) sẽ ghi")
+    keygen.set_defaults(run=cmd_keygen)
+    signer = commands.add_parser("sign", help="Ký gói .zip (gói giao diện hoặc plugin) để Desktiny xác minh nhà phát hành.")
+    signer.add_argument("zip", nargs="+")
+    signer.add_argument("--key", required=True, help="khóa riêng PEM tạo bằng keygen")
+    signer.add_argument("--key-id", required=True, help="mã khóa, trùng với khóa trong PACK_TRUSTED_KEYS")
+    signer.set_defaults(run=cmd_sign)
     dev = commands.add_parser("dev", help="Đóng vai Desktiny: gửi sự kiện, gọi bước hoặc công cụ, có ký.")
     dev.add_argument("what", choices=["event", "step", "tool"])
     dev.add_argument("name", help="Loại sự kiện, kind của bước hoặc tên công cụ.")

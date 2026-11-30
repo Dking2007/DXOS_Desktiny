@@ -185,8 +185,15 @@ try {
     await staff.getByRole('button', { name: 'Chuyển duyệt' }).click()
     const dialog = staff.locator('dialog[open]')
     await dialog.getByRole('button', { name: /Chuyển duyệt|Xác nhận/ }).last().click()
-    await staff.waitForTimeout(2000)
-    return (await api(staff, `/cases/${caseId}`)).body.status
+    // Submitting starts the workflow in the background: wait (up to 30 s) until a step waits for an approver.
+    let body = {}
+    for (let i = 0; i < 60; i++) {
+      await staff.waitForTimeout(500)
+      body = (await api(staff, `/cases/${caseId}`)).body
+      if (body.status === 'processing' && (body.approval_tasks ?? []).some((t) => !t.decision)) break
+      if (!['processing', 'pending_workflow_start', 'needs_revision', 'draft'].includes(body.status)) break
+    }
+    return body.status
   }
   async function fileCount(expected) {
     for (let i = 0; i < 20; i++) {
@@ -203,23 +210,38 @@ try {
   await step('Trình hồ sơ (lần 1)', staff, submit)
 
   async function whoDecides() {
-    for (const user of APPROVERS) {
-      if (!creds[user]) continue
-      const page = await login(user)
-      const inbox = (await api(page, '/approval-tasks')).body
-      if ((inbox?.items ?? []).some((t) => t.case_id === caseId)) return [user, page]
+    // The step may reach the approver's inbox a moment after the case shows it: look again for up to 30 s.
+    for (let round = 0; round < 10; round++) {
+      for (const user of APPROVERS) {
+        if (!creds[user]) continue
+        const page = await login(user) // signs in once, then reuses the page
+        const inbox = (await api(page, '/approval-tasks')).body
+        if ((inbox?.items ?? []).some((t) => t.case_id === caseId)) return [user, page]
+      }
+      await staff.waitForTimeout(3000)
     }
     throw new Error('không tìm thấy người được giao bước duyệt trong ' + APPROVERS.join(', '))
   }
   async function decide(page, action, reason) {
     await page.goto(`${BASE}/cases/${caseId}`)
     await page.waitForLoadState('networkidle')
+    const before = (await api(page, `/cases/${caseId}`)).body
+    const waiting = new Set((before.approval_tasks ?? []).filter((t) => !t.decision).map((t) => t.id))
     await page.locator('.sticky-actions').getByRole('button', { name: action }).click()
     const dialog = page.locator('dialog[open]')
     if (reason) await dialog.locator('#decision-reason').fill(reason)
     await dialog.getByRole('button', { name: /Trả lại hồ sơ|Xác nhận phê duyệt|Xác nhận chuyển duyệt|Xác nhận/ }).last().click()
-    await page.waitForTimeout(2000)
-    return (await api(page, `/cases/${caseId}`)).body.status
+    // The workflow applies the decision in the background: wait (up to 30 s) until the case shows its result, i.e.
+    // returned, finished, or a new step waiting for the next approver; a fixed delay was too short on slow runners.
+    let now = before
+    for (let i = 0; i < 60; i++) {
+      await page.waitForTimeout(500)
+      now = (await api(page, `/cases/${caseId}`)).body
+      if (reason && now.status === 'needs_revision') break
+      if (!reason && !['processing', 'pending_workflow_start'].includes(now.status)) break
+      if (!reason && (now.approval_tasks ?? []).some((t) => !t.decision && !waiting.has(t.id))) break
+    }
+    return now.status
   }
   await step('Người duyệt trả lại kèm lý do', null, async () => {
     const [user, page] = await whoDecides()

@@ -240,6 +240,32 @@ def check_anchor(db: Session, store, settings, application: str) -> dict | None:
     }
 
 
+def lock_status(store, settings) -> dict | None:
+    """The lake bucket's write-once rule (S3 Object Lock), or None when storage has none (local disk, plain S3)."""
+    if settings.storage_backend == "local":
+        return None
+    try:
+        rule = store.client.get_object_lock_configuration(Bucket=settings.s3_lake_bucket)["ObjectLockConfiguration"]
+    except Exception:  # noqa: BLE001 - no lock configured, or a backend without Object Lock
+        return None
+    retention = rule.get("Rule", {}).get("DefaultRetention", {})
+    return {"enabled": rule.get("ObjectLockEnabled") == "Enabled", "mode": retention.get("Mode"),
+            "days": retention.get("Days")}
+
+
+def try_erase_manifest(store, settings, run_id: str) -> str:
+    """Try to delete the stored version of one manifest, as an attacker holding the storage keys would.
+    Returns the storage's answer: 'refused' under Object Lock, 'deleted' otherwise (only call this in a demo)."""
+    key = f"_manifests/{run_id}.json"
+    versions = store.client.list_object_versions(Bucket=settings.s3_lake_bucket, Prefix=key).get("Versions", [])
+    version = next((v["VersionId"] for v in versions if v["Key"] == key), None)
+    try:
+        store.client.delete_object(Bucket=settings.s3_lake_bucket, Key=key, **({"VersionId": version} if version else {}))
+    except Exception as exc:  # noqa: BLE001 - botocore ClientError AccessDenied is the expected answer
+        return "refused" if "AccessDenied" in str(exc) or "retention" in str(exc).lower() else f"error: {exc}"
+    return "deleted"
+
+
 def lineage_graph(db: Session, limit: int = 200) -> dict:
     events = list(db.scalars(select(LineageEvent).order_by(LineageEvent.created_at.desc()).limit(limit)))
     nodes, edges = {}, set()

@@ -14,7 +14,7 @@ VERSION  ?= $(shell $(PYTHON) -c "import re,sys;print(re.search(r'version = \"(.
 COMPOSE  := docker compose --env-file .env -f infra/compose/compose.yaml
 
 .PHONY: help venv deps build test lint check install dist up up-ot up-secure down seed reuse licenses third-party clean \
-        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace reconcile
+        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace reconcile doctor
 
 help:
 	@echo "venv        tạo $(VENV) và cài phụ thuộc Python (khóa bằng requirements.lock)"
@@ -33,6 +33,7 @@ help:
 	@echo "demo-trace  (iii) truy ngược chỉ số sự cố đã xử lý về số đo và tệp Parquet"
 	@echo "demo-audit  (iv) sửa nhật ký bị chặn, rồi bị phát hiện"
 	@echo "demo-clamav (iv) tệp EICAR bị chặn ở cửa vào (cần up-secure)"
+	@echo "doctor      tự chẩn đoán máy, .env và stack đang chạy (chỉ đọc)"
 	@echo "reconcile   (iv) GitOps: chạy theo tag phát hành mới nhất, tự quay về khi lỗi"
 	@echo "reuse       reuse lint (cần: pipx install reuse)"
 	@echo "licenses    quét giấy phép thư viện, cập nhật THIRD_PARTY.md"
@@ -105,6 +106,9 @@ reconcile:
 
 seed:
 	$(PYTHON) scripts/seed.py --confirm-demo
+
+doctor:
+	$(PYTHON) scripts/doctor.py
 
 reuse:
 	reuse lint

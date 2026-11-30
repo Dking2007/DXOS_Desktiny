@@ -90,10 +90,30 @@ không thuộc phạm vi đợt đầu; tránh render nội dung không tin cậ
 Kiểm định dạng file/giới hạn giải nén không phải quét malware. Quét mã độc là tùy chọn,
 xem mục "Quét mã độc (ClamAV)" bên dưới; sandbox scan chưa có. Audit của Core có chuỗi băm SHA-256 (`GET
 /core/v1/audit-logs/verify`) và trigger chặn sửa/xóa trên PostgreSQL: sửa trực tiếp
-bằng SQL bị phát hiện. Chuỗi không chống được người ghi lại toàn bộ bảng rồi tính lại mọi
-hash; muốn chống điều đó phải lưu `head` ở nơi quản trị DB không sửa được (chưa làm).
+bằng SQL bị phát hiện. Người ghi lại toàn bộ bảng rồi tính lại mọi hash vẫn bị phát hiện: mỗi lần xuất hồ dữ liệu,
+`head` của từng chuỗi được chép vào manifest trong bucket `dx-lake`, và bucket này khóa ghi một lần (S3 Object Lock
+COMPLIANCE, 365 ngày mặc định), nên cả người giữ khóa kho lưu trữ cũng không xóa hay ghi đè được manifest trước hạn.
+Dòng ghi sau lần xuất gần nhất chưa được neo.
 Audit của Workspace và các dòng Core ghi trước `core_0003` chưa có chuỗi.
 Không log Authorization/cookie/secret hoặc toàn bộ nội dung tài liệu.
+
+## Thiết bị IT/OT
+
+Thiết bị không đăng nhập Keycloak; nó được xác thực bằng chữ ký Ed25519 trên từng số đo. Khóa riêng sinh và giữ trên
+thiết bị (`python -m dx_core.ot keygen`), khóa công khai do quản trị kỹ thuật của ứng dụng thiết bị đăng ký vào Core
+(`PUT /core/v1/ot/devices/{mã}/key`, thu hồi bằng `DELETE`; mỗi lần đổi là một phiên bản có nhật ký). Chữ ký phủ
+`<mã thiết bị>\n<nội dung đã ký>`, nên không sửa được số đo và không mượn được chữ ký sang thiết bị khác. Phát lại
+một số đo cũ không đổi gì (cũ hơn trạng thái hiện tại thì chỉ ghi cờ `late`, trùng thì bỏ qua). Compose đặt
+`OT_REQUIRE_SIGNATURE=true`: thiết bị chưa có khóa bị từ chối. Broker MQTT chỉ ở mạng nội bộ và chưa xác thực kết nối.
+
+## Container và chuỗi cung ứng
+
+Container dựng từ mã chạy chỉ đọc (`read_only`, `/tmp` trong bộ nhớ), bỏ mọi Linux capability, `no-new-privileges`,
+người dùng không phải root (uid 10001); gateway chỉ giữ bốn capability nginx cần. Chỉ gateway mở cổng ra máy chủ
+(`127.0.0.1`). CI: gitleaks, CodeQL, Trivy quét image, pip-audit, OpenSSF Scorecard, action ghim theo SHA, dependabot.
+Bản phát hành có SBOM (CycloneDX, SPDX), chữ ký Sigstore của `SHA256SUMS` và chứng nhận nguồn gốc bản dựng;
+`reconcile.py --require-signed` chỉ triển khai commit có chữ ký. `tests/acceptance/vuot-rao.mjs` thử 15 cách tấn công
+trên stack thật ở mỗi lần đẩy mã.
 
 ## Quét mã độc (ClamAV)
 

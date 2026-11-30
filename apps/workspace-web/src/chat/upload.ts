@@ -16,7 +16,12 @@ export function uploadAttachment(
   csrf: string,
   onProgress: (fraction: number) => void,
 ): { promise: Promise<ChatAttachment>; abort: () => void } {
-  return uploadWithProgress<ChatAttachment>(`/conversations/${conversationId}/attachments`, file, csrf, onProgress)
+  return uploadWithProgress<ChatAttachment>(
+    `/conversations/${conversationId}/attachments`,
+    file,
+    csrf,
+    onProgress,
+  )
 }
 
 /**
@@ -29,13 +34,17 @@ export function uploadWithProgress<T>(
   csrf: string,
   onProgress: (fraction: number) => void,
 ): { promise: Promise<T>; abort: () => void } {
+  // Only a Workspace API route of this origin: no scheme, no dot segment (CodeQL js/client-side-request-forgery).
+  if (!/^\/[A-Za-z0-9/_-]*$/.test(path) || path.split('/').includes('..'))
+    throw new Error(`Đường dẫn tải lên không hợp lệ: ${path}`)
   const xhr = new XMLHttpRequest()
   const promise = new Promise<T>((resolve, reject) => {
     xhr.open('POST', `/workspace/v1${path}`)
     xhr.withCredentials = true
     xhr.setRequestHeader('X-CSRF-Token', csrf || csrfCookie('workspace'))
     xhr.setRequestHeader('Idempotency-Key', newIntent())
-    xhr.upload.onprogress = (event) => event.lengthComputable && onProgress(event.loaded / event.total)
+    xhr.upload.onprogress = (event) =>
+      event.lengthComputable && onProgress(event.loaded / event.total)
     xhr.onload = () => {
       let body: Record<string, unknown> = {}
       try {
@@ -49,11 +58,14 @@ export function uploadWithProgress<T>(
           new ApiError(
             xhr.status,
             String(body.code ?? 'upload_failed'),
-            typeof body.detail === 'string' ? body.detail : 'Không tải được tệp lên.',
+            typeof body.detail === 'string'
+              ? body.detail
+              : 'Không tải được tệp lên.',
           ),
         )
     }
-    xhr.onerror = () => reject(new ApiError(0, 'network_error', 'Mất kết nối khi tải tệp lên.'))
+    xhr.onerror = () =>
+      reject(new ApiError(0, 'network_error', 'Mất kết nối khi tải tệp lên.'))
     xhr.onabort = () => reject(new ApiError(0, 'aborted', 'Đã hủy tải lên.'))
     const form = new FormData()
     form.append('file', file)
@@ -73,7 +85,8 @@ export function avatarColor(seed: string) {
   let hash = 0
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) | 0
   const hues = [188, 205, 262, 330, 24, 145, 46, 220]
-  return `hsl(${hues[Math.abs(hash) % hues.length]} 55% 46%)`
+  // 33% lightness keeps white initials at 4.7:1 or more on every hue (WCAG AA for small text).
+  return `hsl(${hues[Math.abs(hash) % hues.length]} 55% 33%)`
 }
 
 export function initials(name: string) {
@@ -111,19 +124,32 @@ export function listTime(iso: string) {
     return date.toLocaleDateString('vi-VN', { weekday: 'short' })
   // Day and month only: the person's date format without its year.
   const full = formatDate(date)
-  return preferences.value.dateFormat === 'ymd' ? full.slice(5) : full.slice(0, 5)
+  return preferences.value.dateFormat === 'ymd'
+    ? full.slice(5)
+    : full.slice(0, 5)
 }
 
 /** True when `file` matches the chat composer's accept list (MIME type or file extension). */
-export function fileAllowed(file: { name: string; type: string }, accept = ACCEPT) {
+export function fileAllowed(
+  file: { name: string; type: string },
+  accept = ACCEPT,
+) {
   const name = file.name.toLowerCase()
-  return accept.split(',').some((rule) =>
-    rule.startsWith('.') ? name.endsWith(rule) : !!file.type && file.type === rule,
-  )
+  return accept
+    .split(',')
+    .some((rule) =>
+      rule.startsWith('.')
+        ? name.endsWith(rule)
+        : !!file.type && file.type === rule,
+    )
 }
 
 /** Why a picked file cannot be attached, or null when it can. */
-export function attachmentProblem(file: { name: string; type: string; size: number }) {
+export function attachmentProblem(file: {
+  name: string
+  type: string
+  size: number
+}) {
   if (!fileAllowed(file)) return 'Loại tệp không hỗ trợ'
   if (file.size > MAX_FILE_BYTES) return `Vượt ${fileSize(MAX_FILE_BYTES)}`
   return null
@@ -132,7 +158,8 @@ export function attachmentProblem(file: { name: string; type: string; size: numb
 /** Plain-text preview of a message that only carries attachments. */
 export function attachmentSummary(kinds: string[]) {
   if (!kinds.length) return ''
-  if (kinds.every((k) => k === 'image')) return kinds.length > 1 ? `${kinds.length} ảnh` : 'Ảnh'
+  if (kinds.every((k) => k === 'image'))
+    return kinds.length > 1 ? `${kinds.length} ảnh` : 'Ảnh'
   if (kinds.includes('video')) return 'Video'
   return `${kinds.length} tệp đính kèm`
 }
