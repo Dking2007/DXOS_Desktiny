@@ -10,7 +10,8 @@ on:
 permissions: {}
 jobs:
   dong-bo:
-    if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    # Điều kiện đặt ở từng bước chứ không ở job: PR của người thì job vẫn chạy và xanh (không làm gì), thay vì hiện
+    # "skipping" màu xám trông như lỗi.
     runs-on: ubuntu-24.04
     permissions:
       contents: write  # commit THIRD_PARTY.md vào nhánh dependabot
@@ -19,15 +20,30 @@ jobs:
       BRANCH: ${{ github.event.pull_request.head.ref }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Chỉ PR của dependabot trong kho này cần đồng bộ
+        id: can
+        env:  # qua biến môi trường, không chèn thẳng vào lệnh (tránh script injection)
+          ACTOR: ${{ github.actor }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$ACTOR" = "dependabot[bot]" ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then
+            echo "chay=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "PR không phải của dependabot: không có gì để đồng bộ."
+          fi
+      - if: steps.can.outputs.chay == '1'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.head.ref }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - if: steps.can.outputs.chay == '1'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-      - name: Cài đúng lockfile, không chạy script cài đặt của gói
+      - if: steps.can.outputs.chay == '1'
+        name: Cài đúng lockfile, không chạy script cài đặt của gói
         run: npm ci --ignore-scripts
-      - name: Sinh lại THIRD_PARTY.md, commit nếu khác
+      - if: steps.can.outputs.chay == '1'
+        name: Sinh lại THIRD_PARTY.md, commit nếu khác
         run: |
           node scripts/gen_third_party.mjs
           if git diff --quiet THIRD_PARTY.md; then echo "THIRD_PARTY.md đã khớp lockfile."; exit 0; fi
