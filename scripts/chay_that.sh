@@ -3,8 +3,9 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 #
 # Chạy thật trên một stack Compose dựng từ mã đang có: bốn nguyên lý kỹ thuật và truy ngược chỉ số
-# (make demo-*), luồng hồ sơ qua trình duyệt, ba ca kiểm dịch ClamAV và tự phục hồi. CI chạy đúng script này ở mỗi
-# lần đẩy mã (job "stack" trong .github/workflows/ci.yml); người ngoài nhóm chạy lại bằng cùng một lệnh:
+# (make demo-*), luồng hồ sơ qua trình duyệt, ba ca kiểm dịch ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi và
+# sao lưu → khôi phục. CI chạy đúng script này ở mỗi lần đẩy mã (job "stack" trong .github/workflows/ci.yml);
+# người ngoài nhóm chạy lại bằng cùng một lệnh:
 #
 #   scripts/chay_that.sh                       # dựng, chạy hết, giữ stack lại để xem
 #   DOWN=1 scripts/chay_that.sh                # xong thì gỡ stack và volume
@@ -73,6 +74,10 @@ for name in ot lake lineage audit clamav trace; do
 done
 grep -q 'qua broker MQTT' "$OUT/demo-trace.txt" || bad "demo-trace: số đo không đi qua broker MQTT"
 ok "số đo của demo-trace đi qua broker MQTT thật"
+grep -q 'bị cầu MQTT từ chối' "$OUT/demo-ot.txt" || bad "demo-ot: số đo giả mạo không bị từ chối"
+ok "số đo ký Ed25519 tại thiết bị; 3 số đo giả mạo qua broker bị từ chối"
+grep -q 'bị từ chối (Object Lock)' "$OUT/demo-audit.txt" || bad "demo-audit: hồ dữ liệu không khóa ghi một lần"
+ok "hồ dữ liệu ghi một lần (Object Lock): xóa manifest giữ đầu chuỗi nhật ký bị từ chối"
 
 step "Luồng hồ sơ qua trình duyệt"
 if [ -z "${PACK_DIR:-}" ]; then
@@ -108,6 +113,29 @@ scan dung 503
 wait_for 300 "ClamAV sau khi bật lại" healthy clamav
 scan sach 201
 
+step "Thử vượt rào"
+BASE_URL="$BASE_URL" CREDS="$CREDS" $NODE tests/acceptance/vuot-rao.mjs > "$OUT/vuot-rao.txt" 2>&1 \
+  || { cat "$OUT/vuot-rao.txt"; bad "có kịch bản tấn công lọt rào"; }
+ok "$(tail -1 "$OUT/vuot-rao.txt")"
+open_ports=$(docker ps --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --format '{{.Names}} {{.Ports}}' \
+  | grep -- '->' | grep -v -- '-gateway-1 ' || true)
+[ -z "$open_ports" ] || bad "dịch vụ ngoài gateway mở cổng ra máy chủ: $open_ports"
+ok "chỉ cổng gateway mở ra ngoài; CSDL, Keycloak, kho S3, broker, MQTT, ClamAV, API chỉ ở mạng nội bộ"
+hardened=$(docker inspect -f '{{.Name}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}}' \
+  "${COMPOSE_PROJECT_NAME}-core-api-1" "${COMPOSE_PROJECT_NAME}-workspace-api-1")
+echo "$hardened" | grep -qv 'true \[ALL\] \[no-new-privileges:true\]' && bad "container chưa khóa quyền: $hardened"
+ok "container API chạy chỉ đọc, bỏ mọi capability, cấm leo quyền (no-new-privileges)"
+
+step "Khả năng truy cập (WCAG 2.1 A/AA, axe-core)"
+# axe-core là công cụ đo như Trivy hay gitleaks: cài vào thư mục riêng, không vào package.json hay lockfile (#13).
+AXE_DIR="${AXE_DIR:-$PWD/test-results/.axe}"
+[ -f "$AXE_DIR/node_modules/axe-core/axe.min.js" ] || npm install --prefix "$AXE_DIR" --no-audit --no-fund \
+  axe-core@4.14.0 > "$OUT/axe-cai.log" 2>&1 || bad "không cài được axe-core"
+export AXE_SOURCE="$AXE_DIR/node_modules/axe-core/axe.min.js"
+BASE_URL="$BASE_URL" CREDS="$CREDS" OUT="$OUT/tiep-can" $NODE tests/acceptance/tiep-can.mjs > "$OUT/tiep-can.txt" 2>&1 \
+  || { cat "$OUT/tiep-can.txt"; bad "có lỗi tiếp cận mức nghiêm trọng hoặc cao"; }
+ok "$(tail -1 "$OUT/tiep-can.txt")"
+
 step "Tự phục hồi"
 alive || bad "dịch vụ không sống trước khi gây sự cố"
 docker stop "${COMPOSE_PROJECT_NAME}-core-api-1" > /dev/null
@@ -120,5 +148,9 @@ started=$(date +%s)
 "$PYTHON" scripts/reconcile.py --ref HEAD --once "${PROFILES[@]}" | tee "$OUT/tu-phuc-hoi.txt"
 wait_for 300 "dịch vụ sau reconcile" alive
 ok "reconcile dựng lại và xác nhận khỏe; API trả 401 sau $(( $(date +%s) - started )) s"
+
+step "Sao lưu rồi khôi phục vào project tạm"
+result=$(PYTHON="$PYTHON" OUT="$OUT/khoi-phuc" scripts/thu_khoi_phuc.sh 2>&1) || { echo "$result"; bad "sao lưu → khôi phục"; }
+ok "$(echo "$result" | tail -1)"
 
 printf '\nTất cả đạt. Chi tiết trong %s/\n' "$OUT" | tee -a "$SUMMARY"

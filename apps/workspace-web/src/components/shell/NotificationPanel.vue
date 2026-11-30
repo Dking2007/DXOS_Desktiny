@@ -118,7 +118,7 @@ async function openItem(item: Notification) {
       ref="trigger"
       class="icon-button notification-button"
       type="button"
-      :aria-label="unreadCount ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'"
+      :aria-label="unreadCount ? `Thông báo, ${unreadCount > 9 ? '9+' : unreadCount} chưa đọc` : 'Thông báo'"
       aria-haspopup="dialog"
       :aria-expanded="open"
       :title="unreadCount ? `Thông báo (${unreadCount} chưa đọc)` : 'Thông báo'"

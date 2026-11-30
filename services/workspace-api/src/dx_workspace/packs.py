@@ -42,6 +42,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from . import models as m
+from . import pack_signing
 from . import schemas as s
 from .automations import Graph, require_valid, trigger_event, trigger_form
 from .policies import current_user, permissions
@@ -416,6 +417,7 @@ class Pack:
     knowledge: dict[str, tuple[str, str]] = field(default_factory=dict)
     assets: dict[str, tuple[str, bytes]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    signature: dict | None = None  # the publisher's signature (pack_signing.check); None for built-in packs
 
 
 def first_error(exc: ValidationError) -> str:
@@ -1064,7 +1066,11 @@ def build_router(app):
         if not file:
             raise AppError(422, "pack_missing", "Chọn tệp .zip của gói hoặc một gói có sẵn.")
         data = await file.read(MAX_ZIP_BYTES + 1)
-        return load_pack(read_zip(data)), "file"
+        files = read_zip(data)
+        signature = pack_signing.check(files, settings)
+        pack = load_pack(files)
+        pack.signature = signature
+        return pack, "file"
 
     # ---- Appearance: public, the login page needs it before anyone signs in ----
 
@@ -1183,7 +1189,7 @@ def build_router(app):
         """What installing would add or change; writes nothing."""
         manager(db, actor)
         pack, _ = await incoming(file, builtin)
-        return preview_of(db, pack)
+        return {**preview_of(db, pack), "signature": pack.signature}
 
     def install_pack(db, actor, user, pack: Pack, source: str, activate: bool = False):
         """Install or upgrade `pack` (no commit); returns the row and notes for the person installing.
@@ -1230,8 +1236,11 @@ def build_router(app):
             look.pack_id, look.revision = None, look.revision + 1
         elif look.pack_id == manifest.id:
             look.revision += 1  # the new version's appearance takes effect
+        signed = pack.signature or {}
         audit(db, user, "pack.upgraded" if upgrade_from else "pack.installed", row.id,
-              {"pack_id": manifest.id, "version": manifest.version, "from": upgrade_from})  # fmt: skip
+              {"pack_id": manifest.id, "version": manifest.version, "from": upgrade_from,
+               "signature": signed.get("state", source), "publisher": signed.get("publisher"),
+               "digest": signed.get("digest")})  # fmt: skip
         return row, installer.notes + pack.warnings
 
     def remove_pack(db, actor, user, row: m.InstalledPack) -> list[str]:
@@ -1265,7 +1274,7 @@ def build_router(app):
         row, notes = install_pack(db, actor, user, pack, source, activate)
         look = active(db)
         db.commit()
-        return {"pack": pack_data(db, row, look.pack_id), "notes": notes}
+        return {"pack": pack_data(db, row, look.pack_id), "notes": notes, "signature": pack.signature}
 
     @router.delete("/packs/{pack_id}")
     def uninstall(pack_id: str, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)):

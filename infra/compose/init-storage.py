@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
-"""Provision the private buckets (files, data lake) before Core readiness checks."""
+"""Provision the private buckets (files, data lake) before Core readiness checks.
+
+Buckets in S3_LOCKED_BUCKETS (the data lake) are write-once: versioning and S3 Object Lock with a default retention
+(S3_LOCK_MODE, S3_LOCK_DAYS). Every Parquet file and manifest, with the audit-chain heads it carries, can then be
+neither deleted nor overwritten until it expires, not even with the storage keys; a new write only adds a version.
+COMPLIANCE cannot be shortened by anyone; GOVERNANCE can by a holder of the bypass permission. S3_LOCK_DAYS=0 skips it.
+"""
 
 from __future__ import annotations
 
@@ -31,6 +37,19 @@ for attempt in range(60):
                 client.create_bucket(Bucket=bucket)
             # A new S3 bucket is private. No public policy or anonymous ACL is installed.
             print(f"Private bucket {bucket} ready")
+        for bucket in [b for b in os.environ.get("S3_LOCKED_BUCKETS", "").split(",") if b]:
+            days, mode = int(os.environ.get("S3_LOCK_DAYS", "365")), os.environ.get("S3_LOCK_MODE", "COMPLIANCE")
+            if days <= 0:
+                continue
+            client.put_bucket_versioning(Bucket=bucket, VersioningConfiguration={"Status": "Enabled"})
+            client.put_object_lock_configuration(
+                Bucket=bucket,
+                ObjectLockConfiguration={
+                    "ObjectLockEnabled": "Enabled",
+                    "Rule": {"DefaultRetention": {"Mode": mode, "Days": days}},
+                },
+            )
+            print(f"Bucket {bucket} is write-once: Object Lock {mode}, {days} days")
         break
     except (EndpointConnectionError, ConnectionClosedError):
         if attempt == 59:
