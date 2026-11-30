@@ -612,6 +612,11 @@ fieldset.prefs-row > legend {
   font-size: 0.9375rem;
   line-height: 1.55;
 }
+.prefs-preview p a {
+  /* A link inside running text is told apart by its underline, not by colour alone (WCAG 1.4.1). */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .prefs-preview small {
   font-size: 0.8125rem;
 }
