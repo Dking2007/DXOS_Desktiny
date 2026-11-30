@@ -93,7 +93,6 @@ chỉ đọc.
 - Mọi GitHub Action ghim theo SHA commit; thêm CodeQL (Python, TypeScript), OpenSSF Scorecard, dependabot (Actions,
   npm, image Docker). Bản phát hành thêm SBOM SPDX (Syft) và chứng nhận nguồn gốc bản dựng (GitHub attestation),
   kiểm bằng `gh attestation verify`.
-
 - Sửa theo CodeQL: Workspace từ chối đường dẫn gọi Core có `..`, ký tự mã hóa `%2e`/`%2f`, `?`, `#`, `\` hay ký tự
   điều khiển, nên một mã trong yêu cầu không đẩy được lời gọi mang token dịch vụ sang route khác; dán sơ đồ quy trình
   có bước mã `__proto__` không còn chạm prototype; mã DOM của thẻ hoạt động dùng `useId()` thay `Math.random()`; tải tệp
