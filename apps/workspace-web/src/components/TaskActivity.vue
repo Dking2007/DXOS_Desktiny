@@ -4,7 +4,7 @@
      designer; "Phóng to" shows the whole path left to right in a large, zoomable view. The card folds
      down to its latest step; the choice is remembered on this device. -->
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { ChevronDown, Maximize2 } from 'lucide-vue-next'
 import { formatDate } from '@dx/web-shared/api.ts'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
@@ -37,7 +37,8 @@ const enlarged = ref(false)
 const view = computed(() => activitySteps(props.events, showAll.value ? undefined : 6))
 const allSteps = computed(() => props.events.map(toStep))
 const latest = computed(() => allSteps.value.at(-1) ?? null)
-const uid = Math.random().toString(36).slice(2, 8)
+// useId: unique per component and stable between server and client, no Math.random (CodeQL js/insecure-randomness).
+const uid = useId()
 const bodyId = `task-activity-${uid}`
 </script>
 <template>

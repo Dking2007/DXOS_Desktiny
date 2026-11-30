@@ -11,6 +11,20 @@ import httpx
 from dx_platform.errors import AppError
 
 
+def check_path(path: str) -> None:
+    """Paths sent to Core carry ids taken from requests; with the service token they must stay the route they name.
+    Refuse a dot segment, an encoded dot or slash, a query or fragment, a backslash or a control character, so an id
+    like `../admin` or `x%2F..` can never reach another Core route (CodeQL py/partial-ssrf)."""
+    lowered = path.lower()
+    if (
+        not path.startswith("/")
+        or any(part in {".", ".."} for part in path.split("/"))
+        or any(mark in lowered for mark in ("%2e", "%2f", "%5c", "?", "#", "\\"))
+        or any(ord(char) < 0x20 or ord(char) == 0x7F for char in path)
+    ):
+        raise AppError(400, "invalid_core_path", "Mã trong đường dẫn không hợp lệ.")
+
+
 class CoreClient:
     """HTTP boundary: this module must never import Core ORM or application services."""
 
@@ -68,6 +82,7 @@ class CoreClient:
         headers=None,
         raw: bool = False,
     ):
+        check_path(path)
         auth_headers = {"Authorization": "Bearer " + (self.token or self.service_token())}
         if key:
             auth_headers["Idempotency-Key"] = key

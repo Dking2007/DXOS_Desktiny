@@ -25,7 +25,10 @@ jobs:
           want="${latest#v}"
           fail=0
           for api in core workspace; do
-            have=$(curl -sf --max-time 20 "$SITE/$api/v1/openapi.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])' || echo "không trả lời")
+            have="không trả lời"
+            if curl -sf --max-time 20 -o "$RUNNER_TEMP/$api.json" "$SITE/$api/v1/openapi.json"; then
+              have=$(jq -r .info.version "$RUNNER_TEMP/$api.json")
+            fi
             echo "$api: $SITE đang chạy $have, bản phát hành mới nhất $want" | tee -a "$GITHUB_STEP_SUMMARY"
             [ "$have" = "$want" ] || fail=1
           done

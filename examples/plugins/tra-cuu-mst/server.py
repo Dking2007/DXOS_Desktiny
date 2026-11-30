@@ -58,9 +58,9 @@ def handle_event(body: dict, client: Client | None) -> str:
     try:
         dossier = client.case(subject["id"])
     except PluginError as exc:
-        log.warning("cannot read dossier %s: %s", subject["id"], exc)
+        log.warning("cannot read dossier %r: %s", str(subject["id"])[:64], exc)  # %r: no forged log lines
         return "unreadable"
-    log.info("dossier submitted: %s %s", dossier["code"], dossier["title"])
+    log.info("dossier submitted: %r %r", dossier["code"], dossier["title"])
     return "read"
 
 

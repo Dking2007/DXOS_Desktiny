@@ -34,6 +34,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Security
+- Sửa theo CodeQL: Workspace từ chối đường dẫn gọi Core có `..`, ký tự mã hóa `%2e`/`%2f`, `?`, `#`, `\` hay ký tự
+  điều khiển, nên một mã trong yêu cầu không đẩy được lời gọi mang token dịch vụ sang route khác; dán sơ đồ quy trình
+  có bước mã `__proto__` không còn chạm prototype; mã DOM của thẻ hoạt động dùng `useId()` thay `Math.random()`; tải tệp
+  chỉ nhận đường dẫn API tương đối; plugin mẫu ghi log bằng `%r`.
+- Theo OpenSSF Scorecard: workflow CI chỉ có quyền đọc, workflow phát hành khai quyền ở cấp job; image nền ghim theo
+  digest; công cụ pip trong CI ghim phiên bản; kiểm bản trực tuyến không còn đưa thẳng kết quả `curl` vào trình thông dịch.
+
 ### Added
 - `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
   CI chạy script này ở mỗi lần đẩy mã (job `stack`), kèm Trivy quét image.
