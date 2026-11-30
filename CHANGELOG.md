@@ -41,6 +41,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   chỉ nhận đường dẫn API tương đối; plugin mẫu ghi log bằng `%r`.
 - Theo OpenSSF Scorecard: workflow CI chỉ có quyền đọc, workflow phát hành khai quyền ở cấp job; image nền ghim theo
   digest; công cụ pip trong CI ghim phiên bản; kiểm bản trực tuyến không còn đưa thẳng kết quả `curl` vào trình thông dịch.
+- dependabot chỉ đề xuất bản vá cùng dòng cho thư viện npm và image (không MINOR/MAJOR trong lúc đóng băng #13).
 
 ### Added
 - `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
