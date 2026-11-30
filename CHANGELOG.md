@@ -55,7 +55,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   (hồ sơ, phê duyệt, phòng ban…) lọt vào mã Core.
 - `tests/acceptance/vuot-rao.mjs`: 15 kịch bản tấn công trên stack thật (token giả, thiếu CSRF, tệp chạy được đội lốt
   PDF, HTML có script, vượt quyền, dồn yêu cầu…); `chay_that.sh` thêm kiểm chỉ gateway mở cổng và container khóa quyền.
-- `tests/acceptance/tiep-can.mjs`: axe-core đo WCAG 2.1 A/AA trên 11 trang; lỗi mức cao làm CI thất bại.
+- `tests/acceptance/tiep-can.mjs`: axe-core đo WCAG 2.1 A/AA trên 11 trang; lỗi mức cao làm CI thất bại. axe-core chỉ
+  cài tạm lúc đo (`npm install --no-save`), không vào `package.json` hay lockfile: giữ đóng băng phụ thuộc (#13).
 - `scripts/thu_khoi_phuc.sh`: sao lưu stack đang chạy, khôi phục vào project tạm, đối chiếu 13 bảng và kho đối tượng;
   bước cuối của `chay_that.sh`.
 - Chữ ký nhà phát hành trên gói `.zip` (gói giao diện và plugin đóng gói): `desktiny.sig` ký Ed25519 trên danh sách tệp;

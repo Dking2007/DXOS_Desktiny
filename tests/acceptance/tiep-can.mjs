@@ -5,6 +5,7 @@
 // Đăng nhập bằng `staff` (trang đăng nhập đo trước khi đăng nhập). Thoát 1 nếu có lỗi mức nghiêm trọng hoặc cao
 // (critical, serious); lỗi mức vừa và nhẹ được liệt kê để sửa dần.
 //
+//   npm install --no-save @axe-core/playwright@4.14.0   # công cụ đo, không phải phụ thuộc của dự án (#13)
 //   BASE_URL=http://localhost:8080 CREDS=infra/identity/generated/demo-credentials.txt node tests/acceptance/tiep-can.mjs
 import { chromium } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'

@@ -605,7 +605,7 @@ npm run dev --workspace apps/workspace-web
 | `npm run test:e2e` | Playwright E2E with sign-in | Running, seeded stack |
 | `scripts/chay_that.sh` | Builds the stack and runs it for real: `make demo-*`, the case flow in a browser, ClamAV, attack scenarios (`vuot-rao.mjs`), accessibility, self-healing, backup → restore into a scratch project (CI runs it on every push) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
 | `scripts/chay_chi_core.sh` | Core alone (`--profile core`): no Workspace and no web page, while the external `examples/core-client` and 5 demos work; CI builds it from the release source archive | Docker, Python 3.13 |
-| `node tests/acceptance/tiep-can.mjs` | WCAG 2.1 A/AA accessibility of 11 main pages (axe-core); serious findings fail the command | Running stack, credential file |
+| `node tests/acceptance/tiep-can.mjs` | WCAG 2.1 A/AA accessibility of 11 main pages (axe-core); serious findings fail the command | Running stack, credential file; `npm install --no-save @axe-core/playwright@4.14.0` (a measuring tool, kept out of the lockfile) |
 | `make doctor` | Read-only self-check of the host, `.env` (missing keys, sample values, Secure cookie) and the running stack, with fixes | Python 3 |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | SPDX headers, REUSE compliance | Node.js; the `reuse` tool |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` matches the lockfiles | `npm ci` |
