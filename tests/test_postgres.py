@@ -128,3 +128,16 @@ def test_two_first_readings_at_once_make_one_device_twin(pg_engine):
         schemas = db.scalars(select(Schema).where(Schema.name == "device_twin")).all()
     assert sorted(t["device"] for t in twins) == sorted(devices)
     assert len(schemas) == 1
+
+
+def test_the_lake_answers_an_analytic_query_like_postgres():
+    """dx_core.bench: cùng truy vấn trên bảng tạm PostgreSQL và trên Parquet cho cùng kết quả, không để lại bảng."""
+    from dx_core import bench
+    from sqlalchemy import inspect
+
+    engine = make_engine(URL)
+    with Session(engine) as db:
+        result = bench.run(db, rows=20_000, repeat=1)
+    assert result["rows"] == 20_000 and result["parquet_bytes"] < result["postgres_bytes"]
+    assert all(item["same_result"] for item in result["queries"].values())
+    assert "bench_nhat_ky" not in inspect(engine).get_table_names()

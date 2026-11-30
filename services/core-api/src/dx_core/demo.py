@@ -8,6 +8,7 @@
     python -m dx_core.demo audit     # (iv) tampering with the audit log is blocked, then detected
     python -m dx_core.demo clamav    # (iv) the EICAR test file is refused at upload, a clean file passes
     python -m dx_core.demo trace     # (iii) a report figure traced back to the reading and the lake file
+    python -m dx_core.demo bench     # (i) the same analytic query on PostgreSQL and on Parquet with DuckDB
 
 Every step prints what it checked. Nothing is left changed except the lake files, twins and lineage
 events the demos are meant to create; the audit demo rolls its tampering back.
@@ -24,7 +25,7 @@ from dx_platform.database import make_engine
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from . import lake, ot, trace
+from . import bench, lake, ot, trace
 from .audit_chain import entry_digest, verify_chain
 from .models import Audit, HumanTask, Run, Workflow
 from .storage import BlobStore, scan_content
@@ -307,6 +308,23 @@ def demo_trace(db, store, settings):
     ok("cùng chuỗi này xem trên giao diện: /console/ › Phả hệ & chất lượng (tài khoản technical-admin)")
 
 
+def demo_bench(db, store, settings, rows: int = 1_000_000):
+    print(f"(i) Cùng một truy vấn phân tích trên CSDL giao dịch và trên hồ dữ liệu ({rows:,} dòng tổng hợp)".replace(",", "."))
+    if db.bind.dialect.name != "postgresql":
+        fail("cần PostgreSQL")
+    result = bench.run(db, rows)
+    mb = lambda n: f"{n / 1_000_000:.1f} MB".replace(".", ",")  # noqa: E731
+    ok(f"PostgreSQL (bảng tạm, không chạm bảng thật): {mb(result['postgres_bytes'])}, nạp {result['postgres_load_s']} s")
+    ok(f"Parquet (tệp tạm, DuckDB): {mb(result['parquet_bytes'])}, ghi {result['parquet_write_s']} s")
+    for name, item in result["queries"].items():
+        if not item["same_result"]:
+            fail(f"{name}: hai bên ra kết quả khác nhau")
+        ratio = item["postgres_ms"] / max(item["duckdb_parquet_ms"], 0.1)
+        ok(f"{name}: PostgreSQL {item['postgres_ms']} ms, DuckDB trên Parquet {item['duckdb_parquet_ms']} ms "
+           f"(nhanh hơn {ratio:.0f} lần), cùng kết quả")
+    print(f"      trung vị {result['repeat']} lần chạy; số đo phụ thuộc máy, ý nghĩa ở thứ tự độ lớn")
+
+
 DEMOS = {
     "lake": demo_lake,
     "ot": demo_ot,
@@ -314,16 +332,19 @@ DEMOS = {
     "audit": demo_audit,
     "clamav": demo_clamav,
     "trace": demo_trace,
+    "bench": demo_bench,
 }
 
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m dx_core.demo")
     parser.add_argument("name", choices=sorted(DEMOS))
+    parser.add_argument("--rows", type=int, default=1_000_000, help="số dòng tổng hợp cho bench")
     args = parser.parse_args()
     settings = Settings(service_name="core")
     with Session(make_engine(settings.database_url)) as db:
-        DEMOS[args.name](db, BlobStore(settings), settings)
+        extra = {"rows": args.rows} if args.name == "bench" else {}
+        DEMOS[args.name](db, BlobStore(settings), settings, **extra)
 
 
 if __name__ == "__main__":

@@ -35,6 +35,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Added
+- `make demo-bench` (`dx_core.bench`): cùng truy vấn phân tích trên bảng tạm PostgreSQL và trên Parquet đọc bằng DuckDB,
+  dữ liệu tổng hợp 1 triệu dòng (`--rows`), trung vị 3 lần, kiểm hai bên cùng kết quả. Lượt 30/11/2026: đếm theo hành
+  động và tháng 1.360 ms so với 37 ms, Parquet 10,4 MB so với 76,6 MB. CI chạy lệnh này trong `chay_that.sh` và
+  `chay_chi_core.sh`.
 - `.env.example` có các biến mới của 0.8.0 (`PACK_TRUSTED_KEYS`, `PACK_REVOKED`, `PACK_REQUIRE_SIGNATURE`,
   `OT_REQUIRE_SIGNATURE`, `LAKE_LOCK_MODE`, `LAKE_LOCK_DAYS`, `LAKE_EXPORT_SECONDS`) kèm giải thích;
   `tests/test_cau_hinh.py` giữ cho mọi biến trong `compose.yaml` luôn có trong `.env.example`.
