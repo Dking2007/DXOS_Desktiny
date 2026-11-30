@@ -62,7 +62,7 @@ Chuẩn bị: `make up` (tự sinh `.env`, dựng stack, nạp dữ liệu mẫu
 | | Tự động hóa | Luồng tự động của Workspace (sự kiện → điều kiện → hành động), mẫu luồng trong gói | Hoàn thiện |
 | | Serverless, nạp lô | — | Chưa |
 | ⑥ Vận hành, kiểm toán | Kiểm toán bất biến | Chuỗi băm SHA-256, trigger chỉ cho ghi thêm, đầu chuỗi neo ra hồ dữ liệu (nguyên lý iv) | Hoàn thiện |
-| | GitOps | `scripts/reconcile.py` (nguyên lý iv) | Minh họa |
+| | GitOps | `scripts/reconcile.py --require-signed`, `infra/systemd/desktiny-reconcile.timer` (nguyên lý iv); CI gây sự cố rồi kiểm tự phục hồi ở mỗi lần đẩy mã | Dùng được |
 | | Sao lưu, khôi phục | `scripts/backup.py`, `restore.py`, có diễn tập ([acceptance.md](acceptance.md)) | Hoàn thiện |
 | | Giám sát, streaming | Health check từng container; chưa Prometheus/Grafana, outbox chưa giao ra ngoài | Chưa |
 | ⑦ Truyền thông | Đa kênh | Thông báo trong ứng dụng, e-mail SMTP, nhắn tin | Dùng được |

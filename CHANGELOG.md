@@ -34,7 +34,31 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- Hồ sơ: dạng bảng mặc định có lọc (loại hồ sơ, người lập, phòng, mức độ, quá hạn), sắp xếp theo cột, số đếm từng
+  trạng thái, phân trang, bộ lọc nằm trên địa chỉ; dạng tập hồ sơ xếp vào ngăn (Theo dõi, Hạn, Loại hồ sơ, Người lập),
+  có vạch tiến độ từng bước và người đang giữ. API: `GET /cases` thêm tham số lọc, `sort`, `total`, mỗi dòng có
+  `progress`; `GET /cases/summary` mới (#85, #88).
+- Trang chủ có ô số liệu bấm được; Công việc mặc định dạng bảng gom theo hạn; Cần phê duyệt chia đôi màn hình; Báo cáo
+  lọc theo phòng, bảng dài thu gọn; khung AI thành nút (#85).
+- Truy ngược chỉ số "Sự cố vượt ngưỡng đã xử lý" về số đo, thiết bị, tệp Parquet (đọc lại bằng DuckDB, so SHA-256) và
+  kết quả kiểm chất lượng: `GET /core/v1/lineage/incidents`, Core Admin › Phả hệ & chất lượng, `make demo-trace` (#86).
+- `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
+  CI chạy script này ở mỗi lần đẩy mã (job `stack`), kèm Trivy quét image.
+- `reconcile.py --require-signed`: chỉ triển khai tag hoặc commit có chữ ký hợp lệ (commit merge PR do GitHub ký);
+  `infra/systemd/desktiny-reconcile.{service,timer}` chạy mỗi phút.
+- Bản phát hành kèm `SHA256SUMS.sigstore.json`: chữ ký Sigstore (cosign, keyless) của `SHA256SUMS`.
+- `tests/test_tai_lieu.py`: liên kết trong README và `docs/` trỏ tới tệp có thật, lệnh `make` được nhắc tới đều tồn tại.
+
+### Changed
+- `reconcile.py` khi đang đúng phiên bản: gọi tên từng dịch vụ thiếu, dừng hoặc không khỏe, dựng lại, chờ khỏe rồi
+  báo kết quả (trước đây không chờ, không báo và không thấy container bị xóa) (#86).
+
 ### Security
+- Image nền Python 3.13.5 → 3.13.18 và cài bản vá Debian lúc dựng; image web cài bản vá Alpine lúc dựng. Trivy: lỗ hổng
+  CRITICAL/HIGH đã có bản vá giảm từ 78 xuống 5 (image API, còn lại nằm trong pip/setuptools của image nền) và từ 92
+  xuống 14 (image web, còn lại nằm trong nginx 1.28.3, bản mới nhất của dòng 1.28).
+- CI quét khóa và mật khẩu lộ trong mã bằng gitleaks.
 - Nâng thư viện Python có lỗ hổng: PyJWT 2.10.1 → 2.15.1, cryptography 46.0.2 → 50.0.2, starlette 0.48.0 → 1.10.0
   (cùng FastAPI 0.118.0 → 0.165.0), python-multipart 0.0.20 → 0.0.34, pypdf 6.20.1 → 6.21.4, certifi 2026.7.22 →
   2026.11.20, duckdb 1.4.1 → 1.4.5; công cụ test pytest 8.4.2 → 9.2.0, pytest-cov 7.0.0 → 7.1.0; thêm `annotated-doc`
@@ -43,6 +67,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   lên ghi `contentMediaType` thay cho `format: binary`. Không đổi thao tác API.
 
 ### Fixed
+- Tiến trình hồ sơ: bước đã hủy (người khác cùng bước đã ký) không còn hiện "Đang chờ quyết định" (#86).
 - `make demo` chạy `demo-ot` trước `demo-lake` (máy mới có số đo để xuất ra hồ dữ liệu); `docs/demo.md` theo thứ tự đó,
   trỏ tới Release bản mở rộng mới nhất, ghi cảnh *Một cửa* diễn trên máy trình diễn; CONTRIBUTING bỏ số phiên bản đã cũ.
 
