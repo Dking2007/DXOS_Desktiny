@@ -252,7 +252,7 @@ function bars(record: Record<string, number>) {
               <option v-for="dept in personDepts" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
             </select>
           </div>
-          <div v-if="people.length" class="table-wrap" tabindex="0" role="region" aria-label="Bảng việc của từng người">
+          <div v-if="people.length" class="table-wrap">
             <table class="people-table">
               <thead>
                 <tr>
@@ -358,7 +358,7 @@ function bars(record: Record<string, number>) {
         <h2>Tình hình từng phòng ban</h2>
         <span class="muted header-note">Phòng có nhiều việc, hồ sơ quá hạn xếp trên</span>
       </header>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tình hình từng phòng ban">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>

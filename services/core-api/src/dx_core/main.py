@@ -57,15 +57,8 @@ class Revision(Input):
 
 class ReadingInput(Input):
     device: str = Field(min_length=1, max_length=60)
-    # Either plain readings, or a message signed at the edge (`signed` + `sig`, see dx_core.ot) that carries them.
-    readings: dict[str, float] = Field(default_factory=dict, max_length=50)
+    readings: dict[str, float] = Field(min_length=1, max_length=50)
     observed_at: datetime | None = None
-    signed: str | None = Field(default=None, max_length=8000)
-    sig: str | None = Field(default=None, max_length=200)
-
-
-class DeviceKeyInput(Input):
-    public_key: str = Field(min_length=40, max_length=100, description="Khóa công khai Ed25519, 32 byte mã hóa base64")
 
 
 class ApplicationInput(Input):
@@ -1040,25 +1033,7 @@ def create_app(settings: Settings | None = None, engine=None):
     @router.post("/ot/readings")
     def ot_reading(body: ReadingInput, db: DB, actor: User):
         ot_writer(actor)
-        message = {"signed": body.signed, "sig": body.sig} if body.signed or body.sig else {"readings": body.readings}
-        readings, at = ot.open_message(db, settings, body.device, message, actor.subject)
-        return ot.ingest(db, settings, body.device, readings, at or body.observed_at, actor.subject)
-
-    def ot_admin(actor: Actor):
-        if actor.application != settings.ot_application or "technical_admin" not in actor.roles:
-            raise AppError(403, "ot_forbidden", "Chỉ quản trị kỹ thuật của ứng dụng thiết bị được quản lý khóa thiết bị.")
-
-    @router.put("/ot/devices/{device}/key")
-    def ot_register_key(device: str, body: DeviceKeyInput, db: DB, actor: User):
-        """Register or rotate the Ed25519 public key a device signs its readings with."""
-        ot_admin(actor)
-        return ot.register_key(db, settings, device, body.public_key, actor.subject)
-
-    @router.delete("/ot/devices/{device}/key")
-    def ot_revoke_key(device: str, db: DB, actor: User):
-        """Revoke a device's key: its readings are refused until a new key is registered."""
-        ot_admin(actor)
-        return ot.register_key(db, settings, device, None, actor.subject)
+        return ot.ingest(db, settings, body.device, body.readings, body.observed_at, actor.subject)
 
     @router.get("/ot/twins")
     def ot_twins(db: DB, actor: User):

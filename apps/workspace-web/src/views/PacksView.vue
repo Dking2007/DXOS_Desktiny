@@ -19,7 +19,6 @@ import {
   Upload,
 } from 'lucide-vue-next'
 import { api } from '../api'
-import PublisherSignature, { type PublisherCheck } from '../components/packs/PublisherSignature.vue'
 import { errorText, formatDate } from '@dx/web-shared/api.ts'
 import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
@@ -75,7 +74,6 @@ interface Preview {
   adds: Record<'processes' | 'forms' | 'templates' | 'automations' | 'knowledge', string[]>
   conflicts: string[]
   warnings: string[]
-  signature: PublisherCheck | null
 }
 
 const queryClient = useQueryClient()
@@ -413,7 +411,6 @@ function swatches(look: AppearanceLook | null) {
         >
         <p v-if="preview.pack.description">{{ preview.pack.description }}</p>
       </div>
-      <PublisherSignature :signature="preview.signature" />
       <div v-if="preview.appearance" class="pack-preview-look">
         <span class="pack-swatches big"
           ><i v-for="color in swatches(preview.appearance)" :key="color" :style="{ background: color }"

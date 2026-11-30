@@ -6,16 +6,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "desktiny-plugin"
-version = "0.4.0"
+version = "0.3.1"
 description = "Helpers for writing connected Desktiny plugins: verify signed deliveries, call the plugin API, CLI."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
-
-[project.optional-dependencies]
-ky = ["cryptography>=42"]
 
 [project.scripts]
 desktiny-plugin = "desktiny_plugin.cli:main"

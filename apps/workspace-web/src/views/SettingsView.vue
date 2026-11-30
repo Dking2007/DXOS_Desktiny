@@ -515,7 +515,7 @@ async function save() {
               :title="tree.byId.size ? 'Không có phòng ban phù hợp bộ lọc' : 'Chưa có phòng ban'"
               :description="tree.byId.size ? 'Thử bỏ bớt điều kiện lọc.' : 'Tạo cơ cấu tổ chức và chỉ định lãnh đạo cho quy trình duyệt.'"
             />
-            <div v-if="departmentRows.length" class="table-wrap" tabindex="0" role="region" aria-label="Bảng phòng ban">
+            <div v-if="departmentRows.length" class="table-wrap">
               <table>
                 <thead>
                   <tr>
@@ -592,7 +592,7 @@ async function save() {
               :title="users.data.value?.items.length ? 'Không có thành viên phù hợp' : 'Chưa có thành viên'"
               :description="users.data.value?.items.length ? 'Thử bỏ bớt điều kiện lọc.' : 'Thêm thành viên để giao việc và duyệt hồ sơ.'"
             />
-            <div v-if="members.length" class="table-wrap" tabindex="0" role="region" aria-label="Bảng thành viên">
+            <div v-if="members.length" class="table-wrap">
               <table>
                 <thead>
                   <tr>

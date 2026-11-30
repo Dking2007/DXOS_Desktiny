@@ -74,7 +74,7 @@ const refreshing = computed(() => log.isRefetching.value && !log.isFetchingNextP
       :title="entries.length ? 'Không có mục nào khớp bộ lọc' : 'Chưa có hoạt động nào được ghi'"
       :description="entries.length && log.hasNextPage.value ? 'Bộ lọc chỉ xét các mục đã tải. Bấm “Xem cũ hơn” để tải thêm.' : ''"
     />
-    <div v-if="shown.length" class="table-wrap" tabindex="0" role="region" aria-label="Bảng nhật ký">
+    <div v-if="shown.length" class="table-wrap">
       <table>
         <thead>
           <tr>

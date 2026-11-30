@@ -48,7 +48,6 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from . import models as m
-from . import pack_signing
 from . import schemas as s
 from .automations import TRIGGERS
 from .flow_values import render
@@ -360,8 +359,6 @@ class Package:
     manifest: PluginManifest
     files: dict[str, bytes] = field(default_factory=dict)
     sha256: str | None = None
-    signed_files: dict[str, bytes] = field(default_factory=dict)  # every file of the .zip, manifest included
-    signature: dict | None = None
 
     @property
     def packaged(self) -> bool:
@@ -424,9 +421,8 @@ def read_package(data: bytes) -> Package:
             files = {name.split("/", 1)[1]: content for name, content in files.items()}
     if "desktiny-plugin.json" not in files:
         raise AppError(422, "plugin_manifest_missing", "Gói plugin thiếu desktiny-plugin.json ở thư mục gốc.")
-    signed_files = dict(files)
     manifest = parse_manifest(files.pop("desktiny-plugin.json"))
-    return Package(manifest, files, hashlib.sha256(data).hexdigest(), signed_files)
+    return Package(manifest, files, hashlib.sha256(data).hexdigest())
 
 
 def parse_manifest(data: bytes) -> PluginManifest:
@@ -1017,10 +1013,7 @@ def build_router(app):
         data = await file.read(MAX_PACKAGE_BYTES + 1)
         if len(data) > MAX_PACKAGE_BYTES:
             raise AppError(413, "plugin_too_large", "Gói plugin tối đa 10 MB.")
-        package = read_package(data)
-        # A bare manifest (.json) has no signature file: it counts as unsigned.
-        package.signature = pack_signing.check(package.signed_files or {"desktiny-plugin.json": data}, settings)
-        return package
+        return read_package(data)
 
     def pack_of(package: Package):
         files = package.pack_files()
@@ -1059,7 +1052,6 @@ def build_router(app):
             "upgrade_from": existing.version if existing else None,
             "files": len(served),
             "pack_preview": app.state.packs.preview(db, pack) if pack else None,
-            "signature": package.signature,
         }
 
     @router.post("/plugins", status_code=201)
@@ -1109,11 +1101,9 @@ def build_router(app):
             notes += more
         db.flush()
         audit(db, user, "plugin.upgraded" if upgrade_from else "plugin.installed", row.id,
-              {"plugin_id": manifest.id, "version": manifest.version, "pack_id": row.pack_id,
-               "signature": package.signature["state"], "publisher": package.signature["publisher"],
-               "digest": package.signature["digest"]})  # fmt: skip
+              {"plugin_id": manifest.id, "version": manifest.version, "pack_id": row.pack_id})  # fmt: skip
         db.commit()
-        return {**plugin_data(db, row), "notes": notes, "signature": package.signature}
+        return {**plugin_data(db, row), "notes": notes}
 
     @router.post("/plugins/{plugin_id}/approve")
     def approve(plugin_id: str, body: Approval, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)):

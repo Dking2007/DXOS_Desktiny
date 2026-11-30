@@ -171,80 +171,6 @@ def test_a_reading_sent_again_by_the_broker_changes_nothing(setup):
     assert changed.get("duplicate") is not True and changed["revision"] == 2
 
 
-def _device_key():
-    import base64
-
-    from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
-    key = Ed25519PrivateKey.generate()
-    raw = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
-    return key, base64.b64encode(raw).decode()
-
-
-def test_a_device_with_a_key_must_sign_its_readings(setup):
-    """Ký Ed25519 tại thiết bị: có khóa thì số đo phải có chữ ký đúng; sai, thiếu, hay mượn chữ ký thiết bị khác
-    đều bị từ chối, không đổi bản sao số, và để lại dòng nhật ký ot.reading_rejected."""
-    from dx_core import ot
-
-    client, engine, _, who, _ = setup
-    key, public = _device_key()
-    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
-    assert client.put("/core/v1/ot/devices/d1/key", json={"public_key": public}).status_code == 403  # admin only
-    who["actor"] = Actor("admin", "equipment", {"technical_admin"}, "token")
-    assert client.put("/core/v1/ot/devices/d1/key", json={"public_key": "A" * 44}).status_code == 422
-    assert client.put("/core/v1/ot/devices/d1/key", json={"public_key": public}).json()["revision"] == 1
-
-    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
-    good = ot.sign(key, "d1", {"temperature": 70}, "2026-11-29T10:00:00+00:00")
-    reply = client.post("/core/v1/ot/readings", json={"device": "d1", **good})
-    assert reply.status_code == 200 and reply.json()["status"] == "alert", reply.text
-
-    tampered = {**good, "signed": good["signed"].replace("70", "20")}
-    other, _ = _device_key()
-    forged = ot.sign(other, "d1", {"temperature": 20}, "2026-11-29T11:00:00+00:00")
-    moved = ot.sign(key, "d2", {"temperature": 20}, "2026-11-29T11:00:00+00:00")  # signed for d2, sent as d1
-    cases = [({"readings": {"temperature": 20}}, "signature_missing"), (tampered, "signature_invalid"),
-             (forged, "signature_invalid"), (moved, "signature_invalid")]
-    for body, code in cases:
-        reply = client.post("/core/v1/ot/readings", json={"device": "d1", **body})
-        assert reply.status_code == 401 and reply.json()["code"] == code, reply.text
-    twin = client.get("/core/v1/ot/twins").json()["items"]
-    assert [(t["device"], t["readings"]["temperature"], t["revision"]) for t in twin] == [("d1", 70.0, 1)]
-    with Session(engine) as db:
-        rejected = [a.detail["reason"] for a in db.scalars(select(Audit).where(Audit.action == "ot.reading_rejected"))]
-    assert sorted(rejected) == sorted(code for _, code in cases)
-
-    # Thu hồi: không còn số đo nào của d1 được nhận cho tới khi đăng ký khóa mới.
-    who["actor"] = Actor("admin", "equipment", {"technical_admin"}, "token")
-    assert client.delete("/core/v1/ot/devices/d1/key").json() == {"device": "d1", "revoked": True, "revision": 2}
-    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
-    later = ot.sign(key, "d1", {"temperature": 30}, "2026-11-29T12:00:00+00:00")
-    assert client.post("/core/v1/ot/readings", json={"device": "d1", **later}).json()["code"] == "device_unknown"
-
-
-def test_signatures_can_be_required_for_every_device(setup):
-    client, _, settings, who, _ = setup
-    who["actor"] = Actor("svc", "equipment", set(), "token", service=True)
-    assert client.post("/core/v1/ot/readings", json={"device": "d9", "readings": {"t": 1}}).status_code == 200
-    settings.ot_require_signature = True
-    reply = client.post("/core/v1/ot/readings", json={"device": "d9", "readings": {"t": 2}})
-    assert reply.status_code == 401 and reply.json()["code"] == "device_unknown"
-
-
-def test_keygen_writes_a_private_key_only_its_owner_can_read(tmp_path):
-    import base64
-    import os
-
-    from dx_core import ot
-
-    path = tmp_path / "k.pem"
-    public = ot.keygen(str(path))
-    assert len(base64.b64decode(public)) == 32 and oct(os.stat(path).st_mode & 0o777) == "0o600"
-    message = ot.sign(ot.load_key(str(path)), "d1", {"t": 1}, "2026-11-29T10:00:00+00:00")
-    assert json.loads(message["signed"]) == {"readings": {"t": 1}, "at": "2026-11-29T10:00:00+00:00"}
-
-
 def test_rows_at_or_before_the_watermark_are_not_lost(setup):
     """#51: an export must not skip (a) a row stamped exactly at the last watermark, or (b) a row committed after the
     export but stamped earlier (its transaction began before). Nothing may be exported twice either."""
@@ -343,27 +269,3 @@ def test_an_incident_figure_traces_back_to_the_reading_and_the_lake_file(setup):
 
     who["actor"] = Actor("bob", "workspace", set(), "token")
     assert client.get("/core/v1/lineage/incidents").status_code == 403
-
-
-def test_the_lake_reports_its_write_once_rule_and_a_refused_erase():
-    from types import SimpleNamespace
-
-    from dx_core import lake
-
-    class Client:
-        def get_object_lock_configuration(self, Bucket):
-            return {"ObjectLockConfiguration": {"ObjectLockEnabled": "Enabled",
-                                                "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Days": 365}}}}
-
-        def list_object_versions(self, Bucket, Prefix):
-            return {"Versions": [{"Key": Prefix, "VersionId": "v1"}]}
-
-        def delete_object(self, **kwargs):
-            assert kwargs["VersionId"] == "v1"
-            raise RuntimeError("An error occurred (AccessDenied): Object is under COMPLIANCE retention")
-
-    settings = SimpleNamespace(storage_backend="s3", s3_lake_bucket="dx-lake")
-    store = SimpleNamespace(client=Client())
-    assert lake.lock_status(store, settings) == {"enabled": True, "mode": "COMPLIANCE", "days": 365}
-    assert lake.try_erase_manifest(store, settings, "run1") == "refused"
-    assert lake.lock_status(store, SimpleNamespace(storage_backend="local")) is None

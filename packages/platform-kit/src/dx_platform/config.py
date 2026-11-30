@@ -37,12 +37,6 @@ class Settings(BaseSettings):
     ot_application: str = "equipment"  # Core application that owns device digital twins
     ot_limits: str = ""  # JSON, e.g. {"temperature": 60}: a reading above it raises an alert
     ot_incident_workflow: str = ""  # published workflow started when a device enters alert
-    # Readings of a device with a registered Ed25519 key are always checked; true also refuses devices without a key.
-    ot_require_signature: bool = False
-    # Publisher signatures on pack and plugin .zip files, checked by Workspace (pack_signing.py).
-    pack_trusted_keys: str = ""  # JSON {"key_id": {"name": "...", "public_key": "<base64 Ed25519>"}}
-    pack_revoked: str = ""  # comma-separated revoked key ids or file-listing digests
-    pack_require_signature: bool = False
     mqtt_host: str = ""  # empty = no MQTT bridge
     mqtt_port: int = 1883
     storage_local_path: str = ".data/blobs"
