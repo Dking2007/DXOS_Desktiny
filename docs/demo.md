@@ -38,7 +38,7 @@ liệu mà không đụng máy đang chứa dữ liệu khác. Không dùng `doc
    python scripts/seed.py --confirm-demo && python scripts/seed_demo.py --confirm-demo
    ```
 
-3. Cài bản mở rộng từ [Release mới nhất](https://github.com/Dking2007/Desktiny_expansion_pack/releases/latest):
+3. Cài bản mở rộng từ đúng tag nộp, [Pack v1.1.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.2) (giải nén, `pip install -r requirements.txt`, `make dist`):
    gói *Một cửa cấp xã* và các plugin của nó (cảnh *Một cửa* diễn trên máy trình diễn: bản trực tuyến chỉ cài gói
    *Văn thư – điều hành*, xem README mục Demo); khai **người được phân công** trong cấu hình Sổ văn bản, Ký số (để
    trống thì không ai cấp số, ký được).
