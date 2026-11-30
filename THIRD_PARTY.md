@@ -180,7 +180,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | vue-demi | 0.14.10 | MIT | thư viện (npm) |
 | vue-router | 4.5.1 | MIT | thư viện (npm) |
 
-## 4. Thư viện npm chỉ dùng khi phát triển/build/test (243)
+## 4. Thư viện npm chỉ dùng khi phát triển/build/test (244)
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
@@ -225,6 +225,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | @humanfs/types | 0.15.0 | Apache-2.0 | thư viện (npm) |
 | @humanwhocodes/module-importer | 1.0.1 | Apache-2.0 | thư viện (npm) |
 | @humanwhocodes/retry | 0.4.3 | Apache-2.0 | thư viện (npm) |
+| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 | thư viện (npm) |
 | @napi-rs/lzma-linux-x64-gnu | 1.5.1 | MIT | thư viện (npm) |
 | @playwright/test | 1.64.1 | Apache-2.0 | thư viện (npm) |
 | @redocly/ajv | 8.11.2 | MIT | thư viện (npm) |
@@ -260,16 +261,16 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | @types/deep-eql | 4.0.2 | MIT | thư viện (npm) |
 | @types/estree | 1.0.9 | MIT | thư viện (npm) |
 | @types/json-schema | 7.0.15 | MIT | thư viện (npm) |
-| @typescript-eslint/eslint-plugin | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/parser | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/project-service | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/scope-manager | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/tsconfig-utils | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/type-utils | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/types | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/typescript-estree | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/utils | 8.71.2 | MIT | thư viện (npm) |
-| @typescript-eslint/visitor-keys | 8.71.2 | MIT | thư viện (npm) |
+| @typescript-eslint/eslint-plugin | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/parser | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/project-service | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/scope-manager | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/tsconfig-utils | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/type-utils | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/types | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/typescript-estree | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/utils | 8.74.0 | MIT | thư viện (npm) |
+| @typescript-eslint/visitor-keys | 8.74.0 | MIT | thư viện (npm) |
 | @vitejs/plugin-vue | 5.2.4 | MIT | thư viện (npm) |
 | @vitest/expect | 4.1.12 | MIT | thư viện (npm) |
 | @vitest/mocker | 4.1.12 | MIT | thư viện (npm) |
@@ -278,16 +279,16 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | @vitest/snapshot | 4.1.12 | MIT | thư viện (npm) |
 | @vitest/spy | 4.1.12 | MIT | thư viện (npm) |
 | @vitest/utils | 4.1.12 | MIT | thư viện (npm) |
-| @volar/language-core | 2.4.15 | MIT | thư viện (npm) |
-| @volar/source-map | 2.4.15 | MIT | thư viện (npm) |
-| @volar/typescript | 2.4.15 | MIT | thư viện (npm) |
-| @vue/compiler-vue2 | 2.7.16 | MIT | thư viện (npm) |
-| @vue/language-core | 2.2.12 | MIT | thư viện (npm) |
+| @volar/language-core | 2.4.30 | MIT | thư viện (npm) |
+| @volar/language-service | 2.4.30 | MIT | thư viện (npm) |
+| @volar/source-map | 2.4.30 | MIT | thư viện (npm) |
+| @volar/typescript | 2.4.30 | MIT | thư viện (npm) |
+| @vue/language-core | 3.3.14 | MIT | thư viện (npm) |
 | acorn | 8.19.0 | MIT | thư viện (npm) |
 | acorn-jsx | 5.3.2 | MIT | thư viện (npm) |
 | agent-base | 7.1.4 | MIT | thư viện (npm) |
 | ajv | 6.15.0 | MIT | thư viện (npm) |
-| alien-signals | 1.0.13 | MIT | thư viện (npm) |
+| alien-signals | 3.2.1 | MIT | thư viện (npm) |
 | ansi-colors | 4.1.3 | MIT | thư viện (npm) |
 | ansi-styles | 4.3.0 | MIT | thư viện (npm) |
 | argparse | 2.0.1 | Python-2.0 | thư viện (npm) |
@@ -296,8 +297,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | balanced-match | 1.0.2 | MIT | thư viện (npm) |
 | boolbase | 1.0.0 | ISC | thư viện (npm) |
 | brace-expansion | 2.1.7 | MIT | thư viện (npm) |
-| brace-expansion | 5.0.12 | MIT | thư viện (npm) |
-| brace-expansion | 2.1.8 | MIT | thư viện (npm) |
+| brace-expansion | 5.1.2 | MIT | thư viện (npm) |
 | brace-expansion | 1.1.21 | MIT | thư viện (npm) |
 | callsites | 3.1.0 | MIT | thư viện (npm) |
 | chai | 6.3.0 | MIT | thư viện (npm) |
@@ -310,7 +310,6 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | convert-source-map | 2.0.0 | MIT | thư viện (npm) |
 | cross-spawn | 7.0.6 | MIT | thư viện (npm) |
 | cssesc | 3.0.0 | MIT | thư viện (npm) |
-| de-indent | 1.0.2 | MIT | thư viện (npm) |
 | debug | 4.4.3 | MIT | thư viện (npm) |
 | deep-is | 0.1.4 | MIT | thư viện (npm) |
 | es-module-lexer | 2.3.2 | MIT | thư viện (npm) |
@@ -344,9 +343,8 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | globals | 14.0.0 | MIT | thư viện (npm) |
 | globals | 15.14.0 | MIT | thư viện (npm) |
 | has-flag | 4.0.0 | MIT | thư viện (npm) |
-| he | 1.2.0 | MIT | thư viện (npm) |
 | https-proxy-agent | 7.0.6 | MIT | thư viện (npm) |
-| ignore | 7.0.12 | MIT | thư viện (npm) |
+| ignore | 7.0.17 | MIT | thư viện (npm) |
 | ignore | 5.3.2 | MIT | thư viện (npm) |
 | import-fresh | 3.3.1 | MIT | thư viện (npm) |
 | imurmurhash | 0.1.4 | MIT | thư viện (npm) |
@@ -366,8 +364,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | locate-path | 6.0.0 | MIT | thư viện (npm) |
 | lodash.merge | 4.6.2 | MIT | thư viện (npm) |
 | minimatch | 5.1.9 | ISC | thư viện (npm) |
-| minimatch | 10.2.6 | BlueOak-1.0.0 | thư viện (npm) |
-| minimatch | 9.0.9 | ISC | thư viện (npm) |
+| minimatch | 11.0.9 | BlueOak-1.0.0 | thư viện (npm) |
 | minimatch | 3.1.5 | ISC | thư viện (npm) |
 | ms | 2.1.3 | MIT | thư viện (npm) |
 | muggle-string | 0.4.1 | MIT | thư viện (npm) |
@@ -411,15 +408,19 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflo
 | ts-api-utils | 2.5.0 | MIT | thư viện (npm) |
 | type-check | 0.4.0 | MIT | thư viện (npm) |
 | type-fest | 4.41.0 | (MIT OR CC0-1.0) | thư viện (npm) |
-| typescript-eslint | 8.71.2 | MIT | thư viện (npm) |
+| typescript-eslint | 8.74.0 | MIT | thư viện (npm) |
 | uri-js | 4.4.1 | BSD-2-Clause | thư viện (npm) |
 | uri-js-replace | 1.0.1 | MIT | thư viện (npm) |
 | util-deprecate | 1.0.2 | MIT | thư viện (npm) |
 | vite | 6.4.6 | MIT | thư viện (npm) |
 | vitest | 4.1.12 | MIT | thư viện (npm) |
+| vscode-jsonrpc | 10.0.2 | MIT | thư viện (npm) |
+| vscode-languageserver-protocol | 3.18.7 | MIT | thư viện (npm) |
+| vscode-languageserver-textdocument | 1.0.16 | MIT | thư viện (npm) |
+| vscode-languageserver-types | 3.18.6 | MIT | thư viện (npm) |
 | vscode-uri | 3.2.0 | MIT | thư viện (npm) |
 | vue-eslint-parser | 10.4.2 | MIT | thư viện (npm) |
-| vue-tsc | 2.2.12 | MIT | thư viện (npm) |
+| vue-tsc | 3.3.14 | MIT | thư viện (npm) |
 | which | 2.0.2 | ISC | thư viện (npm) |
 | why-is-node-running | 2.3.0 | MIT | thư viện (npm) |
 | word-wrap | 1.2.5 | MIT | thư viện (npm) |
