@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+#
+# Một lượt GitOps: theo tag phát hành mới nhất có chữ ký hợp lệ, dựng lại container hỏng hoặc bị xóa, chờ khỏe;
+# bản mới không khỏe thì quay về bản trước. Timer cùng tên gọi lượt này mỗi phút. Cài đặt: docs/operations.md.
+[Unit]
+Description=Desktiny GitOps: theo tag phát hành có chữ ký, tự phục hồi
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=desktiny
+# Thư mục là bản git clone của kho, có .env và infra/identity/generated do bootstrap sinh.
+WorkingDirectory=/opt/desktiny
+# Keyring của tài khoản dịch vụ, đã nạp khóa GitHub dùng để ký commit merge PR: https://github.com/web-flow.gpg
+Environment=GNUPGHOME=/opt/desktiny-gnupg
+ExecStart=/usr/bin/python3 scripts/reconcile.py --ref tag:v* --once --require-signed --profile workspace
+TimeoutStartSec=900

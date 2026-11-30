@@ -79,8 +79,47 @@ jobs:
           pip-licenses --format=markdown --with-urls > /tmp/py-licenses.md
           grep -Eiq 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md && grep -Ei 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md || true
           cat /tmp/py-licenses.md
+      - name: Không lộ khóa hay mật khẩu trong mã (gitleaks)
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.21.2 dir /repo --no-banner --redact
       - name: Lỗ hổng đã biết trong thư viện Python (pip-audit, chỉ báo, không chặn)
         continue-on-error: true
         run: |
           pip install pip-audit
           pip-audit -r requirements.lock --no-deps --disable-pip
+  stack:
+    name: Chạy thật trên stack Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Bốn nguyên lý, truy ngược chỉ số, luồng hồ sơ qua trình duyệt, ClamAV, tự phục hồi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/chay_that.sh
+      - name: Tóm tắt kết quả
+        if: always()
+        run: test -f test-results/chay-that/tom-tat.txt && { echo '```'; cat test-results/chay-that/tom-tat.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Lỗ hổng trong image vừa dựng (Trivy, CRITICAL/HIGH đã có bản vá; chỉ báo, không chặn)
+        if: always()
+        continue-on-error: true
+        run: |
+          for image in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^dxchaythat-' | sort); do
+            echo "::group::$image"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.2 image \
+              --quiet --severity CRITICAL,HIGH --ignore-unfixed "$image"
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ket-qua-chay-that
+          path: test-results/chay-that/
+          retention-days: 30

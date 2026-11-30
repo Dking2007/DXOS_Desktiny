@@ -428,7 +428,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Data | SQLAlchemy · Alembic | 2.0.43 · 1.16.5 | MIT | ORM, migrations | pip library |
 | Data | psycopg | 3.2.10 | LGPL-3.0-only | PostgreSQL driver | pip library, dynamically linked, unmodified |
 | Data | boto3 | 1.40.44 | Apache-2.0 | Core access to S3 storage | pip library |
-| Services | Python | 3.13.5 | PSF-2.0 | API runtime | base image |
+| Services | Python | 3.13.18 | PSF-2.0 | API runtime | base image |
 | Services | FastAPI · Starlette · Uvicorn | 0.118.0 · 0.48.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | pip library |
 | Workflow | dx-flowkit (this project) | 0.2.0 | Apache-2.0 | Validates and runs process graphs | package in this repo |
 | Workflow | jsonschema | 4.25.1 | MIT | Form data validation | pip library |

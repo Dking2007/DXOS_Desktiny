@@ -6,6 +6,7 @@ on:
     tags: ['v*']
 permissions:
   contents: write
+  id-token: write  # cosign ký bằng danh tính OIDC của workflow, không cần giữ khóa bí mật
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -33,17 +34,20 @@ jobs:
           pip install cyclonedx-bom==9.0.0
           cyclonedx-py requirements requirements.lock --of JSON -o dist/sbom-python.cdx.json
           (cd dist && sha256sum "dxos-${VERSION}.tar.gz" sbom-npm.cdx.json sbom-python.cdx.json > SHA256SUMS)
+      - uses: sigstore/cosign-installer@v3.7.0
+      - name: Ký SHA256SUMS bằng Sigstore (cosign, keyless)
+        run: cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
       - name: Lấy ghi chú từ CHANGELOG.md
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="[${VERSION}]" 'index($0,"## "v)==1{f=1;next} f&&/^## /{exit} f' CHANGELOG.md > RELEASE_NOTES.md
-          printf '\n---\nTệp chính: `dxos-%s.tar.gz` (kèm `SHA256SUMS`). `sbom-*.cdx.json`: danh mục thành phần (CycloneDX) của phụ thuộc npm và Python. Mục "Source code (zip)" do GitHub tự thêm, không phải bản phân phối chính thức.\n' "${VERSION}" >> RELEASE_NOTES.md
+          printf '\n---\nTệp chính: `dxos-%s.tar.gz` (kèm `SHA256SUMS`). `sbom-*.cdx.json`: danh mục thành phần (CycloneDX) của phụ thuộc npm và Python. `SHA256SUMS.sigstore.json`: chữ ký Sigstore của `SHA256SUMS`, kiểm bằng `cosign verify-blob --bundle SHA256SUMS.sigstore.json --certificate-identity-regexp '"'"'^https://github.com/Dking2007/DXOS_Desktiny/.github/workflows/release.yml@refs/tags/v'"'"' --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS`. Mục "Source code (zip)" do GitHub tự thêm, không phải bản phân phối chính thức.\n' "${VERSION}" >> RELEASE_NOTES.md
           test -s RELEASE_NOTES.md
       - name: Tạo GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "${GITHUB_REF_NAME}" "dist/dxos-${VERSION}.tar.gz" dist/SHA256SUMS \
+          gh release create "${GITHUB_REF_NAME}" "dist/dxos-${VERSION}.tar.gz" dist/SHA256SUMS dist/SHA256SUMS.sigstore.json \
             dist/sbom-npm.cdx.json dist/sbom-python.cdx.json \
             --title "${GITHUB_REF_NAME}" --notes-file RELEASE_NOTES.md

@@ -34,6 +34,20 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
+  CI chạy script này ở mỗi lần đẩy mã (job `stack`), kèm Trivy quét image.
+- `reconcile.py --require-signed`: chỉ triển khai tag hoặc commit có chữ ký hợp lệ (commit merge PR do GitHub ký);
+  `infra/systemd/desktiny-reconcile.{service,timer}` chạy mỗi phút.
+- Bản phát hành kèm `SHA256SUMS.sigstore.json`: chữ ký Sigstore (cosign, keyless) của `SHA256SUMS`.
+- `tests/test_tai_lieu.py`: liên kết trong README và `docs/` trỏ tới tệp có thật, lệnh `make` được nhắc tới đều tồn tại.
+
+### Security
+- Image nền Python 3.13.5 → 3.13.18 và cài bản vá Debian lúc dựng; image web cài bản vá Alpine lúc dựng. Trivy: lỗ hổng
+  CRITICAL/HIGH đã có bản vá giảm từ 78 xuống 5 (image API, còn lại nằm trong pip/setuptools của image nền) và từ 92
+  xuống 14 (image web, còn lại nằm trong nginx 1.28.3, bản mới nhất của dòng 1.28).
+- CI quét khóa và mật khẩu lộ trong mã bằng gitleaks.
+
 ## [0.7.0] - 2026-11-30
 
 **MINOR**: thêm 2 thao tác API (`GET /core/v1/lineage/incidents`, `GET /workspace/v1/cases/summary`) và tham số

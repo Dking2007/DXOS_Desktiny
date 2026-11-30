@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "reconcile.py"
@@ -13,8 +14,10 @@ spec.loader.exec_module(rc)
 class FakeHost:
     """Answers git and docker compose like a host would, and records what was run."""
 
-    def __init__(self, head="aaa", tags="v0.3.0\nv0.10.0\nv0.4.0\nnot-semver", dirty="", health="healthy", gone=()):
+    def __init__(self, head="aaa", tags="v0.3.0\nv0.10.0\nv0.4.0\nnot-semver", dirty="", health="healthy", gone=(),
+                 signed=()):
         self.head, self.tags, self.dirty, self.health, self.calls = head, tags, dirty, health, []
+        self.signed = set(signed)  # what `git verify-tag` / `git verify-commit` accept
         self.gone = set(gone)  # services whose container was deleted; `up -d` brings them back
 
     def __call__(self, cmd, check=True):
@@ -23,6 +26,10 @@ class FakeHost:
             return self.tags
         if cmd[:2] == ["git", "rev-parse"]:
             return self.head if cmd[2] == "HEAD" else {"v0.10.0^{commit}": "bbb", "origin/main^{commit}": "aaa"}[cmd[2]]
+        if cmd[:2] in (["git", "verify-tag"], ["git", "verify-commit"]):
+            if cmd[2] not in self.signed:
+                raise subprocess.CalledProcessError(1, cmd)
+            return ""
         if cmd[:2] == ["git", "status"]:
             return self.dirty
         if cmd[:2] == ["git", "checkout"]:
@@ -84,6 +91,20 @@ def test_a_heal_that_does_not_come_back_healthy_is_reported():
     host, said = FakeHost(head="aaa", health="unhealthy"), []
     assert rc.cycle("origin/main", PROFILES, 0, run=host, sleep=lambda _: None, log=said.append) == "unhealthy"
     assert "core-api (unhealthy)" in said[-1]
+
+
+def test_an_unsigned_release_is_not_deployed():
+    host, said = FakeHost(head="aaa"), []
+    assert rc.cycle("tag:v*", PROFILES, 30, run=host, log=said.append, require_signed=True) == "unsigned"
+    assert host.head == "aaa" and not host.ran("up") and "không triển khai" in said[-1]
+
+
+def test_a_release_signed_by_its_tag_or_its_commit_is_deployed():
+    for proof in ("v0.10.0", "bbb"):  # a signed tag, or a tag on a commit GitHub signed when merging the PR
+        host = FakeHost(head="aaa", signed={proof})
+        assert rc.cycle("tag:v*", PROFILES, 30, run=host, sleep=lambda _: None, log=lambda _: None,
+                        require_signed=True) == "deployed"
+        assert host.head == "bbb"
 
 
 def test_local_edits_are_never_overwritten():
