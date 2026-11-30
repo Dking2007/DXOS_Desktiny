@@ -34,6 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Changed
+- Huy hiệu REUSE lấy từ workflow `reuse.yml` (`fsfe/reuse-action` chạy `reuse lint` trên mỗi lần push và PR), thay
+  huy hiệu của api.reuse.software: kho đã đăng ký và xác nhận e-mail nhưng máy chủ REUSE chưa trả kết quả
+  (`uninitialised`).
+
 ## [0.7.0] - 2026-11-30
 
 **MINOR**: thêm 2 thao tác API (`GET /core/v1/lineage/incidents`, `GET /workspace/v1/cases/summary`) và tham số

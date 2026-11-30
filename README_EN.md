@@ -17,7 +17,7 @@
   <a href="LICENSE"><img alt="License Apache-2.0" src="https://img.shields.io/github/license/Dking2007/DXOS_Desktiny"></a>
   <a href="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Dking2007/DXOS_Desktiny?label=version"></a>
-  <a href="https://api.reuse.software/info/github.com/Dking2007/DXOS_Desktiny"><img alt="REUSE" src="https://api.reuse.software/badge/github.com/Dking2007/DXOS_Desktiny"></a>
+  <a href="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/reuse.yml"><img alt="REUSE" src="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/reuse.yml/badge.svg?branch=main"></a>
   <a href="https://desktiny.cloud/"><img alt="Live instance desktiny.cloud" src="https://img.shields.io/website?url=https%3A%2F%2Fdesktiny.cloud%2Fidentity%2Frealms%2Fdx%2F.well-known%2Fopenid-configuration&label=desktiny.cloud&up_message=online&down_message=offline"></a>
 </p>
 

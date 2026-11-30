@@ -22,8 +22,9 @@
   bản quyền và giấy phép, đạt REUSE 3.3; `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho sạch, 574 tệp.
 - **Đã kiểm 29/11, lần 1 (Dking2007, bản clone mới `main` `0f8a6b2`):** `add_spdx_headers --check` đạt;
   `audit_repo.mjs`: kho sạch, 578 tệp; `reuse lint` trên `git archive`: **571/571** tệp, đạt REUSE 3.3.
-- Huy hiệu REUSE trên README cần chủ kho xác nhận e-mail đăng ký ở api.reuse.software; `reuse lint` vẫn chạy trong
-  CI ở mọi lần push (job `compliance`).
+- Huy hiệu REUSE: kho đã đăng ký api.reuse.software và xác nhận e-mail nhưng máy chủ REUSE chưa trả kết quả
+  (`uninitialised`, 30/11/2026); huy hiệu trên README nay lấy từ workflow `reuse.yml` (`fsfe/reuse-action`). `reuse lint`
+  vẫn chạy cả trong job `compliance` của CI ở mọi lần push.
 - **Chưa kiểm**: ScanCode.
 - **Đã kiểm 29/11 ([#8](https://github.com/Dking2007/DXOS_Desktiny/issues/8), `main` `2f153c3`, Mai1174):** `pip-licenses`
   trên môi trường cài đúng `requirements.lock`: 66 gói, phiên bản khớp `THIRD_PARTY.md`, nhóm GPL chỉ có `psycopg`
