@@ -35,14 +35,6 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Added
-- Hồ sơ: dạng bảng mặc định có lọc (loại hồ sơ, người lập, phòng, mức độ, quá hạn), sắp xếp theo cột, số đếm từng
-  trạng thái, phân trang, bộ lọc nằm trên địa chỉ; dạng tập hồ sơ xếp vào ngăn (Theo dõi, Hạn, Loại hồ sơ, Người lập),
-  có vạch tiến độ từng bước và người đang giữ. API: `GET /cases` thêm tham số lọc, `sort`, `total`, mỗi dòng có
-  `progress`; `GET /cases/summary` mới (#85, #88).
-- Trang chủ có ô số liệu bấm được; Công việc mặc định dạng bảng gom theo hạn; Cần phê duyệt chia đôi màn hình; Báo cáo
-  lọc theo phòng, bảng dài thu gọn; khung AI thành nút (#85).
-- Truy ngược chỉ số "Sự cố vượt ngưỡng đã xử lý" về số đo, thiết bị, tệp Parquet (đọc lại bằng DuckDB, so SHA-256) và
-  kết quả kiểm chất lượng: `GET /core/v1/lineage/incidents`, Core Admin › Phả hệ & chất lượng, `make demo-trace` (#86).
 - `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
   CI chạy script này ở mỗi lần đẩy mã (job `stack`), kèm Trivy quét image.
 - `reconcile.py --require-signed`: chỉ triển khai tag hoặc commit có chữ ký hợp lệ (commit merge PR do GitHub ký);
@@ -50,15 +42,42 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 - Bản phát hành kèm `SHA256SUMS.sigstore.json`: chữ ký Sigstore (cosign, keyless) của `SHA256SUMS`.
 - `tests/test_tai_lieu.py`: liên kết trong README và `docs/` trỏ tới tệp có thật, lệnh `make` được nhắc tới đều tồn tại.
 
-### Changed
-- `reconcile.py` khi đang đúng phiên bản: gọi tên từng dịch vụ thiếu, dừng hoặc không khỏe, dựng lại, chờ khỏe rồi
-  báo kết quả (trước đây không chờ, không báo và không thấy container bị xóa) (#86).
-
 ### Security
 - Image nền Python 3.13.5 → 3.13.18 và cài bản vá Debian lúc dựng; image web cài bản vá Alpine lúc dựng. Trivy: lỗ hổng
   CRITICAL/HIGH đã có bản vá giảm từ 78 xuống 5 (image API, còn lại nằm trong pip/setuptools của image nền) và từ 92
   xuống 14 (image web, còn lại nằm trong nginx 1.28.3, bản mới nhất của dòng 1.28).
 - CI quét khóa và mật khẩu lộ trong mã bằng gitleaks.
+
+## [0.7.0] - 2026-11-30
+
+**MINOR**: thêm 2 thao tác API (`GET /core/v1/lineage/incidents`, `GET /workspace/v1/cases/summary`) và tham số
+lọc cho `GET /cases`, không bỏ thao tác nào; không có migration mới. Gồm các PR đã merge sau 0.6.0: #85, #86, #87,
+#88.
+
+### Added
+- Danh sách hồ sơ dạng bảng (điện thoại vẫn dạng thẻ): tab trạng thái có số đếm, lọc theo loại hồ sơ, người lập, phòng,
+  mức độ, quá hạn; sắp xếp theo cột, phân trang 25/50/100; bộ lọc nằm trên địa chỉ để gửi link được. API: `GET /cases`
+  thêm `form_id`, `mine`, `owner_id`, `department_id`, `priority`, `overdue`, `sort`, trả `total`; mới
+  `GET /workspace/v1/cases/summary` (số đếm theo trạng thái, quá hạn, của tôi và giá trị lọc, chỉ tính hồ sơ người xem
+  được phép thấy) (#85).
+- Cần phê duyệt chia đôi màn hình: danh sách bên trái (tìm, lọc quá hạn, phím ↑/↓), xem nhanh hồ sơ bên phải; Duyệt,
+  Trả lại, Từ chối mở thẳng hộp xác nhận trên trang hồ sơ (#85).
+- Công việc mặc định dạng bảng gom theo hạn (Quá hạn, Hôm nay, 7 ngày tới, Sau đó, Không hạn, Đã xong); trang chủ có 4 ô
+  số liệu bấm được, mỗi nhóm việc hiện 5 dòng; báo cáo theo người có tìm tên, lọc phòng, sắp xếp (#85).
+- Tập hồ sơ xếp vào ngăn tủ (Theo dõi, Hạn, Loại hồ sơ, Người lập), mỗi tập có vạch tiến độ từng bước, "Bước x/y", lần
+  trình và người đang giữ; mỗi dòng `GET /cases` có thêm `progress` (`total` để trống với quy trình dạng đồ thị) (#88).
+- Truy ngược chỉ số "Sự cố vượt ngưỡng đã xử lý" về dữ liệu nguồn: `GET /core/v1/lineage/incidents` (quản trị kỹ
+  thuật) trả thiết bị, số đo so với ngưỡng, đường số đo đến (MQTT, HTTP, giả lập), phiên bản bản sao số, lượt chạy quy
+  trình, tệp Parquet chứa chúng (đọc lại bằng DuckDB, so SHA-256) và kết quả kiểm chất lượng; Core Admin có mục
+  **Phả hệ & chất lượng** (#86).
+- Biên bản nghiệm thu trên cặp Core v0.6.0 + Expansion Pack v1.1.0 dựng từ tệp phát hành (`docs/nghiem-thu.md`, bằng
+  chứng trong `docs/nghiem-thu/`, kịch bản Playwright trong `tests/acceptance/`): luồng hồ sơ 14/14 bước, ClamAV 3/3
+  ca, tự phục hồi đạt (#86).
+
+### Changed
+- Khung AI bỏ nền tím, chỉ còn vạch tím bên trái; bản tin và nhận xét AI thành nút (#85).
+
+### Security
 - Nâng thư viện Python có lỗ hổng: PyJWT 2.10.1 → 2.15.1, cryptography 46.0.2 → 50.0.2, starlette 0.48.0 → 1.10.0
   (cùng FastAPI 0.118.0 → 0.165.0), python-multipart 0.0.20 → 0.0.34, pypdf 6.20.1 → 6.21.4, certifi 2026.7.22 →
   2026.11.20, duckdb 1.4.1 → 1.4.5; công cụ test pytest 8.4.2 → 9.2.0, pytest-cov 7.0.0 → 7.1.0; thêm `annotated-doc`
@@ -67,9 +86,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   lên ghi `contentMediaType` thay cho `format: binary`. Không đổi thao tác API.
 
 ### Fixed
-- Tiến trình hồ sơ: bước đã hủy (người khác cùng bước đã ký) không còn hiện "Đang chờ quyết định" (#86).
 - `make demo` chạy `demo-ot` trước `demo-lake` (máy mới có số đo để xuất ra hồ dữ liệu); `docs/demo.md` theo thứ tự đó,
   trỏ tới Release bản mở rộng mới nhất, ghi cảnh *Một cửa* diễn trên máy trình diễn; CONTRIBUTING bỏ số phiên bản đã cũ.
+- `scripts/reconcile.py`: khi đang chạy đúng tag, so dịch vụ trong cấu hình với container thật, dựng lại dịch vụ thiếu,
+  dừng hoặc không khỏe, chờ khỏe rồi báo "Đã tự phục hồi"; không khỏe lại thì báo tên dịch vụ và thoát mã 1 (#86).
+- Bước duyệt đã hủy (người khác cùng bước đã ký) ghi "Đã hủy, không cần duyệt" thay cho "Đang chờ quyết định"; bước
+  chưa tới lượt ghi "Chưa tới lượt" (#86).
 
 ## [0.6.0] - 2026-11-29
 
@@ -337,7 +359,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.4.0...v0.5.0
