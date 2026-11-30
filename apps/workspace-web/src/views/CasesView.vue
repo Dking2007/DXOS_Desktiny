@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarClock,
+  ChevronDown,
   FilePlus2,
   Files,
   Flame,
@@ -85,6 +86,39 @@ watch(view, (mode) => {
     // Storage blocked: the choice lasts for this visit only.
   }
 })
+// Folders are filed into shelves; how is the person's choice, kept in the address like every filter.
+type Grouping = 'track' | 'due' | 'form' | 'owner' | 'none'
+const GROUPINGS: { value: Grouping; label: string }[] = [
+  { value: 'track', label: 'Theo dõi' },
+  { value: 'due', label: 'Hạn' },
+  { value: 'form', label: 'Loại hồ sơ' },
+  { value: 'owner', label: 'Người lập' },
+  { value: 'none', label: 'Không gom' },
+]
+const group = ref<Grouping>(
+  GROUPINGS.some((g) => g.value === initial.group)
+    ? (initial.group as Grouping)
+    : 'track',
+)
+const SHELF_KEY = 'dx-cases-shelves-closed'
+function storedClosed(): string[] {
+  try {
+    return JSON.parse(window.localStorage.getItem(SHELF_KEY) || '[]')
+  } catch {
+    return []
+  }
+}
+const closedShelves = ref<string[]>(storedClosed())
+function toggleShelf(key: string) {
+  closedShelves.value = closedShelves.value.includes(key)
+    ? closedShelves.value.filter((k) => k !== key)
+    : [...closedShelves.value, key]
+  try {
+    window.localStorage.setItem(SHELF_KEY, JSON.stringify(closedShelves.value))
+  } catch {
+    // Without storage the shelf only stays closed on this page.
+  }
+}
 const isPast = (value: string | null | undefined) =>
   !!value && new Date(value) < new Date()
 const search = ref(pick('q'))
@@ -258,6 +292,7 @@ watch(
     sort,
     pageSize,
     pageNo,
+    group,
   ],
   () => {
     const query: Record<string, string> = {}
@@ -279,6 +314,7 @@ watch(
     put('sort', sort.value, '-updated')
     put('size', pageSize.value, 25)
     put('page', pageNo.value, 1)
+    put('group', group.value, 'track')
     if (route.query.create) query.create = String(route.query.create)
     router.replace({ query })
   },
@@ -386,6 +422,136 @@ function deadlineOf(item: CaseItem): string | null {
   return (
     item.waiting_on?.find((who) => who.due_at)?.due_at ?? item.due_at ?? null
   )
+}
+const ENDED = new Set(['approved', 'rejected', 'cancelled', 'withdrawn'])
+interface Shelf {
+  key: string
+  label: string
+  hint: string
+  tone: string
+  items: CaseItem[]
+}
+/** The page's folders filed into shelves. "Theo dõi" answers "what needs me, what is stuck, what moves". */
+const shelves = computed<Shelf[]>(() => {
+  const items = cases.data.value?.items ?? []
+  if (group.value === 'none')
+    return [{ key: 'all', label: 'Tất cả', hint: '', tone: 'plain', items }]
+  const buckets = new Map<string, Shelf>()
+  const put = (
+    key: string,
+    label: string,
+    hint: string,
+    tone: string,
+    item: CaseItem,
+  ) => {
+    if (!buckets.has(key))
+      buckets.set(key, { key, label, hint, tone, items: [] })
+    buckets.get(key)!.items.push(item)
+  }
+  for (const item of items) {
+    const ended = ENDED.has(item.status) || !!item.archived_at
+    if (group.value === 'track') {
+      if (!ended && item.overdue)
+        put('1-late', 'Quá hạn', 'Đã qua hạn xử lý, cần đôn đốc', 'late', item)
+      else if (isMyDraft(item))
+        put(
+          '2-mine',
+          'Cần bạn xử lý',
+          'Bản nháp của bạn, hồ sơ bị trả lại để sửa',
+          'mine',
+          item,
+        )
+      else if (
+        ['processing', 'pending_workflow_start', 'submitted'].includes(
+          item.status,
+        )
+      )
+        put(
+          '3-moving',
+          'Đang chờ duyệt',
+          'Đang nằm ở một người duyệt',
+          'moving',
+          item,
+        )
+      else if (!ended)
+        put(
+          '4-draft',
+          'Nháp và cần sửa',
+          'Của người khác, chưa trình hoặc bị trả lại',
+          'draft',
+          item,
+        )
+      else
+        put(
+          '5-ended',
+          'Đã kết thúc',
+          'Đã duyệt, từ chối, hủy hoặc lưu trữ',
+          'ended',
+          item,
+        )
+    } else if (group.value === 'due') {
+      const due = deadlineOf(item)
+      const days = due
+        ? (new Date(due).getTime() - Date.now()) / 86_400_000
+        : null
+      if (ended) put('5-ended', 'Đã kết thúc', '', 'ended', item)
+      else if (item.overdue || (days !== null && days < 0))
+        put('1-late', 'Quá hạn', '', 'late', item)
+      else if (days !== null && days <= 7)
+        put('2-week', 'Trong 7 ngày', '', 'mine', item)
+      else if (days !== null) put('3-later', 'Sau 7 ngày', '', 'moving', item)
+      else put('4-none', 'Chưa đặt hạn', '', 'draft', item)
+    } else if (group.value === 'form') {
+      put(
+        `f:${item.form_name || '—'}`,
+        item.form_name || 'Không rõ loại',
+        '',
+        'plain',
+        item,
+      )
+    } else {
+      put(
+        `o:${item.owner_name || '—'}`,
+        item.owner_name || 'Không rõ người lập',
+        '',
+        'plain',
+        item,
+      )
+    }
+  }
+  return [...buckets.values()].sort((a, b) =>
+    group.value === 'track' || group.value === 'due'
+      ? a.key.localeCompare(b.key)
+      : b.items.length - a.items.length || a.label.localeCompare(b.label, 'vi'),
+  )
+})
+/** One mark per approval step: done, where it is now, returned, or still ahead. */
+function stepMarks(item: CaseItem): string[] {
+  const p = item.progress
+  if (!p?.total) return []
+  return Array.from({ length: p.total }, (_, i) =>
+    i < p.done
+      ? 'done'
+      : i === p.done && item.status === 'needs_revision'
+        ? 'returned'
+        : i === p.done &&
+            ['processing', 'pending_workflow_start'].includes(item.status)
+          ? 'now'
+          : 'ahead',
+  )
+}
+function stepText(item: CaseItem): string {
+  const p = item.progress
+  if (!p) return item.status === 'draft' ? 'Chưa trình' : ''
+  const round = p.round > 1 ? ` · lần trình ${p.round}` : ''
+  if (item.status === 'approved')
+    return `Đã duyệt đủ ${p.total ?? p.done} bước${round}`
+  if (item.status === 'needs_revision')
+    return `Bị trả lại ở bước ${p.done + 1}${p.total ? `/${p.total}` : ''}${round}`
+  if (ENDED.has(item.status)) return `Dừng sau ${p.done} bước đã duyệt${round}`
+  if (p.total) return `Bước ${Math.min(p.done + 1, p.total)}/${p.total}${round}`
+  // A process flow has no fixed number of steps: say what was approved, or let the status badge speak.
+  return p.done ? `Đã duyệt ${p.done} bước${round}` : ''
 }
 function openCreate() {
   if (!canCreate.value) return
@@ -628,111 +794,168 @@ async function create() {
         <FilePlus2 :size="16" />Tạo hồ sơ
       </button></StatePanel
     >
-    <ul
+    <div
       v-if="view === 'folders' && cases.data.value?.items.length"
-      class="folders"
+      class="cabinet"
+      :class="{ busy: cases.isFetching.value }"
     >
-      <li
-        v-for="item in cases.data.value.items"
-        :key="item.id"
-        class="folder"
-        :class="[
-          `tone-${caseTone(item.status, item.archived_at)}`,
-          { overdue: item.overdue },
-        ]"
+      <div class="cabinet-bar" role="group" aria-label="Xếp tập hồ sơ theo">
+        <span class="cabinet-label">Xếp theo</span>
+        <button
+          v-for="option in GROUPINGS"
+          :key="option.value"
+          type="button"
+          class="cabinet-option"
+          :class="{ active: group === option.value }"
+          :aria-pressed="group === option.value"
+          @click="group = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+      <section
+        v-for="shelf in shelves"
+        :key="shelf.key"
+        class="shelf"
+        :class="`shelf-${shelf.tone}`"
       >
-        <span class="folder-tab mono">{{ item.code }}</span>
-        <div class="folder-body">
-          <div class="folder-top">
-            <span class="folder-form" :title="item.form_name">{{
-              item.form_name || 'Hồ sơ'
-            }}</span>
-            <span
-              v-if="item.priority === 'urgent' || item.priority === 'high'"
-              class="folder-flag"
-              :class="item.priority"
-              ><Flame :size="13" />{{
-                item.priority === 'urgent' ? 'Khẩn' : 'Cao'
-              }}</span
-            >
-          </div>
-          <RouterLink
-            :to="`/cases/${item.id}`"
-            class="folder-title"
-            :title="item.title"
-            >{{ item.title }}</RouterLink
+        <h2 v-if="group !== 'none'" class="shelf-head">
+          <button
+            type="button"
+            :aria-expanded="!closedShelves.includes(`${group}:${shelf.key}`)"
+            @click="toggleShelf(`${group}:${shelf.key}`)"
           >
-          <div class="folder-status">
-            <StatusBadge :status="item.status" /><span
-              v-if="item.overdue"
-              class="folder-overdue"
-              >Quá hạn</span
-            >
-          </div>
-          <div class="folder-waiting">
-            <template v-if="item.waiting_on?.length">
-              <small class="muted">Đang chờ</small>
-              <span class="folder-who"
-                ><strong>{{
-                  item.waiting_on[0]!.name || 'Chưa có người nhận'
-                }}</strong>
-                <small
-                  >{{ item.waiting_on[0]!.label
-                  }}<template v-if="item.waiting_on[0]!.due_at">
-                    ·
-                    <span
-                      :class="{
-                        'overdue-text': isPast(item.waiting_on[0]!.due_at),
-                      }"
-                      >hạn {{ formatDate(item.waiting_on[0]!.due_at) }}</span
-                    ></template
-                  ><template v-if="item.waiting_on.length > 1">
-                    · +{{ item.waiting_on.length - 1 }}</template
-                  ></small
-                ></span
-              >
-            </template>
-            <div v-else-if="isMyDraft(item)" class="row-actions folder-actions">
+            <ChevronDown
+              :size="16"
+              class="shelf-chevron"
+              aria-hidden="true"
+            /><span class="shelf-name">{{ shelf.label }}</span
+            ><span class="shelf-count">{{ shelf.items.length }}</span
+            ><small v-if="shelf.hint" class="shelf-hint">{{
+              shelf.hint
+            }}</small>
+          </button>
+        </h2>
+        <ul
+          v-show="!closedShelves.includes(`${group}:${shelf.key}`)"
+          class="folders"
+        >
+          <li
+            v-for="item in shelf.items"
+            :key="item.id"
+            class="folder"
+            :class="[
+              `tone-${caseTone(item.status, item.archived_at)}`,
+              { overdue: item.overdue && !ENDED.has(item.status) },
+            ]"
+          >
+            <span class="folder-tab mono">{{ item.code }}</span>
+            <div class="folder-body">
+              <div class="folder-top">
+                <span class="folder-form" :title="item.form_name">{{
+                  item.form_name || 'Hồ sơ'
+                }}</span>
+                <span
+                  v-if="item.priority === 'urgent' || item.priority === 'high'"
+                  class="folder-flag"
+                  :class="item.priority"
+                  ><Flame :size="12" />{{
+                    item.priority === 'urgent' ? 'Khẩn' : 'Cao'
+                  }}</span
+                >
+              </div>
               <RouterLink
-                :to="`/cases/${item.id}?action=edit`"
-                class="button secondary small"
-                ><Pencil :size="14" />Tiếp tục soạn</RouterLink
-              ><RouterLink
-                :to="`/cases/${item.id}?action=submit`"
-                class="button small"
-                ><Send :size="14" />Trình</RouterLink
+                :to="`/cases/${item.id}`"
+                class="folder-title"
+                :title="item.title"
+                >{{ item.title }}</RouterLink
               >
+              <div class="folder-progress">
+                <span
+                  v-if="stepMarks(item).length"
+                  class="steps"
+                  aria-hidden="true"
+                  ><span
+                    v-for="(mark, i) in stepMarks(item)"
+                    :key="i"
+                    class="step"
+                    :class="mark"
+                /></span>
+                <span class="step-text">{{ stepText(item) }}</span>
+                <StatusBadge
+                  v-if="
+                    !stepText(item) || !item.progress || ENDED.has(item.status)
+                  "
+                  :status="item.status"
+                  class="folder-badge"
+                />
+              </div>
+              <div class="folder-holder">
+                <template v-if="item.waiting_on?.length">
+                  <span class="holder-who" :title="item.waiting_on[0]!.label"
+                    >Đang ở
+                    <strong>{{
+                      item.waiting_on[0]!.name || 'chưa có người nhận'
+                    }}</strong
+                    ><template v-if="item.waiting_on.length > 1">
+                      +{{ item.waiting_on.length - 1 }}</template
+                    ></span
+                  >
+                  <span
+                    v-if="item.waiting_on[0]!.due_at"
+                    class="holder-due"
+                    :class="{ late: isPast(item.waiting_on[0]!.due_at) }"
+                    ><CalendarClock :size="12" />{{
+                      formatDate(item.waiting_on[0]!.due_at)
+                    }}</span
+                  >
+                </template>
+                <div v-else-if="isMyDraft(item)" class="inline-actions">
+                  <RouterLink
+                    :to="`/cases/${item.id}?action=edit`"
+                    class="mini secondary"
+                    ><Pencil :size="13" />Soạn</RouterLink
+                  ><RouterLink
+                    :to="`/cases/${item.id}?action=submit`"
+                    class="mini"
+                    ><Send :size="13" />Trình</RouterLink
+                  >
+                </div>
+                <span
+                  v-else-if="item.status === 'pending_workflow_start'"
+                  class="holder-who"
+                  >Đang chuyển tới người duyệt…</span
+                >
+                <span
+                  v-else-if="deadlineOf(item) && !ENDED.has(item.status)"
+                  class="holder-due"
+                  :class="{ late: item.overdue }"
+                  ><CalendarClock :size="12" />Hạn
+                  {{ formatDate(deadlineOf(item)!) }}</span
+                >
+              </div>
+              <footer class="folder-foot">
+                <span class="folder-owner" :title="item.owner_name"
+                  ><span class="folder-avatar" aria-hidden="true">{{
+                    initialsOf(item.owner_name)
+                  }}</span
+                  >{{ item.owner_name || '—' }}</span
+                >
+                <span
+                  v-if="item.file_ids?.length"
+                  class="folder-meta"
+                  :title="`${item.file_ids.length} tài liệu`"
+                  ><Paperclip :size="12" />{{ item.file_ids.length }}</span
+                >
+                <span class="folder-meta">{{
+                  formatDate(item.updated_at || item.created_at)
+                }}</span>
+              </footer>
             </div>
-            <small
-              v-else-if="item.status === 'pending_workflow_start'"
-              class="muted"
-              >Đang chuyển duyệt…</small
-            >
-            <small v-else-if="item.due_at" class="muted folder-due"
-              ><CalendarClock :size="13" />Hạn
-              {{ formatDate(item.due_at) }}</small
-            >
-          </div>
-          <footer class="folder-foot">
-            <span class="folder-owner" :title="item.owner_name"
-              ><span class="folder-avatar" aria-hidden="true">{{
-                initialsOf(item.owner_name)
-              }}</span
-              >{{ item.owner_name || '—' }}</span
-            >
-            <span
-              v-if="item.file_ids?.length"
-              class="folder-meta"
-              :title="`${item.file_ids.length} tài liệu`"
-              ><Paperclip :size="13" />{{ item.file_ids.length }}</span
-            >
-            <span class="folder-meta">{{
-              formatDate(item.updated_at || item.created_at)
-            }}</span>
-          </footer>
-        </div>
-      </li>
-    </ul>
+          </li>
+        </ul>
+      </section>
+    </div>
     <div
       v-else-if="cases.data.value?.items.length"
       class="table-wrap data-table"
@@ -1359,12 +1582,125 @@ async function create() {
 }
 /* Each dossier is a folder: a tab with its number, a cover tinted by where it stands, and the
    edge of the papers inside showing underneath. */
+/* The cabinet: shelves of folders. A folder keeps its tab and the sheets peeking out below; colour says where it
+   stands, the row of marks says how far it got, and "Đang ở" says who holds it now. */
+.cabinet {
+  padding: 0 var(--space-5) var(--space-6);
+  transition: opacity 0.15s;
+}
+.cabinet.busy {
+  opacity: 0.6;
+}
+.cabinet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 0 4px;
+}
+.cabinet-label {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.cabinet-option {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.cabinet-option:hover {
+  border-color: var(--navy);
+}
+.cabinet-option.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.cabinet-option:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.shelf {
+  --shelf-ink: var(--muted);
+  margin-top: 18px;
+}
+.shelf-late {
+  --shelf-ink: var(--red-ink);
+}
+.shelf-mine {
+  --shelf-ink: var(--amber-ink);
+}
+.shelf-moving {
+  --shelf-ink: var(--teal-ink);
+}
+.shelf-ended {
+  --shelf-ink: var(--green-ink);
+}
+.shelf-head {
+  margin: 0;
+  border-bottom: 2px solid
+    color-mix(in srgb, var(--shelf-ink) 35%, var(--border));
+}
+.shelf-head button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 2px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.shelf-head button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 6px;
+}
+.shelf-chevron {
+  align-self: center;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.shelf-head button[aria-expanded='false'] .shelf-chevron {
+  transform: rotate(-90deg);
+}
+.shelf-name {
+  color: var(--shelf-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.shelf-count {
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--shelf-ink) 12%, var(--surface));
+  color: var(--shelf-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.shelf-hint {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
 .folders {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 30px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 30px 16px;
   margin: 0;
-  padding: 30px var(--space-5) var(--space-6);
+  padding: 30px 0 6px;
   list-style: none;
 }
 .folder {
@@ -1419,55 +1755,46 @@ async function create() {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
-  padding: 16px 16px 12px;
+  padding: 12px 14px 10px;
   border: 1px solid var(--tone-line);
   border-top: 4px solid var(--tone-line);
-  border-radius: 0 14px 14px 14px;
-  background: linear-gradient(180deg, var(--tone-soft), var(--surface) 64px);
-  /* Two sheets peeking out below the cover. */
+  border-radius: 0 12px 12px 12px;
+  background: var(--surface);
+  /* Two sheets peeking out below the cover: the folder, not a card. */
   box-shadow:
     0 4px 0 -1px var(--surface),
     0 4px 0 0 var(--border),
     0 8px 0 -2px var(--surface),
     0 8px 0 -1px var(--border);
-  transition:
-    transform 0.16s,
-    box-shadow 0.16s;
+  transition: transform 0.15s;
+}
+.folder.overdue .folder-body {
+  border-left: 3px solid var(--red-ink);
 }
 .folder:hover .folder-body,
-.folder:focus-within .folder-body {
-  transform: translateY(-3px);
-  box-shadow:
-    0 4px 0 -1px var(--surface),
-    0 4px 0 0 var(--border),
-    0 8px 0 -2px var(--surface),
-    0 8px 0 -1px var(--border),
-    0 16px 30px -12px rgb(15 23 42 / 28%);
-}
+.folder:focus-within .folder-body,
 .folder:hover .folder-tab,
 .folder:focus-within .folder-tab {
-  transform: translateY(-3px);
-  transition: transform 0.16s;
+  transform: translateY(-2px);
+  transition: transform 0.15s;
 }
 .folder-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 20px;
+  min-height: 18px;
 }
 .folder-form {
   min-width: 0;
   overflow: hidden;
   color: var(--tone-ink);
-  font-size: 0.75rem;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .folder-flag {
@@ -1475,11 +1802,11 @@ async function create() {
   flex-shrink: 0;
   align-items: center;
   gap: 3px;
-  padding: 1px 8px;
+  padding: 0 7px;
   border-radius: 999px;
   background: var(--amber-soft);
   color: var(--amber-ink);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
 }
 .folder-flag.urgent {
@@ -1491,7 +1818,7 @@ async function create() {
   min-height: 2.6em;
   overflow: hidden;
   color: var(--navy);
-  font-size: 1rem;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.3;
   text-decoration: none;
@@ -1513,58 +1840,91 @@ async function create() {
 .folder:has(.folder-title:focus-visible) .folder-body {
   box-shadow: var(--focus-ring);
 }
-.folder-status {
+.folder-progress {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 8px;
+  min-height: 22px;
 }
-.folder-overdue {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--red-soft);
-  color: var(--red-ink);
-  font-size: 0.75rem;
-  font-weight: 600;
+.steps {
+  display: inline-flex;
+  gap: 3px;
 }
-.folder-waiting {
-  display: grid;
-  gap: 2px;
-  min-height: 40px;
-  align-content: start;
+.step {
+  width: 16px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
-.folder-who {
-  display: grid;
+.step.done {
+  background: var(--green-ink);
+  box-shadow: none;
+}
+.step.now {
+  background: var(--teal-ink);
+  box-shadow: none;
+}
+.step.returned {
+  background: var(--amber-ink);
+  box-shadow: none;
+}
+.step-text {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.folder-badge {
+  margin-left: auto;
+}
+.folder-holder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-height: 26px;
+  font-size: 13px;
+}
+.folder-holder:empty {
+  display: none;
+}
+.holder-who {
   min-width: 0;
-}
-.folder-who strong {
   overflow: hidden;
-  font-size: 0.875rem;
+  color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.folder-who small {
-  color: var(--muted);
-  font-size: 0.75rem;
+.holder-who strong {
+  color: var(--text);
+  font-weight: 600;
 }
-.folder-actions {
+.holder-due {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.holder-due.late {
+  color: var(--red-ink);
+  font-weight: 600;
+}
+.folder-holder .inline-actions {
   position: relative;
   z-index: 1;
-}
-.folder-due {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 .folder-foot {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px dashed var(--border);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 .folder-owner {
   display: inline-flex;
@@ -1580,9 +1940,9 @@ async function create() {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
   background: var(--surface-3);
   color: var(--navy);
   font-size: 0.625rem;
@@ -1598,16 +1958,12 @@ async function create() {
 @media (max-width: 640px) {
   .folders {
     grid-template-columns: 1fr;
+  }
+  .cabinet {
     padding-inline: var(--space-4);
   }
   .toolbar-end {
     width: 100%;
-  }
-  .folder-waiting {
-    min-height: 0;
-  }
-  .folder-waiting:empty {
-    display: none;
   }
   .folder-title {
     min-height: 0;
