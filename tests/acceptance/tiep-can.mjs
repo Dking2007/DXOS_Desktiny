@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Desktiny contributors
 //
-// Khả năng truy cập (WCAG 2.1 mức A và AA) của các trang chính, đo bằng axe-core trên stack đang chạy.
-// Đăng nhập bằng `staff` (trang đăng nhập đo trước khi đăng nhập). Thoát 1 nếu có lỗi mức nghiêm trọng hoặc cao
+// Khả năng truy cập (WCAG 2.1 mức A và AA) đo bằng axe-core trên stack đang chạy: trang đăng nhập, 10 trang danh sách,
+// chi tiết hồ sơ và công việc, sơ đồ phóng to, hộp thoại tạo hồ sơ, bảng lệnh (người dùng `staff`) và 5 tab console
+// kỹ thuật (`technical-admin`). Thoát 1 nếu có lỗi mức nghiêm trọng hoặc cao
 // (critical, serious); lỗi mức vừa và nhẹ được liệt kê để sửa dần.
 //
 //   npm install --prefix /tmp/axe axe-core@4.14.0       # công cụ đo, không phải phụ thuộc của dự án (#13)
@@ -49,7 +50,7 @@ const context = await browser.newContext({
   viewport: { width: 1366, height: 900 },
   locale: "vi-VN",
 });
-const page = await context.newPage();
+let page = await context.newPage();
 const report = [];
 async function audit(path) {
   await page.waitForLoadState("networkidle").catch(() => {});
@@ -98,6 +99,79 @@ await page.waitForURL(
 for (const path of PAGES) {
   await page.goto(BASE + path);
   await audit(path);
+}
+
+// Trang chi tiết: lấy hồ sơ và công việc đầu tiên mà `staff` thấy.
+const firstId = (url) =>
+  page.evaluate(
+    async (u) => ((await (await fetch(u)).json()).items ?? [])[0]?.id ?? null,
+    url,
+  );
+const caseId = await firstId("/workspace/v1/cases?limit=1");
+if (caseId) {
+  await page.goto(`${BASE}/cases/${caseId}`);
+  await audit("/cases/:id");
+  await page.goto(`${BASE}/cases/${caseId}?tab=history`);
+  await audit("/cases/:id?tab=history");
+}
+const taskId = await firstId("/workspace/v1/tasks?limit=1");
+if (taskId) {
+  await page.goto(`${BASE}/tasks/${taskId}`);
+  await audit("/tasks/:id");
+  const enlarge = page.getByRole("button", { name: /Phóng to sơ đồ/ }).first();
+  if (await enlarge.isVisible().catch(() => false)) {
+    await enlarge.click();
+    await page.locator("dialog[open]").first().waitFor();
+    await audit("/tasks/:id › sơ đồ phóng to");
+    await page.keyboard.press("Escape");
+  }
+}
+
+// Hộp thoại: tạo hồ sơ, bảng lệnh (Ctrl K).
+await page.goto(`${BASE}/cases`);
+await page.waitForLoadState("networkidle").catch(() => {});
+await page.getByRole("button", { name: "Tạo hồ sơ" }).first().click();
+await page.locator("dialog[open]").first().waitFor();
+await audit("/cases › hộp thoại Tạo hồ sơ");
+await page.keyboard.press("Escape");
+await page.keyboard.press("Control+k");
+await page.waitForTimeout(500);
+await audit("bảng lệnh Ctrl K");
+await page.keyboard.press("Escape");
+
+// Console kỹ thuật của Core, đăng nhập technical-admin trong một phiên riêng.
+if (creds["technical-admin"]) {
+  const admin = await (
+    await browser.newContext({
+      viewport: { width: 1366, height: 900 },
+      locale: "vi-VN",
+    })
+  ).newPage();
+  const current = page;
+  await admin.goto(`${BASE}/console/`);
+  await admin.getByRole("link", { name: /Đăng nhập/ }).click();
+  await admin.waitForSelector("#username", { timeout: 60000 });
+  await admin.fill("#username", "technical-admin");
+  await admin.fill("#password", creds["technical-admin"]);
+  await admin.click("#kc-login");
+  await admin.waitForURL((u) => u.toString().startsWith(`${BASE}/console`), {
+    timeout: 60000,
+  });
+  for (const tab of [
+    "Schema & bản ghi",
+    "Workflow",
+    "Lượt thực thi",
+    "Nhật ký hệ thống",
+    "Phả hệ & chất lượng",
+  ]) {
+    await admin
+      .getByRole("navigation", { name: "Core console" })
+      .getByRole("button", { name: tab })
+      .click();
+    page = admin;
+    await audit(`/console/ › ${tab}`);
+  }
+  page = current;
 }
 await browser.close();
 fs.writeFileSync(`${OUT}/tiep-can.json`, JSON.stringify(report, null, 2));

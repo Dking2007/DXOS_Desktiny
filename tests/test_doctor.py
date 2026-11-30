@@ -38,3 +38,19 @@ def test_a_missing_env_says_how_to_create_it(tmp_path):
     report = doctor.Report()
     assert doctor.check_config(report, tmp_path / ".env") == {}
     assert report.failed and "bootstrap" in report.rows[0][2]
+
+
+def test_signing_and_lake_settings_are_checked(tmp_path):
+    import base64
+    import json
+
+    good = base64.b64encode(b"k" * 32).decode()
+    report = doctor.Report()
+    doctor.check_config(report, _env(tmp_path, PACK_TRUSTED_KEYS=json.dumps({"vn.a": {"name": "A", "public_key": good}}),
+                                     LAKE_LOCK_MODE="GOVERNANCE"))
+    assert ("ok", "1 nhà phát hành gói tin cậy") in [(lvl, what) for lvl, what, _ in report.rows]
+    report = doctor.Report()
+    doctor.check_config(report, _env(tmp_path, PACK_TRUSTED_KEYS='{"vn.a": "ngan"}', PACK_REQUIRE_SIGNATURE="true",
+                                     LAKE_LOCK_MODE="KHOA"))
+    failures = " | ".join(what for lvl, what, _ in report.rows if lvl == "fail")
+    assert "PACK_TRUSTED_KEYS sai: vn.a" in failures and "LAKE_LOCK_MODE=KHOA" in failures
