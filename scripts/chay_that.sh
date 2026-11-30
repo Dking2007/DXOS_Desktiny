@@ -11,8 +11,8 @@
 #   BASE_URL=http://localhost:8095 COMPOSE_PROJECT_NAME=dxthu scripts/chay_that.sh
 #
 # Cần: Docker Compose, Python 3.13, Node.js 22 với `npm ci` và `npx playwright install chromium` đã chạy.
-# Gói giao diện của Expansion Pack: đặt PACK_DIR tới thư mục dist/ của gói cài; để trống thì script tải bản
-# phát hành mới nhất bằng `gh` và kiểm SHA256SUMS. Kết quả ghi vào $OUT (mặc định test-results/chay-that/).
+# Gói giao diện của Expansion Pack: đặt PACK_DIR tới thư mục dist/ đã đóng gói; để trống thì script tải mã nguồn
+# bản phát hành mới nhất bằng `gh`, kiểm SHA256SUMS, cài requirements.txt vào một venv riêng và đóng gói. Kết quả ghi vào $OUT (mặc định test-results/chay-that/).
 # Mật khẩu chỉ đọc từ tệp credential do bootstrap sinh, không in ra.
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
@@ -76,12 +76,17 @@ ok "số đo của demo-trace đi qua broker MQTT thật"
 
 step "Luồng hồ sơ qua trình duyệt"
 if [ -z "${PACK_DIR:-}" ]; then
+  # Bản phát hành Pack là mã nguồn (định dạng mở); các .zip cài vào Desktiny đóng từ đó, như người dùng làm theo README.
   pack=$(mktemp -d)
-  gh release download --repo "$PACK_REPO" --pattern 'desktiny-expansion-pack-goi-cai-*.tar.gz' --pattern SHA256SUMS --dir "$pack"
-  (cd "$pack" && sha256sum -c SHA256SUMS --ignore-missing) > /dev/null || bad "SHA-256 gói cài Expansion Pack không khớp"
-  tar xzf "$pack"/desktiny-expansion-pack-goi-cai-*.tar.gz -C "$pack"
-  PACK_DIR="$pack/dist"
-  ok "tải gói cài Expansion Pack bản mới nhất, SHA-256 khớp"
+  gh release download --repo "$PACK_REPO" --pattern 'desktiny-expansion-pack-[0-9]*.tar.gz' --pattern SHA256SUMS --dir "$pack"
+  (cd "$pack" && sha256sum -c SHA256SUMS --ignore-missing) > /dev/null || bad "SHA-256 mã nguồn Expansion Pack không khớp"
+  tar xzf "$pack"/desktiny-expansion-pack-[0-9]*.tar.gz -C "$pack"
+  src=$(ls -d "$pack"/desktiny-expansion-pack-*/)
+  "$PYTHON" -m venv "$pack/venv"
+  "$pack/venv/bin/pip" install -q -r "$src/requirements.txt" > "$OUT/pack-build.log" 2>&1
+  (cd "$src" && "$pack/venv/bin/python" scripts/dong_goi.py) >> "$OUT/pack-build.log" 2>&1 || bad "đóng gói Expansion Pack"
+  PACK_DIR="$src/dist"
+  ok "$(basename "$src"): SHA-256 khớp, đóng gói từ mã nguồn ($(find "$PACK_DIR" -name '*.zip' | wc -l) tệp .zip)"
 fi
 BASE_URL="$BASE_URL" CREDS="$CREDS" PACK_DIR="$PACK_DIR" OUT="$OUT/luong" $NODE tests/acceptance/nghiem-thu.mjs \
   | tee "$OUT/luong.txt" || bad "luồng hồ sơ"
