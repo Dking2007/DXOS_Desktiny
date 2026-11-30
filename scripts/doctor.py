@@ -130,11 +130,12 @@ def check_optional(report: Report, env: dict[str, str]):
                    if len(base64.b64decode((v if isinstance(v, str) else v.get("public_key", "")) or "", validate=False)) != 32]
         except (ValueError, AttributeError, TypeError):
             bad = ["(không phải JSON)"]
+        # Chỉ báo có sai hay không: không in gì lấy từ biến này ra màn hình (CodeQL py/clear-text-logging).
         if bad:
-            report.add("fail", f"PACK_TRUSTED_KEYS sai: {', '.join(bad)}",
+            report.add("fail", "PACK_TRUSTED_KEYS sai: không phải JSON, hoặc có khóa không đủ 32 byte",
                        'JSON {"mã": {"name": "...", "public_key": "<base64 32 byte>"}} (desktiny-plugin keygen in ra khóa)')
         else:
-            report.add("ok", f"{len(trusted)} nhà phát hành gói tin cậy")
+            report.add("ok", "PACK_TRUSTED_KEYS hợp lệ (khóa Ed25519 32 byte)")
     if env.get("PACK_REQUIRE_SIGNATURE", "false").lower() == "true" and not trusted:
         report.add("fail", "PACK_REQUIRE_SIGNATURE=true nhưng chưa có khóa tin cậy: không cài được gói nào",
                    "thêm PACK_TRUSTED_KEYS hoặc đặt PACK_REQUIRE_SIGNATURE=false")

@@ -48,9 +48,9 @@ def test_signing_and_lake_settings_are_checked(tmp_path):
     report = doctor.Report()
     doctor.check_config(report, _env(tmp_path, PACK_TRUSTED_KEYS=json.dumps({"vn.a": {"name": "A", "public_key": good}}),
                                      LAKE_LOCK_MODE="GOVERNANCE"))
-    assert ("ok", "1 nhà phát hành gói tin cậy") in [(lvl, what) for lvl, what, _ in report.rows]
+    assert ("ok", "PACK_TRUSTED_KEYS hợp lệ (khóa Ed25519 32 byte)") in [(lvl, what) for lvl, what, _ in report.rows]
     report = doctor.Report()
     doctor.check_config(report, _env(tmp_path, PACK_TRUSTED_KEYS='{"vn.a": "ngan"}', PACK_REQUIRE_SIGNATURE="true",
                                      LAKE_LOCK_MODE="KHOA"))
     failures = " | ".join(what for lvl, what, _ in report.rows if lvl == "fail")
-    assert "PACK_TRUSTED_KEYS sai: vn.a" in failures and "LAKE_LOCK_MODE=KHOA" in failures
+    assert "PACK_TRUSTED_KEYS sai" in failures and "vn.a" not in failures and "LAKE_LOCK_MODE=KHOA" in failures
