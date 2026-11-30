@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
-FROM node:22.17.0-alpine AS build
+FROM node:26.13.1-alpine AS build
 ARG APP
 WORKDIR /app
 COPY package*.json ./
@@ -13,7 +13,7 @@ RUN npm ci
 RUN npm run build --workspace apps/${APP}
 RUN cp -R apps/${APP}/dist /web-dist
 
-FROM nginx:1.28.3-alpine
+FROM nginx:1.31.0-alpine
 # Bản vá bảo mật Alpine ra sau ngày dựng image nền (libcrypto3, curl, brotli…).
 RUN apk upgrade --no-cache
 COPY infra/compose/web.conf /etc/nginx/conf.d/default.conf
