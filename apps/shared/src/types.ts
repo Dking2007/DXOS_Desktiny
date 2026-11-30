@@ -122,6 +122,8 @@ export interface CaseItem {
   overdue?: boolean
   /** In the list only: who the dossier waits for now (step, person, deadline). */
   waiting_on?: { label: string; name: string; due_at: string | null }[]
+  /** In the list only: steps approved in the current submission, out of `total` (null for a process flow). */
+  progress?: { done: number; total: number | null; round: number } | null
 }
 export interface Submission {
   id: string

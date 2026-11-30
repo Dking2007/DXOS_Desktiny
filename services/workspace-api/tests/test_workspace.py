@@ -196,6 +196,13 @@ def test_full_sequential_approval(world):
     assert submit.status_code == 202, submit.text
     assert submit.json()["status"] == "pending_workflow_start"
     drain(world)
+
+    def progress():  # what the dossier list shows as "step x of y"
+        current[0] = actors["staff"]
+        (row,) = [i for i in client.get("/workspace/v1/cases").json()["items"] if i["id"] == case["id"]]
+        return row["progress"]
+
+    assert progress() == {"done": 0, "total": 2, "round": 1}
     current[0] = actors["manager"]
     task = client.get("/workspace/v1/approval-tasks").json()["items"][0]
     decision = client.post(
@@ -205,6 +212,7 @@ def test_full_sequential_approval(world):
     )
     assert decision.status_code == 202, decision.text
     drain(world)
+    assert progress() == {"done": 1, "total": 2, "round": 1}
     current[0] = actors["director"]
     task = client.get("/workspace/v1/approval-tasks").json()["items"][0]
     assert (
@@ -222,6 +230,7 @@ def test_full_sequential_approval(world):
     assert detail.json()["status"] == "approved"
     assert len(detail.json()["submissions"]) == 1
     assert detail.json()["submissions"][0]["payload_snapshot"]["amount"] == 100
+    assert progress() == {"done": 2, "total": 2, "round": 1}
 
 
 def test_idempotency_namespace_and_content_privacy(world):

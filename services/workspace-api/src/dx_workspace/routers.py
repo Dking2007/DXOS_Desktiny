@@ -10,7 +10,7 @@ from dx_platform.auth import Actor
 from dx_platform.errors import AppError
 from fastapi import APIRouter, Depends, File, Header, Query, Request, Response, UploadFile
 from fastapi import Form as MultipartForm
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import ai_core, ai_index, ai_text, process_versions, processes
@@ -145,6 +145,26 @@ def build_router(app):
         form = db.get(m.Form, value.form_id)
         data["form_name"] = form.name if form else ""
         return data
+
+    def progress(db, value) -> dict | None:
+        """How far the current submission got: steps approved out of the steps its form fixed when it was sent.
+        A process flow has no fixed count of steps (branches, parallel paths), so its total is None, not a guess."""
+        if not value.submission_no:
+            return None
+        submission = db.scalar(
+            select(m.Submission).where(m.Submission.case_id == value.id, m.Submission.number == value.submission_no)
+        )
+        if not submission:
+            return None
+        done = db.scalar(
+            select(func.count(m.ApprovalTask.id)).where(
+                m.ApprovalTask.submission_id == submission.id, m.ApprovalTask.decision == "approve"
+            )
+        ) or 0
+        total = len(submission.steps_snapshot or []) if not submission.process_run_id else None
+        if value.status == "approved" and total:
+            done = total
+        return {"done": done, "total": total or None, "round": value.submission_no}
 
     def waiting_on(db, value) -> list[dict]:
         """Who the dossier is waiting for right now, and by when: what its author most wants to know."""
@@ -1030,7 +1050,12 @@ def build_router(app):
             values = [v for v in values if is_overdue(v, db)]
         values = by_sort(values, sort)
         return {
-            **page(values, limit, cursor, transform=lambda v: {**case_data(db, v), "waiting_on": waiting_on(db, v)}),
+            **page(
+                values,
+                limit,
+                cursor,
+                transform=lambda v: {**case_data(db, v), "waiting_on": waiting_on(db, v), "progress": progress(db, v)},
+            ),
             "total": len(values),
         }
 
