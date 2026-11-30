@@ -693,8 +693,10 @@ a.user-profile:focus-visible {
   color: #fff;
 }
 /* A step another approver settled, or that routing skipped: shown, but clearly not waiting on anyone. */
-.case-progress .rail-step.skipped .rail-content {
-  opacity: 0.6;
+/* No opacity on the text: it dropped the contrast below 4.5:1 (WCAG 1.4.3). The struck-through title and the faded
+   marker are enough to tell the step apart. */
+.case-progress .rail-step.skipped .rail-circle {
+  opacity: 0.55;
 }
 .case-progress .rail-step.skipped .rail-content strong {
   text-decoration: line-through;

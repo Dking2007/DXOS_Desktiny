@@ -6,16 +6,28 @@
      below, with pan/zoom controls. -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { BaseEdge, Handle, MarkerType, Position, VueFlow, useVueFlow } from '@vue-flow/core'
+import {
+  BaseEdge,
+  Handle,
+  MarkerType,
+  Position,
+  VueFlow,
+  useVueFlow,
+} from '@vue-flow/core'
 import type { Edge, Node } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
-import { Controls } from '@vue-flow/controls'
+import { ControlButton, Controls } from '@vue-flow/controls'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/controls/dist/style.css'
 import { formatDate } from '@dx/web-shared/api.ts'
+import { Maximize, Minus, Plus } from 'lucide-vue-next'
 import { canvasLayout, stepsPerRow } from '../ui/taskActivity'
-import type { ActivityStep, CanvasDirection, PlacedStep } from '../ui/taskActivity'
+import type {
+  ActivityStep,
+  CanvasDirection,
+  PlacedStep,
+} from '../ui/taskActivity'
 import { activityIcon } from './taskActivityIcons'
 
 const props = defineProps<{
@@ -34,12 +46,18 @@ let observer: ResizeObserver | undefined
 onMounted(() => {
   if (!box.value) return
   width.value = box.value.clientWidth
-  observer = new ResizeObserver(([entry]) => (width.value = entry.contentRect.width))
+  observer = new ResizeObserver(
+    ([entry]) => (width.value = entry.contentRect.width),
+  )
   observer.observe(box.value)
 })
 onBeforeUnmount(() => observer?.disconnect())
-const perRow = computed(() => (wide.value && width.value ? stepsPerRow(width.value) : Infinity))
-const layout = computed(() => canvasLayout(props.steps, props.direction, props.latestId, perRow.value))
+const perRow = computed(() =>
+  wide.value && width.value ? stepsPerRow(width.value) : Infinity,
+)
+const layout = computed(() =>
+  canvasLayout(props.steps, props.direction, props.latestId, perRow.value),
+)
 
 const nodes = computed<Node<PlacedStep>[]>(() =>
   layout.value.placed.map((placed) => ({
@@ -75,11 +93,19 @@ const edges = computed<Edge[]>(() =>
 /** Day and time; the year only when it is not this year, so the line fits the node. */
 const thisYear = String(new Date().getFullYear())
 function when(at: string) {
-  return formatDate(at, true).replace(`/${thisYear}`, '').replace(`${thisYear}-`, '')
+  return formatDate(at, true)
+    .replace(`/${thisYear}`, '')
+    .replace(`${thisYear}-`, '')
 }
 
 /** Back to the start of the next row: right, down to the gap between the rows, left, down into it. */
-function wrapPath(sx: number, sy: number, tx: number, ty: number, corridor: number) {
+function wrapPath(
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  corridor: number,
+) {
   const out = sx + 20
   const into = tx - 20
   return `M ${sx} ${sy} H ${out} V ${corridor} H ${into} V ${ty} H ${tx}`
@@ -94,7 +120,9 @@ function fit() {
 flow.onNodesInitialized(fit)
 watch(perRow, () => nextTick(fit))
 
-const bottom = computed(() => Math.max(0, ...layout.value.placed.map((p) => p.y + p.height)))
+const bottom = computed(() =>
+  Math.max(0, ...layout.value.placed.map((p) => p.y + p.height)),
+)
 /** The card shows every step at full size, so its height follows them; the wide view up to 70% of the window. */
 const height = computed(() =>
   wide.value
@@ -103,7 +131,17 @@ const height = computed(() =>
 )
 </script>
 <template>
-  <div ref="box" class="activity-canvas" :class="{ wide }" :style="{ height }" aria-hidden="true">
+  <!-- The small card repeats the activity list for the eye only. The enlarged one has zoom buttons, so it stays in
+       the accessibility tree as a labelled group instead of being hidden with focusable controls inside. -->
+  <div
+    ref="box"
+    class="activity-canvas"
+    :class="{ wide }"
+    :style="{ height }"
+    :aria-hidden="wide ? undefined : 'true'"
+    :role="wide ? 'group' : undefined"
+    :aria-label="wide ? 'Sơ đồ diễn biến công việc' : undefined"
+  >
     <VueFlow
       v-if="!wide || width"
       :id="flowId"
@@ -112,6 +150,8 @@ const height = computed(() =>
       :nodes-draggable="false"
       :nodes-connectable="false"
       :elements-selectable="false"
+      :nodes-focusable="false"
+      :edges-focusable="false"
       :pan-on-drag="wide"
       :zoom-on-scroll="wide"
       :zoom-on-pinch="wide"
@@ -125,42 +165,118 @@ const height = computed(() =>
       <template #node-activity="{ data }">
         <div
           class="activity-node"
-          :class="[`tone-${data.step.tone}`, { minor: !data.step.major, latest: data.latest }]"
-          :title="[data.step.label, data.step.note, data.step.reason].filter(Boolean).join('\n')"
+          :class="[
+            `tone-${data.step.tone}`,
+            { minor: !data.step.major, latest: data.latest },
+          ]"
+          :title="
+            [data.step.label, data.step.note, data.step.reason]
+              .filter(Boolean)
+              .join('\n')
+          "
         >
-          <Handle id="t" type="target" :position="Position.Top" class="activity-handle" />
-          <Handle id="l" type="target" :position="Position.Left" class="activity-handle" />
+          <Handle
+            id="t"
+            type="target"
+            :position="Position.Top"
+            class="activity-handle"
+          />
+          <Handle
+            id="l"
+            type="target"
+            :position="Position.Left"
+            class="activity-handle"
+          />
           <span v-if="data.latest" class="activity-node-now">Mới nhất</span>
           <span class="activity-node-icon">
-            <component :is="activityIcon(data.step.action)" :size="data.step.major ? 17 : 13" />
+            <component
+              :is="activityIcon(data.step.action)"
+              :size="data.step.major ? 17 : 13"
+            />
           </span>
           <div class="activity-node-text">
             <strong
               >{{ data.step.label
-              }}<span v-if="!data.step.major && data.step.note" class="activity-node-inline">{{
-                data.step.note
-              }}</span></strong
+              }}<span
+                v-if="!data.step.major && data.step.note"
+                class="activity-node-inline"
+                >{{ data.step.note }}</span
+              ></strong
             >
             <small class="activity-node-meta"
-              ><span class="activity-node-actor">{{ data.step.actor || 'Hệ thống' }}</span
-              ><span class="activity-node-time">· {{ when(data.step.at) }}</span></small
+              ><span class="activity-node-actor">{{
+                data.step.actor || 'Hệ thống'
+              }}</span
+              ><span class="activity-node-time"
+                >· {{ when(data.step.at) }}</span
+              ></small
             >
-            <small v-if="data.step.major && data.step.note" class="activity-node-note">{{ data.step.note }}</small>
-            <q v-if="data.step.reason" class="activity-node-reason">{{ data.step.reason }}</q>
+            <small
+              v-if="data.step.major && data.step.note"
+              class="activity-node-note"
+              >{{ data.step.note }}</small
+            >
+            <q v-if="data.step.reason" class="activity-node-reason">{{
+              data.step.reason
+            }}</q>
           </div>
-          <Handle id="b" type="source" :position="Position.Bottom" class="activity-handle" />
-          <Handle id="r" type="source" :position="Position.Right" class="activity-handle" />
+          <Handle
+            id="b"
+            type="source"
+            :position="Position.Bottom"
+            class="activity-handle"
+          />
+          <Handle
+            id="r"
+            type="source"
+            :position="Position.Right"
+            class="activity-handle"
+          />
         </div>
       </template>
       <template #edge-wrap="edge">
         <BaseEdge
           :id="edge.id"
-          :path="wrapPath(edge.sourceX, edge.sourceY, edge.targetX, edge.targetY, edge.data.corridor)"
+          :path="
+            wrapPath(
+              edge.sourceX,
+              edge.sourceY,
+              edge.targetX,
+              edge.targetY,
+              edge.data.corridor,
+            )
+          "
           :marker-end="edge.markerEnd"
         />
       </template>
       <Background :gap="18" :size="1.2" />
-      <Controls v-if="wide" :show-interactive="false" position="bottom-right" />
+      <!-- Own buttons instead of the library's: those have no accessible name (axe button-name). -->
+      <Controls
+        v-if="wide"
+        :show-zoom="false"
+        :show-fit-view="false"
+        :show-interactive="false"
+        position="bottom-right"
+      >
+        <ControlButton
+          aria-label="Phóng to"
+          title="Phóng to"
+          @click="flow.zoomIn()"
+          ><Plus :size="14"
+        /></ControlButton>
+        <ControlButton
+          aria-label="Thu nhỏ"
+          title="Thu nhỏ"
+          @click="flow.zoomOut()"
+          ><Minus :size="14"
+        /></ControlButton>
+        <ControlButton
+          aria-label="Vừa khung"
+          title="Vừa khung"
+          @click="flow.fitView({ padding: 0.06 })"
+          ><Maximize :size="14"
+        /></ControlButton>
+      </Controls>
     </VueFlow>
   </div>
 </template>
