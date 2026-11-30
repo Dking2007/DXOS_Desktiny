@@ -194,6 +194,10 @@ người không có quyền quản trị kỹ thuật bị chặn (403).
 
 ## Cách chạy lại
 
+Một lệnh làm lại mục 2–5 trên một stack dựng từ mã đang có: `scripts/chay_that.sh` (ghi kết quả vào
+`test-results/chay-that/`). CI chạy đúng lệnh này ở mỗi lần đẩy mã (job "Chạy thật trên stack Compose"; kết quả tải về ở mục
+Artifacts của lượt chạy). Muốn kiểm từng bước trên stack dựng từ tệp phát hành thì làm như dưới đây.
+
 Cần Docker (Linux) hoặc Docker Desktop với WSL 2 (Windows), Python 3.13, Node.js 22. Hai kịch bản trong `tests/acceptance`
 chỉ dùng trình duyệt và API, nên lấy từ kho (`git clone`, rồi `npm ci` ở thư mục gốc) và chạy nhắm vào stack dựng từ tệp
 phát hành.
