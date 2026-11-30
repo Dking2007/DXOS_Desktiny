@@ -67,7 +67,7 @@ step "Nạp dữ liệu demo"
 ok "seed.py, seed_demo.py"
 
 step "Bốn nguyên lý và truy ngược chỉ số (make demo-*)"
-for name in ot lake lineage audit clamav trace; do
+for name in ot lake lineage audit clamav trace bench; do
   "${COMPOSE[@]}" exec -T core-api python -m dx_core.demo "$name" > "$OUT/demo-$name.txt" 2>&1 \
     || { cat "$OUT/demo-$name.txt"; bad "demo-$name"; }
   ok "demo-$name ($(grep -c '✓' "$OUT/demo-$name.txt") bước đã kiểm)"

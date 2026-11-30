@@ -14,7 +14,7 @@ VERSION  ?= $(shell $(PYTHON) -c "import re,sys;print(re.search(r'version = \"(.
 COMPOSE  := docker compose --env-file .env -f infra/compose/compose.yaml
 
 .PHONY: help venv deps build test lint check install dist up up-ot up-secure down seed reuse licenses third-party clean \
-        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace reconcile doctor
+        demo demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace demo-bench reconcile doctor
 
 help:
 	@echo "venv        tạo $(VENV) và cài phụ thuộc Python (khóa bằng requirements.lock)"
@@ -31,6 +31,7 @@ help:
 	@echo "demo-ot     (ii) số đo MQTT → bản sao số → quy trình sự cố"
 	@echo "demo-lineage (iii) phả hệ và kiểm chất lượng dữ liệu"
 	@echo "demo-trace  (iii) truy ngược chỉ số sự cố đã xử lý về số đo và tệp Parquet"
+	@echo "demo-bench  (i) cùng truy vấn trên PostgreSQL và trên Parquet/DuckDB, đo thời gian thật"
 	@echo "demo-audit  (iv) sửa nhật ký bị chặn, rồi bị phát hiện"
 	@echo "demo-clamav (iv) tệp EICAR bị chặn ở cửa vào (cần up-secure)"
 	@echo "doctor      tự chẩn đoán máy, .env và stack đang chạy (chỉ đọc)"
@@ -95,7 +96,7 @@ down:
 	$(COMPOSE) --profile workspace --profile office --profile core --profile console --profile ot --profile security down
 
 # Bốn nguyên lý kỹ thuật của đề, mỗi lệnh một nguyên lý, chạy trên stack đang chạy (make up / up-ot / up-secure).
-demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace:
+demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace demo-bench:
 	$(COMPOSE) --profile workspace exec -T core-api python -m dx_core.demo $(@:demo-%=%)
 
 demo: demo-ot demo-lake demo-lineage demo-audit

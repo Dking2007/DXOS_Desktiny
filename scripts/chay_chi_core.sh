@@ -61,7 +61,7 @@ DX_CORE_TOKEN="$token" "${COMPOSE[@]}" exec -T -e DX_CORE_TOKEN core-api \
 ok "core-client: $(tail -1 "$OUT/core-client.txt")"
 
 step "Lệnh demo của Core khi không có Workspace"
-for name in ot lake lineage audit trace; do
+for name in ot lake lineage audit trace bench; do
   "${COMPOSE[@]}" exec -T core-api python -m dx_core.demo "$name" > "$OUT/demo-$name.txt" 2>&1 \
     || { cat "$OUT/demo-$name.txt"; bad "demo-$name"; }
   ok "demo-$name ($(grep -c '✓' "$OUT/demo-$name.txt") bước đã kiểm)"
