@@ -34,6 +34,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+**MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
+cho `POST /core/v1/ot/readings` (`readings` thành tùy chọn khi có `signed`); không bỏ thao tác nào; không có migration
+mới. Gồm các PR đã merge sau 0.7.0: #91, #92, #93. Trước khi nâng cấp, đọc [docs/operations.md](docs/operations.md)
+mục "Nâng cấp và lùi bản": thiết bị IT/OT cần đăng ký khóa, bucket `dx-lake` chuyển sang ghi một lần, container chạy
+chỉ đọc.
+
 ### Added
 - `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
   CI chạy script này ở mỗi lần đẩy mã (job `stack`), kèm Trivy quét image.
@@ -402,7 +410,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.0...v0.5.1
