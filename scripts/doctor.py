@@ -11,6 +11,7 @@ Mỗi dòng là ĐẠT, CẢNH BÁO hoặc LỖI kèm cách sửa. Thoát 1 nế
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import shutil
@@ -110,11 +111,39 @@ def check_config(report: Report, env_path: Path) -> dict[str, str]:
         report.add("fail", "PUBLIC_BASE_URL là https nhưng COOKIE_SECURE khác true", "đặt COOKIE_SECURE=true")
     elif url:
         report.add("ok", f"địa chỉ công khai {url}")
+    check_optional(report, env)
     if (ROOT / "infra/identity/generated/dx-realm.json").exists():
         report.add("ok", "cấu hình Keycloak đã sinh (infra/identity/generated)")
     else:
         report.add("fail", "thiếu infra/identity/generated/dx-realm.json", "chạy bootstrap")
     return env
+
+
+def check_optional(report: Report, env: dict[str, str]):
+    """Các biến tùy chọn mà sai thì dịch vụ vẫn chạy nhưng hành xử khác ý người cài."""
+    keys = env.get("PACK_TRUSTED_KEYS", "")
+    trusted = {}
+    if keys:
+        try:
+            trusted = json.loads(keys)
+            bad = [k for k, v in trusted.items()
+                   if len(base64.b64decode((v if isinstance(v, str) else v.get("public_key", "")) or "", validate=False)) != 32]
+        except (ValueError, AttributeError, TypeError):
+            bad = ["(không phải JSON)"]
+        if bad:
+            report.add("fail", f"PACK_TRUSTED_KEYS sai: {', '.join(bad)}",
+                       'JSON {"mã": {"name": "...", "public_key": "<base64 32 byte>"}} (desktiny-plugin keygen in ra khóa)')
+        else:
+            report.add("ok", f"{len(trusted)} nhà phát hành gói tin cậy")
+    if env.get("PACK_REQUIRE_SIGNATURE", "false").lower() == "true" and not trusted:
+        report.add("fail", "PACK_REQUIRE_SIGNATURE=true nhưng chưa có khóa tin cậy: không cài được gói nào",
+                   "thêm PACK_TRUSTED_KEYS hoặc đặt PACK_REQUIRE_SIGNATURE=false")
+    mode = env.get("LAKE_LOCK_MODE", "COMPLIANCE")
+    if mode not in ("COMPLIANCE", "GOVERNANCE"):
+        report.add("fail", f"LAKE_LOCK_MODE={mode} không hợp lệ", "COMPLIANCE hoặc GOVERNANCE")
+    elif mode == "COMPLIANCE" and env.get("LAKE_LOCK_DAYS", "365") not in ("0", ""):
+        report.add("warn", f"hồ dữ liệu sẽ khóa ghi một lần COMPLIANCE {env.get('LAKE_LOCK_DAYS', '365')} ngày, không rút ngắn được",
+                   "thử nghiệm thì đặt LAKE_LOCK_MODE=GOVERNANCE")
 
 
 def probe(url: str) -> int | None:

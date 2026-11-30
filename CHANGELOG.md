@@ -34,6 +34,13 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- `.env.example` có các biến mới của 0.8.0 (`PACK_TRUSTED_KEYS`, `PACK_REVOKED`, `PACK_REQUIRE_SIGNATURE`,
+  `OT_REQUIRE_SIGNATURE`, `LAKE_LOCK_MODE`, `LAKE_LOCK_DAYS`, `LAKE_EXPORT_SECONDS`) kèm giải thích;
+  `tests/test_cau_hinh.py` giữ cho mọi biến trong `compose.yaml` luôn có trong `.env.example`.
+- `make doctor` kiểm `PACK_TRUSTED_KEYS` (JSON, khóa 32 byte), bắt buộc ký mà chưa có khóa tin cậy, `LAKE_LOCK_MODE`,
+  và nhắc khi hồ dữ liệu sẽ khóa COMPLIANCE.
+
 ### Fixed
 - Khả năng truy cập trên các màn hình chưa đo trước đây (#94): bước đã hủy trong tiến trình hồ sơ đủ tương phản (bỏ làm
   mờ chữ); sơ đồ hoạt động nhỏ không còn phần tử nhận focus trong vùng ẩn; sơ đồ phóng to là một nhóm có tên, nút phóng
