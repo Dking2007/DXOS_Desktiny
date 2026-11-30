@@ -34,6 +34,7 @@ import {
   Upload,
 } from 'lucide-vue-next'
 import { api } from '../api'
+import PublisherSignature, { type PublisherCheck } from '../components/packs/PublisherSignature.vue'
 import { errorText, formatDate } from '@dx/web-shared/api.ts'
 import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
@@ -131,7 +132,13 @@ function isWorking(row: { id: string }, action: string) {
   return working.value === `${row.id}:${action}`
 }
 const preview = ref<
-  (PluginSummary & { upgrade_from: string | null; files: number; pack_preview: PackPreview | null }) | null
+  | (PluginSummary & {
+      upgrade_from: string | null
+      files: number
+      pack_preview: PackPreview | null
+      signature: PublisherCheck | null
+    })
+  | null
 >(null)
 const PACK_ADDS = {
   processes: 'Quy trình',
@@ -743,6 +750,7 @@ async function copy(text: string) {
             <small class="muted mono">{{ preview.id }}</small>
           </div>
         </header>
+        <PublisherSignature :signature="preview.signature" />
         <p v-if="preview.description" class="install-desc">{{ preview.description }}</p>
         <div class="install-source">
           <template v-if="preview.packaged"
@@ -1051,7 +1059,7 @@ async function copy(text: string) {
       description="Sự kiện, lời gọi API và bước quy trình của plugin sẽ được ghi tại đây."
       @retry="deliveries.refetch()"
     />
-    <div v-else class="table-wrap">
+    <div v-else class="table-wrap" tabindex="0" role="region" aria-label="Bảng plugin">
       <table>
         <thead>
           <tr>
