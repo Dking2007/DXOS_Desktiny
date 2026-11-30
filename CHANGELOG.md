@@ -42,6 +42,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 - Bản phát hành kèm `SHA256SUMS.sigstore.json`: chữ ký Sigstore (cosign, keyless) của `SHA256SUMS`.
 - `tests/test_tai_lieu.py`: liên kết trong README và `docs/` trỏ tới tệp có thật, lệnh `make` được nhắc tới đều tồn tại.
 
+### Changed
+- Huy hiệu REUSE lấy từ workflow `reuse.yml` (`fsfe/reuse-action` chạy `reuse lint` trên mỗi lần push và PR), thay
+  huy hiệu của api.reuse.software: kho đã đăng ký và xác nhận e-mail nhưng máy chủ REUSE chưa trả kết quả
+  (`uninitialised`).
+
 ### Security
 - Image nền Python 3.13.5 → 3.13.18 và cài bản vá Debian lúc dựng; image web cài bản vá Alpine lúc dựng. Trivy: lỗ hổng
   CRITICAL/HIGH đã có bản vá giảm từ 78 xuống 5 (image API, còn lại nằm trong pip/setuptools của image nền) và từ 92
