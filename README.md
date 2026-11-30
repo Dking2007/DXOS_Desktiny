@@ -426,8 +426,8 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Dịch vụ | FastAPI · Starlette · Uvicorn | 0.118.0 · 0.48.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | thư viện pip |
 | Quy trình | dx-flowkit (của dự án) | 0.2.0 | Apache-2.0 | Kiểm và chạy đồ thị quy trình | gói trong kho |
 | Quy trình | jsonschema | 4.25.1 | MIT | Kiểm dữ liệu biểu mẫu | thư viện pip |
-| Giao diện | Vue · Vue Router · Pinia | 3.5.44 · 4.5.0 · 2.3.1 | MIT | Workspace web, Core admin | thư viện npm |
-| Giao diện | TanStack Vue Query · Vue Flow | 5.66.0 · 1.48.2 | MIT | Gọi API có cache; canvas quy trình | thư viện npm |
+| Giao diện | Vue · Vue Router · Pinia | 3.5.46 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | thư viện npm |
+| Giao diện | TanStack Vue Query · Vue Flow | 5.66.11 · 1.48.2 | MIT | Gọi API có cache; canvas quy trình | thư viện npm |
 | Giao diện | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | Xem PDF; icon | thư viện npm |
 | Giao diện | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Phông chữ, tự phục vụ | thư viện npm |
 | Tài liệu | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Sửa tệp Office | tùy chọn, mặc định tắt, dịch vụ riêng |
@@ -437,7 +437,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
 | Mở rộng | desktiny-plugin (của dự án) | 0.4.0 | Apache-2.0 | SDK và CLI kiểm, đóng gói, ký plugin và gói | gói trong kho |
 | Vận hành | Node.js | 22.17.0 | MIT | Build frontend | chỉ lúc build |
-| Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.4 · 5.7.3 · 4.1.11 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
+| Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.6 · 5.7.3 · 4.1.12 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |
 
 Mọi thành phần dùng giấy phép được OSI phê duyệt; không có mã bên thứ ba nào được chép vào kho. Thành phần copyleft
