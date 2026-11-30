@@ -127,9 +127,11 @@ echo "$hardened" | grep -qv 'true \[ALL\] \[no-new-privileges:true\]' && bad "co
 ok "container API chạy chỉ đọc, bỏ mọi capability, cấm leo quyền (no-new-privileges)"
 
 step "Khả năng truy cập (WCAG 2.1 A/AA, axe-core)"
-# axe-core là công cụ đo như Trivy hay gitleaks: cài tạm vào node_modules, không ghi vào package.json hay lockfile.
-[ -d node_modules/@axe-core/playwright ] || npm install --no-save --no-package-lock --no-audit --no-fund \
-  @axe-core/playwright@4.14.0 > "$OUT/axe-cai.log" 2>&1 || bad "không cài được axe-core"
+# axe-core là công cụ đo như Trivy hay gitleaks: cài vào thư mục riêng, không vào package.json hay lockfile (#13).
+AXE_DIR="${AXE_DIR:-$PWD/test-results/.axe}"
+[ -f "$AXE_DIR/node_modules/axe-core/axe.min.js" ] || npm install --prefix "$AXE_DIR" --no-audit --no-fund \
+  axe-core@4.14.0 > "$OUT/axe-cai.log" 2>&1 || bad "không cài được axe-core"
+export AXE_SOURCE="$AXE_DIR/node_modules/axe-core/axe.min.js"
 BASE_URL="$BASE_URL" CREDS="$CREDS" OUT="$OUT/tiep-can" $NODE tests/acceptance/tiep-can.mjs > "$OUT/tiep-can.txt" 2>&1 \
   || { cat "$OUT/tiep-can.txt"; bad "có lỗi tiếp cận mức nghiêm trọng hoặc cao"; }
 ok "$(tail -1 "$OUT/tiep-can.txt")"

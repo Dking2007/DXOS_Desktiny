@@ -5,15 +5,16 @@
 // Đăng nhập bằng `staff` (trang đăng nhập đo trước khi đăng nhập). Thoát 1 nếu có lỗi mức nghiêm trọng hoặc cao
 // (critical, serious); lỗi mức vừa và nhẹ được liệt kê để sửa dần.
 //
-//   npm install --no-save @axe-core/playwright@4.14.0   # công cụ đo, không phải phụ thuộc của dự án (#13)
-//   BASE_URL=http://localhost:8080 CREDS=infra/identity/generated/demo-credentials.txt node tests/acceptance/tiep-can.mjs
+//   npm install --prefix /tmp/axe axe-core@4.14.0       # công cụ đo, không phải phụ thuộc của dự án (#13)
+//   AXE_SOURCE=/tmp/axe/node_modules/axe-core/axe.min.js BASE_URL=http://localhost:8080 CREDS=infra/identity/generated/demo-credentials.txt node tests/acceptance/tiep-can.mjs
 import { chromium } from 'playwright'
-import { AxeBuilder } from '@axe-core/playwright'
 import fs from 'node:fs'
 
 const BASE = (process.env.BASE_URL || 'http://localhost:8080').replace(/\/$/, '')
 const CREDS = process.env.CREDS || 'infra/identity/generated/demo-credentials.txt'
 const OUT = process.env.OUT || 'test-results/tiep-can'
+const AXE = fs.readFileSync(process.env.AXE_SOURCE || 'node_modules/axe-core/axe.min.js', 'utf8')
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const PAGES = ['/home', '/cases', '/approvals', '/tasks', '/drive', '/reports', '/chat', '/feed', '/processes', '/preferences']
 const creds = Object.fromEntries(
   fs
@@ -32,7 +33,9 @@ const report = []
 async function audit(path) {
   await page.waitForLoadState('networkidle').catch(() => {})
   await page.waitForTimeout(800)
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  // page.evaluate runs through the debugging protocol, so the pages' own CSP (script-src 'self') does not block axe.
+  await page.evaluate(AXE)
+  const result = await page.evaluate((tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS)
   const rows = result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, targets: v.nodes.slice(0, 6).map((n) => n.target.join(' ')) }))
   report.push({ path, passes: result.passes.length, violations: rows })
   const blocking = rows.filter((r) => r.impact === 'critical' || r.impact === 'serious')

@@ -598,7 +598,7 @@ npm run dev --workspace apps/workspace-web
 | `npm run test:e2e` | Playwright E2E có đăng nhập | Stack đang chạy và đã seed |
 | `scripts/chay_that.sh` | Dựng stack rồi chạy thật: `make demo-*`, luồng hồ sơ qua trình duyệt, ClamAV, thử vượt rào (`vuot-rao.mjs`), khả năng truy cập, tự phục hồi, sao lưu → khôi phục vào project tạm (CI chạy ở mỗi lần đẩy mã) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
 | `scripts/chay_chi_core.sh` | Core chạy một mình (`--profile core`): Workspace và trang web vắng mặt, ứng dụng ngoài `examples/core-client` và 5 lệnh demo chạy được; CI dựng từ chính gói nguồn phát hành | Docker, Python 3.13 |
-| `node tests/acceptance/tiep-can.mjs` | Khả năng truy cập WCAG 2.1 A/AA của 11 trang chính (axe-core); lỗi mức cao làm lệnh thất bại | Stack đang chạy, tệp credential; `npm install --no-save @axe-core/playwright@4.14.0` (công cụ đo, không vào lockfile) |
+| `node tests/acceptance/tiep-can.mjs` | Khả năng truy cập WCAG 2.1 A/AA của 11 trang chính (axe-core); lỗi mức cao làm lệnh thất bại | Stack đang chạy, tệp credential; axe-core cài riêng: `npm install --prefix /tmp/axe axe-core@4.14.0`, rồi `AXE_SOURCE=/tmp/axe/node_modules/axe-core/axe.min.js` (công cụ đo, không vào lockfile) |
 | `make doctor` | Tự chẩn đoán máy, `.env` (khóa thiếu, giá trị mẫu, cookie Secure) và stack đang chạy, kèm cách sửa; chỉ đọc | Python 3 |
 | `node tests/acceptance/nghiem-thu.mjs` · `kiem-dich.mjs` | Nghiệm thu qua trình duyệt trên stack dựng từ tệp phát hành ([cách chạy](docs/nghiem-thu.md#cách-chạy-lại)) | Stack đang chạy, tệp credential, gói cài của Pack |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | Header SPDX, chuẩn REUSE | Node.js; công cụ `reuse` |

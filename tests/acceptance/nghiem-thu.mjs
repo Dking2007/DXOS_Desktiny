@@ -214,11 +214,19 @@ try {
   async function decide(page, action, reason) {
     await page.goto(`${BASE}/cases/${caseId}`)
     await page.waitForLoadState('networkidle')
+    const before = (await api(page, `/cases/${caseId}`)).body
     await page.locator('.sticky-actions').getByRole('button', { name: action }).click()
     const dialog = page.locator('dialog[open]')
     if (reason) await dialog.locator('#decision-reason').fill(reason)
     await dialog.getByRole('button', { name: /Trả lại hồ sơ|Xác nhận phê duyệt|Xác nhận chuyển duyệt|Xác nhận/ }).last().click()
-    await page.waitForTimeout(2000)
+    // The decision is applied by the workflow: wait until the case moves on (status or its approval steps), not a fixed delay.
+    for (let i = 0; i < 40; i++) {
+      await page.waitForTimeout(500)
+      const now = (await api(page, `/cases/${caseId}`)).body
+      if (now.status !== before.status || JSON.stringify(now.approval_tasks) !== JSON.stringify(before.approval_tasks)) {
+        if (now.status !== 'pending_workflow_start') return now.status
+      }
+    }
     return (await api(page, `/cases/${caseId}`)).body.status
   }
   await step('Người duyệt trả lại kèm lý do', null, async () => {
