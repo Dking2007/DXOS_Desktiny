@@ -9,8 +9,9 @@ Chính sách của nhóm: chỉ dòng phiên bản mới nhất nhận bản vá
 
 | Phiên bản | Nhận bản vá |
 |---|---|
-| 0.6.x (mới nhất: 0.6.0) | Có |
-| 0.5.x | Không; hãy nâng lên 0.6.0 (bản vá image dịch vụ, #74) |
+| 0.7.x (mới nhất: 0.7.0) | Có |
+| 0.6.x | Không; hãy nâng lên 0.7.0 (bản vá thư viện Python, #87) |
+| 0.5.x | Không; hãy nâng cấp |
 | 0.4.x | Không; hãy nâng cấp |
 | < 0.4 | Không; hãy nâng cấp |
 
