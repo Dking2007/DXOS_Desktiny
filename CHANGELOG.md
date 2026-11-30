@@ -34,6 +34,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+**MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
+cho `POST /core/v1/ot/readings` (`readings` thành tùy chọn khi có `signed`); không bỏ thao tác nào; không có migration
+mới. Gồm các PR đã merge sau 0.7.0: #91–#93, #105–#114. Trước khi nâng cấp, đọc [docs/operations.md](docs/operations.md)
+mục "Nâng cấp và lùi bản": thiết bị IT/OT cần đăng ký khóa, bucket `dx-lake` chuyển sang ghi một lần, container chạy
+chỉ đọc.
+
 ### Added
 - `make demo-bench` (`dx_core.bench`): cùng truy vấn phân tích trên bảng tạm PostgreSQL và trên Parquet đọc bằng DuckDB,
   dữ liệu tổng hợp 1 triệu dòng (`--rows`), trung vị 3 lần, kiểm hai bên cùng kết quả. Lượt 30/11/2026: đếm theo hành
@@ -44,27 +52,6 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   `tests/test_cau_hinh.py` giữ cho mọi biến trong `compose.yaml` luôn có trong `.env.example`.
 - `make doctor` kiểm `PACK_TRUSTED_KEYS` (JSON, khóa 32 byte), bắt buộc ký mà chưa có khóa tin cậy, `LAKE_LOCK_MODE`,
   và nhắc khi hồ dữ liệu sẽ khóa COMPLIANCE.
-
-### Changed
-- PR của dependabot tự có `THIRD_PARTY.md` khớp lockfile: workflow `dependabot-third-party.yml` sinh lại, commit vào
-  nhánh của PR và chạy lại CI (`ci.yml` nhận thêm `workflow_dispatch`). Trước đây mỗi PR cập nhật npm đều đỏ ở job
-  compliance cho tới khi sửa tay (#108).
-
-### Fixed
-- Khả năng truy cập trên các màn hình chưa đo trước đây (#94): bước đã hủy trong tiến trình hồ sơ đủ tương phản (bỏ làm
-  mờ chữ); sơ đồ hoạt động nhỏ không còn phần tử nhận focus trong vùng ẩn; sơ đồ phóng to là một nhóm có tên, nút phóng
-  to, thu nhỏ, vừa khung có nhãn. `tiep-can.mjs` đo 22 màn hình: thêm chi tiết hồ sơ (cả tab lịch sử), chi tiết công
-  việc, sơ đồ phóng to, hộp thoại tạo hồ sơ, bảng lệnh và 5 tab console kỹ thuật.
-
-## [0.8.0] - 2026-11-30
-
-**MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
-cho `POST /core/v1/ot/readings` (`readings` thành tùy chọn khi có `signed`); không bỏ thao tác nào; không có migration
-mới. Gồm các PR đã merge sau 0.7.0: #91, #92, #93, #105. Trước khi nâng cấp, đọc [docs/operations.md](docs/operations.md)
-mục "Nâng cấp và lùi bản": thiết bị IT/OT cần đăng ký khóa, bucket `dx-lake` chuyển sang ghi một lần, container chạy
-chỉ đọc.
-
-### Added
 - `scripts/chay_that.sh`: dựng stack, chạy `make demo-*`, luồng hồ sơ qua trình duyệt, ba ca ClamAV và tự phục hồi;
   CI chạy script này ở mỗi lần đẩy mã (job `stack`), kèm Trivy quét image.
 - `reconcile.py --require-signed`: chỉ triển khai tag hoặc commit có chữ ký hợp lệ (commit merge PR do GitHub ký);
@@ -99,6 +86,9 @@ chỉ đọc.
   cần biết khi lên bản này).
 
 ### Changed
+- PR của dependabot tự có `THIRD_PARTY.md` khớp lockfile: workflow `dependabot-third-party.yml` sinh lại, commit vào
+  nhánh của PR và chạy lại CI (`ci.yml` nhận thêm `workflow_dispatch`). Trước đây mỗi PR cập nhật npm đều đỏ ở job
+  compliance cho tới khi sửa tay (#108).
 - `OT_REQUIRE_SIGNATURE=true` trong Compose: thiết bị chưa đăng ký khóa không gửi được số đo. Đặt `false` trong `.env`
   để giữ cách cũ trong lúc chuyển (thiết bị đã có khóa vẫn bắt buộc ký).
 - Huy hiệu REUSE lấy từ workflow `reuse.yml` (`fsfe/reuse-action` chạy `reuse lint` trên mỗi lần push và PR), thay
@@ -124,6 +114,10 @@ chỉ đọc.
 - dependabot chỉ đề xuất bản vá cùng dòng cho thư viện npm và image (không MINOR/MAJOR trong lúc đóng băng #13).
 
 ### Fixed
+- Khả năng truy cập trên các màn hình chưa đo trước đây (#94): bước đã hủy trong tiến trình hồ sơ đủ tương phản (bỏ làm
+  mờ chữ); sơ đồ hoạt động nhỏ không còn phần tử nhận focus trong vùng ẩn; sơ đồ phóng to là một nhóm có tên, nút phóng
+  to, thu nhỏ, vừa khung có nhãn. `tiep-can.mjs` đo 22 màn hình: thêm chi tiết hồ sơ (cả tab lịch sử), chi tiết công
+  việc, sơ đồ phóng to, hộp thoại tạo hồ sơ, bảng lệnh và 5 tab console kỹ thuật.
 - Khả năng truy cập (axe-core, WCAG 2.1 AA): tên đọc của logo, ô tìm kiếm, nút thông báo, hồ sơ cá nhân và liên kết
   console khớp chữ hiển thị; ảnh đại diện trong Trò chuyện đủ tương phản (≥ 4,7:1); bảng cuộn ngang dùng được bằng
   bàn phím; liên kết trong đoạn văn có gạch chân.

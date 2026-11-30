@@ -22,7 +22,8 @@ Hướng dẫn hai đường: **Docker Compose** (chạy được toàn bộ n�
 
 Image được dùng cố định phiên bản, không dùng `latest`: PostgreSQL `17.12-alpine`,
 Keycloak `26.8.2`, RustFS `1.0.7`, Valkey `8.1.12-alpine`,
-Nginx `1.28.3-alpine`, ONLYOFFICE `10.0.0.1`, Python `3.13.5-slim`, Node `22.17.0-alpine`.
+Nginx `1.28.3-alpine`, ONLYOFFICE `10.0.0.1`, Python `3.13.18-slim-bookworm`, Node `22.17.1-alpine` (image nền của
+Dockerfile ghim thêm digest).
 
 Gateway chỉ bind `127.0.0.1:8080` nên **không** phơi ra mạng LAN theo mặc định. DB và
 RustFS không publish cổng host.
@@ -192,7 +193,7 @@ Phương án này **không** cho bạn SSO thật, vì backend cần Keycloak, P
 Nó dùng để chạy lint, unit test, typecheck và generate contract.
 
 ```bash
-python -m venv .venv
+python3.13 -m venv .venv   # đúng Python 3.13: các gói đòi requires-python >= 3.13 (Ubuntu 24.04 mặc định 3.12)
 # Windows Git Bash:  source .venv/Scripts/activate
 # Linux/macOS:       source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
@@ -286,9 +287,9 @@ deployment cần xóa.
 
 ## Còn chưa nghiệm thu
 
-Đã có bằng chứng (28/10/2026, Docker Desktop trên Windows): cài sạch trong Ubuntu 24.04 theo
-BUILD.md, stack Compose 11 container chạy và báo healthy, đăng nhập SSO qua gateway, E2E
-Playwright có đăng nhập, concurrency/migration với PostgreSQL 17.5 thật (pytest). Các mục
-sau **vẫn chưa có bằng chứng**: ONLYOFFICE cộng tác hai người với Document Server thật,
-backup/restore, outbox fault injection, `make up` chạy từ đúng commit phát hành. Chi tiết và
-kết quả từng mục: [acceptance.md](acceptance.md).
+Trạng thái 30/11/2026. Đã có bằng chứng: dựng từ gói nguồn phát hành và chạy Core một mình (job CI `core`, mỗi lần
+đẩy mã); stack đầy đủ với luồng hồ sơ qua trình duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi và sao lưu →
+khôi phục vào project tạm (`scripts/chay_that.sh`, job CI `stack`); nghiệm thu từ tệp phát hành trên cặp cũ v0.6.0 +
+Pack v1.1.0 ([nghiem-thu.md](nghiem-thu.md)); diễn tập sao lưu và khôi phục có đăng nhập ([operations.md](operations.md)).
+**Vẫn chưa có bằng chứng**: cài trên máy sạch do người ngoài nhóm (#96), chạy trọn bộ trên Windows, ONLYOFFICE cộng tác
+hai người với Document Server thật, outbox fault injection. Chi tiết: [acceptance.md](acceptance.md).

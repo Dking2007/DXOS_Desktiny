@@ -44,6 +44,9 @@ khi thu hồi khóa cũ. Realm import không phải configuration reconciliation
 - Grant/ACL áp dụng cả metadata lẫn bytes/version/ticket. Chia sẻ không được vượt
   khả năng ủy quyền. URL/message không tự cấp quyền cho file.
 - Ticket có TTL; quyền bị thu hồi không đồng nghĩa mọi URL đã phát lập tức vô hiệu.
+- Hồ dữ liệu, phả hệ và truy ngược chỉ số (`/core/v1/lake/*`, `/core/v1/lineage*`) là công cụ của **quản trị nền
+  tảng** (`technical_admin`, vai trò cấp realm): đọc mọi ứng dụng, không lọc theo `application` như `/audit-logs`. Không
+  cấp vai trò này cho quản trị của từng ứng dụng.
   Cần kiểm đường download thực tế và công bố cửa sổ revocation.
 - Drive có ACL kế thừa theo thư mục: quyền của file là mức cao nhất trong quyền sở
   hữu, share trực tiếp trên file và share trên bất kỳ thư mục nào trên đường dẫn tới

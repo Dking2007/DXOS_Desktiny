@@ -43,17 +43,21 @@ venv:
 	$(PYTHON) -m venv $(VENV)
 	$(VENV)/bin/python -m pip install -r requirements-dev.txt
 
+# test và lint tự tạo .venv khi chưa có (máy sạch), không tạo lại khi đã có.
+$(VENV)/bin/python:
+	$(MAKE) venv
+
 deps:
 	npm ci
 
 build: deps
 	npm run build
 
-test: deps
+test: deps $(VENV)/bin/python
 	$(VENV)/bin/python -m pytest -q
 	npm run test
 
-lint: deps
+lint: deps $(VENV)/bin/python
 	$(VENV)/bin/python -m ruff check packages services scripts tests examples infra
 	npm run lint
 	npm run typecheck
