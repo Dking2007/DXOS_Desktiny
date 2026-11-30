@@ -1,5 +1,9 @@
 # Biên bản nghiệm thu trên cặp bản phát hành Core v0.6.0 + Expansion Pack v1.1.0
 
+> **Đây là lượt nghiệm thu cũ (29/11/2026), trên cặp v0.6.0 + v1.1.0.** Cặp nộp bài là Core `v0.8.0` + Pack `v1.1.2`
+> ([nop-bai.md](nop-bai.md)); lượt nghiệm thu trên cặp đó được ghi thành mục riêng ở đầu tệp này sau khi hai tag được
+> gắn, không ghi đè kết quả cũ. Từ 30/11, CI chạy cùng bộ kiểm này trên mã `main` ở mỗi lần đẩy (`scripts/chay_that.sh`).
+
 Mục đích: người ngoài nhóm làm lại được từ hai tệp phát hành và thấy cùng kết quả. Mỗi mục ghi lệnh đã chạy, kết quả thật
 và tệp bằng chứng đi kèm trong [`docs/nghiem-thu/`](nghiem-thu/). Ca nào chưa chạy được thì ghi "bỏ qua" kèm lý do, không
 suy ra là đạt.

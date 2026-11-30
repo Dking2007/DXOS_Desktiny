@@ -41,7 +41,7 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Biên bản nghiệm thu trên đúng cặp bản
-> phát hành Core v0.6.0 + Expansion Pack v1.1.0** (dựng từ tệp phát hành, luồng hồ sơ qua trình duyệt, ClamAV, tự phục
+> phát hành Core v0.6.0 + Expansion Pack v1.1.0** (lượt cũ 29/11; cặp nộp bài v0.8.0 + v1.1.2 ở [nop-bai.md](docs/nop-bai.md); dựng từ tệp phát hành, luồng hồ sơ qua trình duyệt, ClamAV, tự phục
 > hồi, truy ngược một chỉ số) và cách chạy lại: [docs/nghiem-thu.md](docs/nghiem-thu.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
 
@@ -642,7 +642,7 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 | [Tính năng chi tiết](docs/tinh-nang.md) · [Tính năng AI](docs/ai-features.md) · [Kịch bản demo](docs/demo.md) | Người dùng, người đánh giá |
 | [Quy trình nghiệp vụ, chạy thử, truy vết](docs/process-packages.md) · [Gói giao diện](docs/packs.md) · [Plugin](docs/plugins.md) | Người viết gói, plugin |
 | [Kiến trúc](docs/architecture.md) · [Thiết kế gốc](docs/design/Thiet_ke_DX_Workspace_FastAPI_Vue3.md) · [Inventory bên thứ ba](docs/third-party-inventory.md) | Nhà phát triển |
-| [Đối chiếu đề thi](docs/doi-chieu-de-thi.md) · [Biên bản nghiệm thu v0.6.0 + Pack v1.1.0](docs/nghiem-thu.md) · [Tự rà soát PoF](SELF_REVIEW.md) · [Lịch sử nghiệm thu](docs/acceptance.md) | Giám khảo |
+| [**Chỉ mục nộp bài**](docs/nop-bai.md) · [Đối chiếu đề thi](docs/doi-chieu-de-thi.md) · [Biên bản nghiệm thu](docs/nghiem-thu.md) · [Tự rà soát PoF](SELF_REVIEW.md) · [Lịch sử nghiệm thu](docs/acceptance.md) | Giám khảo |
 | [CHANGELOG](CHANGELOG.md) · [V3 khác V2](docs/V3_CHANGES.md) · [V2 khác V1](docs/V2_CHANGES.md) · [Lộ trình](ROADMAP.md) | Mọi người |
 
 ## Đóng góp ngược cho cộng đồng nguồn mở
