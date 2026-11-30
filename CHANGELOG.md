@@ -34,6 +34,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Fixed
+- Khả năng truy cập trên các màn hình chưa đo trước đây (#94): bước đã hủy trong tiến trình hồ sơ đủ tương phản (bỏ làm
+  mờ chữ); sơ đồ hoạt động nhỏ không còn phần tử nhận focus trong vùng ẩn; sơ đồ phóng to là một nhóm có tên, nút phóng
+  to, thu nhỏ, vừa khung có nhãn. `tiep-can.mjs` đo 22 màn hình: thêm chi tiết hồ sơ (cả tab lịch sử), chi tiết công
+  việc, sơ đồ phóng to, hộp thoại tạo hồ sơ, bảng lệnh và 5 tab console kỹ thuật.
+
 ## [0.8.0] - 2026-11-30
 
 **MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
