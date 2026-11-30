@@ -1,0 +1,13 @@
+dx_core.records=20
+dx_core.record_versions=44
+dx_core.audit_logs=117
+dx_core.storage_files=19
+dx_core.workflow_runs=21
+dx_core.lineage_events=16
+dx_workspace.cases=12
+dx_workspace.tasks=7
+dx_workspace.users=7
+dx_workspace.drive_files=11
+dx_workspace.audit_logs=96
+dx_identity.user_entity=10
+dx_identity.client=17

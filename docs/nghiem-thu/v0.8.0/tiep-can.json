@@ -1,0 +1,112 @@
+[
+  {
+    "path": "/login",
+    "passes": 15,
+    "violations": []
+  },
+  {
+    "path": "/home",
+    "passes": 22,
+    "violations": []
+  },
+  {
+    "path": "/cases",
+    "passes": 28,
+    "violations": []
+  },
+  {
+    "path": "/approvals",
+    "passes": 18,
+    "violations": []
+  },
+  {
+    "path": "/tasks",
+    "passes": 25,
+    "violations": []
+  },
+  {
+    "path": "/drive",
+    "passes": 21,
+    "violations": []
+  },
+  {
+    "path": "/reports",
+    "passes": 27,
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "passes": 21,
+    "violations": []
+  },
+  {
+    "path": "/feed",
+    "passes": 22,
+    "violations": []
+  },
+  {
+    "path": "/processes",
+    "passes": 22,
+    "violations": []
+  },
+  {
+    "path": "/preferences",
+    "passes": 25,
+    "violations": []
+  },
+  {
+    "path": "/cases/:id",
+    "passes": 29,
+    "violations": []
+  },
+  {
+    "path": "/cases/:id?tab=history",
+    "passes": 31,
+    "violations": []
+  },
+  {
+    "path": "/tasks/:id",
+    "passes": 24,
+    "violations": []
+  },
+  {
+    "path": "/tasks/:id › sơ đồ phóng to",
+    "passes": 15,
+    "violations": []
+  },
+  {
+    "path": "/cases › hộp thoại Tạo hồ sơ",
+    "passes": 15,
+    "violations": []
+  },
+  {
+    "path": "bảng lệnh Ctrl K",
+    "passes": 19,
+    "violations": []
+  },
+  {
+    "path": "/console/ › Schema & bản ghi",
+    "passes": 16,
+    "violations": []
+  },
+  {
+    "path": "/console/ › Workflow",
+    "passes": 16,
+    "violations": []
+  },
+  {
+    "path": "/console/ › Lượt thực thi",
+    "passes": 16,
+    "violations": []
+  },
+  {
+    "path": "/console/ › Nhật ký hệ thống",
+    "passes": 18,
+    "violations": []
+  },
+  {
+    "path": "/console/ › Phả hệ & chất lượng",
+    "passes": 20,
+    "violations": []
+  }
+]

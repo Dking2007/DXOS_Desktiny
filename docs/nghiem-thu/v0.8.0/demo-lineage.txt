@@ -1,0 +1,19 @@
+(iii) Phả hệ và chất lượng dữ liệu
+      dataset:mqtt/desktiny/devices/may-bom-2487/readings  →  job:ot.ingest
+      dataset:mqtt/desktiny/devices/may-bom-2510/readings  →  job:ot.ingest
+      dataset:mqtt/desktiny/devices/may-bom-2746/readings  →  job:ot.ingest
+      dataset:postgres://dx_core/audit_logs  →  job:lake.export.audit_logs
+      dataset:postgres://dx_core/record_versions  →  job:lake.export.record_versions
+      dataset:postgres://dx_core/workflow_runs  →  job:lake.export.workflow_runs
+      job:lake.export.audit_logs  →  dataset:s3://dx-lake/audit_logs
+      job:lake.export.record_versions  →  dataset:s3://dx-lake/record_versions
+      job:lake.export.workflow_runs  →  dataset:s3://dx-lake/workflow_runs
+      job:ot.ingest  →  dataset:postgres://dx_core/records/device_twin:may-bom-2487
+      job:ot.ingest  →  dataset:postgres://dx_core/records/device_twin:may-bom-2510
+      job:ot.ingest  →  dataset:postgres://dx_core/records/device_twin:may-bom-2746
+  ✓ lake.export.workflow_runs: workflow_runs/month=2026-11/part-dec73874-e935-481c-bda9-fefa048bd4c0.parquet, 4 dòng, not_null(id) đạt, unique(id) đạt
+  ✓ lake.export.record_versions: record_versions/month=2026-11/part-dec73874-e935-481c-bda9-fefa048bd4c0.parquet, 10 dòng, not_null(id) đạt, unique(id) đạt
+  ✓ lake.export.audit_logs: audit_logs/month=2026-11/part-dec73874-e935-481c-bda9-fefa048bd4c0.parquet, 33 dòng, not_null(id) đạt, unique(id) đạt
+  ✓ ot.ingest: records/device_twin:may-bom-2746
+  ✓ lake.export.record_versions: record_versions/month=2026-11/part-c6215394-1c50-4e4b-aee2-a7cc606bc433.parquet, 7 dòng, not_null(id) đạt, unique(id) đạt
+  ✓ lake.export.audit_logs: audit_logs/month=2026-11/part-c6215394-1c50-4e4b-aee2-a7cc606bc433.parquet, 8 dòng, not_null(id) đạt, unique(id) đạt

@@ -1,8 +1,58 @@
-# Biên bản nghiệm thu trên cặp bản phát hành Core v0.6.0 + Expansion Pack v1.1.0
+# Biên bản nghiệm thu
 
-> **Đây là lượt nghiệm thu cũ (29/11/2026), trên cặp v0.6.0 + v1.1.0.** Cặp nộp bài là Core `v0.8.0` + Pack `v1.1.2`
-> ([nop-bai.md](nop-bai.md)); lượt nghiệm thu trên cặp đó được ghi thành mục riêng ở đầu tệp này sau khi hai tag được
-> gắn, không ghi đè kết quả cũ. Từ 30/11, CI chạy cùng bộ kiểm này trên mã `main` ở mỗi lần đẩy (`scripts/chay_that.sh`).
+Hai lượt, mới nhất ở trên. Lượt trên **cặp nộp bài** là lượt có hiệu lực; lượt cũ giữ nguyên để đối chiếu.
+
+## Lượt 30/11/2026: cặp nộp bài Core v0.8.0 + Expansion Pack v1.1.2
+
+**Kết quả: tất cả đạt.** Dựng từ hai tệp phát hành tải về, theo hướng dẫn công khai, chạy `scripts/chay_that.sh` của chính
+bản phát hành (cùng bộ kiểm CI chạy ở mỗi lần đẩy mã). Bằng chứng: [`nghiem-thu/v0.8.0/`](nghiem-thu/v0.8.0/).
+
+| | |
+|---|---|
+| Core | tag `v0.8.0`, commit `59f24cd9dcb2136a8aaa8c8e1e0c8e0a144e6c00`, [Release](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.0) |
+| Tệp Core | `dxos-0.8.0.tar.gz`, SHA-256 `2bdd11bb3c9de96e01cf57b2e8934ea2be9a9f44f0ab7805d4830fda9cdc1802`: khớp `SHA256SUMS`; `SHA256SUMS` có chữ ký Sigstore hợp lệ (`cosign verify-blob`: Verified OK); tệp có chứng nhận nguồn gốc bản dựng (GitHub attestation, in-toto); nội dung giải nén giống hệt `git archive v0.8.0` |
+| Expansion Pack | tag `v1.1.2`, commit `f0dacedeb5e23606aba81ca3029706105a5fc4bb`, [Release](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.2) |
+| Tệp Pack | `desktiny-expansion-pack-1.1.2.tar.gz`, SHA-256 `2aeffe3b133ccb10fd4ce9d9786d5c4e1b00b5e2b01c5c8baffbacf674316841`: khớp `SHA256SUMS`; `pip install -r requirements.txt` rồi `scripts/dong_goi.py` ra 19 tệp `.zip`, mọi tệp kèm `LICENSE`, `NOTICE` |
+| Máy | Ubuntu 22.04.5 LTS, Docker Engine 29.8.0, Docker Compose 5.5.1, 16 CPU, 28 GB RAM |
+| Thời gian | 30/11/2026, 18:18–18:23 UTC (4 phút 33 giây cho cả lượt, sau khi image đã có sẵn) |
+| Người chạy | thành viên nhóm, trên máy phát triển, project Compose riêng `dxnt080`, cổng 8098 (chưa phải người ngoài nhóm, chưa phải máy mới: #96) |
+
+| # | Mục | Kết quả | Bằng chứng |
+|---|---|---|---|
+| 1 | Dựng stack (Core, Workspace, MQTT, ClamAV) từ tệp phát hành | **Đạt**: API trả 401 khi chưa đăng nhập, ClamAV khỏe | `tom-tat.txt` |
+| 2 | Bốn nguyên lý và truy ngược chỉ số: `demo-ot`, `lake`, `lineage`, `audit`, `clamav`, `trace`, `bench` | **Đạt 7/7**: số đo ký Ed25519 đi qua broker MQTT thật, 3 số đo giả mạo bị từ chối; xóa bản neo nhật ký trong hồ dữ liệu bị Object Lock chặn | `demo-*.txt` |
+| 3 | Luồng hồ sơ qua trình duyệt: đăng nhập → cài gói và plugin từ Pack 1.1.2 → hồ sơ có tệp → trả lại → trình lại → duyệt hai bước | **Đạt 14/14 bước** | `luong-ket-qua.json`, ảnh `02`, `08`, `13`, `14` |
+| 4 | Kiểm dịch ClamAV: tệp sạch / EICAR / dịch vụ quét dừng / bật lại | **Đạt**: 201 / 422 / 503 / 201 | `kiem-dich.txt` |
+| 5 | Thử vượt rào (token giả, thiếu CSRF, tệp chạy được đội lốt PDF, vượt quyền, dồn yêu cầu…) | **Đạt 15/15** kịch bản bị chặn; chỉ cổng gateway mở ra máy chủ; container API chỉ đọc, bỏ capability | `vuot-rao.txt` |
+| 6 | Khả năng truy cập WCAG 2.1 A/AA (axe-core) | **Đạt**: 22 màn hình, 0 lỗi mức nghiêm trọng hoặc cao | `tiep-can.json` |
+| 7 | Tự phục hồi: dừng `core-api`, xóa container `workspace-api`, chạy `reconcile.py` | **Đạt**: dựng lại và khỏe sau 23 giây | `tu-phuc-hoi.txt` |
+| 8 | Sao lưu rồi khôi phục vào project tạm | **Đạt**: sao lưu 7 s, khôi phục 7 s; 13 bảng (397 dòng) và 28 tệp khớp | `khoi-phuc-nguon.txt`, `khoi-phuc-dich.txt` |
+
+Số đo `demo-bench` trong lượt này (1 triệu dòng tổng hợp, trung vị 3 lần): đếm theo hành động và tháng PostgreSQL
+1.319 ms, DuckDB trên Parquet 33 ms; đếm một hành động trong một năm 118 ms và 8 ms; Parquet 10,4 MB so với 76,6 MB.
+
+Lệnh đã chạy, trong thư mục mới, ngoài mọi bản clone của nhóm:
+
+```bash
+gh release download v0.8.0 -R Dking2007/DXOS_Desktiny   && sha256sum -c SHA256SUMS --ignore-missing
+gh release download v1.1.2 -R Dking2007/Desktiny_expansion_pack && sha256sum -c SHA256SUMS
+tar xzf dxos-0.8.0.tar.gz && tar xzf desktiny-expansion-pack-1.1.2.tar.gz
+(cd desktiny-expansion-pack-1.1.2 && pip install -r requirements.txt && python scripts/dong_goi.py)   # 19 tệp .zip
+cd dxos-0.8.0
+python scripts/bootstrap.py --base-url http://localhost:8098
+# Bước tự phục hồi chạy reconcile.py trên một kho git: khởi tạo git trên đúng nội dung giải nén, origin là kho GitHub
+# (git diff HEAD v0.8.0 rỗng, tức nội dung giống hệt tag).
+git init && git add -A && git commit -m "dxos-0.8.0.tar.gz" && git remote add origin https://github.com/Dking2007/DXOS_Desktiny.git
+BASE_URL=http://localhost:8098 COMPOSE_PROJECT_NAME=dxnt080 PACK_DIR=../desktiny-expansion-pack-1.1.2/dist scripts/chay_that.sh
+```
+
+Lần chạy đầu dừng ở bước tự phục hồi vì thư mục giải nén chưa có remote `origin` (`git fetch origin` lỗi), không phải
+lỗi của phần mềm; sau khi thêm `origin` như trên, chạy lại cả lượt từ đầu và đạt toàn bộ. Chưa làm trong lượt này: cài
+trên máy sạch do người ngoài nhóm (#96), chạy trên Windows.
+
+---
+
+## Lượt 29/11/2026: cặp cũ Core v0.6.0 + Expansion Pack v1.1.0
 
 Mục đích: người ngoài nhóm làm lại được từ hai tệp phát hành và thấy cùng kết quả. Mỗi mục ghi lệnh đã chạy, kết quả thật
 và tệp bằng chứng đi kèm trong [`docs/nghiem-thu/`](nghiem-thu/). Ca nào chưa chạy được thì ghi "bỏ qua" kèm lý do, không

@@ -1,0 +1,16 @@
+{"ten":"không đăng nhập: GET /workspace/v1/cases","mong_doi":"401","thuc_te":"401","dat":true}
+{"ten":"không đăng nhập: GET /workspace/v1/users","mong_doi":"401","thuc_te":"401","dat":true}
+{"ten":"không đăng nhập: GET /core/v1/records","mong_doi":"401","thuc_te":"401","dat":true}
+{"ten":"không đăng nhập: GET /core/v1/audit-logs","mong_doi":"401","thuc_te":"401","dat":true}
+{"ten":"token giả: JWT alg=none tự xưng technical_admin","mong_doi":"401","thuc_te":"401","dat":true}
+{"ten":"token giả: JWT HS256 ký bằng khóa tự chọn","mong_doi":"401","thuc_te":"401","dat":true}
+{"ten":"gọi đường nội bộ /internal/ qua cổng","mong_doi":"404","thuc_te":"404","dat":true}
+{"ten":"trang web có CSP chặn script lạ và chặn nhúng khung","mong_doi":"script-src 'self', frame-ancestors 'self', nosniff","thuc_te":"có đủ","dat":true}
+{"ten":"tài khoản thường: tải tệp lên không kèm mã CSRF","mong_doi":"403","thuc_te":"403 csrf_failed","dat":true}
+{"ten":"tài khoản thường: tệp chạy được (MZ) đặt đuôi .pdf","mong_doi":"422","thuc_te":"422 mime_mismatch","dat":true}
+{"ten":"tài khoản thường: tải trang HTML có script","mong_doi":"422","thuc_te":"422 unsupported_file_type","dat":true}
+{"ten":"phiên Workspace (cookie) gọi thẳng Core API","mong_doi":"401 (Core chỉ nhận token)","thuc_te":"401","dat":true}
+{"ten":"tài khoản thường: cài gói nghiệp vụ","mong_doi":"403","thuc_te":"403","dat":true}
+{"ten":"tài khoản thường: mở hồ sơ không thuộc mình","mong_doi":"404 (không lộ là có tồn tại)","thuc_te":"404","dat":true}
+{"ten":"150 yêu cầu dồn cùng lúc từ một máy","mong_doi":"cổng giới hạn tốc độ (429/503)","thuc_te":"51/150 bị chặn","dat":true}
+Vượt rào: 15/15 kịch bản bị chặn đúng

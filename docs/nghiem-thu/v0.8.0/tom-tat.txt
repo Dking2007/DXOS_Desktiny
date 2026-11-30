@@ -1,0 +1,44 @@
+
+== Dựng stack dxnt080 tại http://localhost:8098 (18:18:35 UTC)
+  ĐẠT  stack chạy, API trả 401 khi chưa đăng nhập, ClamAV khỏe (24 s)
+
+== Nạp dữ liệu demo (18:18:59 UTC)
+  ĐẠT  seed.py, seed_demo.py
+
+== Bốn nguyên lý và truy ngược chỉ số (make demo-*) (18:19:04 UTC)
+  ĐẠT  demo-ot (6 bước đã kiểm)
+  ĐẠT  demo-lake (6 bước đã kiểm)
+  ĐẠT  demo-lineage (6 bước đã kiểm)
+  ĐẠT  demo-audit (7 bước đã kiểm)
+  ĐẠT  demo-clamav (2 bước đã kiểm)
+  ĐẠT  demo-trace (12 bước đã kiểm)
+  ĐẠT  demo-bench (4 bước đã kiểm)
+  ĐẠT  số đo của demo-trace đi qua broker MQTT thật
+  ĐẠT  số đo ký Ed25519 tại thiết bị; 3 số đo giả mạo qua broker bị từ chối
+  ĐẠT  hồ dữ liệu ghi một lần (Object Lock): xóa manifest giữ đầu chuỗi nhật ký bị từ chối
+
+== Luồng hồ sơ qua trình duyệt (18:19:49 UTC)
+  ĐẠT  14 bước đạt, 0 bước lỗi → ket-qua/luong/ket-qua.json
+
+== Kiểm dịch ClamAV (18:20:34 UTC)
+  ĐẠT  ca sach → HTTP 201
+  ĐẠT  ca eicar → HTTP 422
+  ĐẠT  ca dung → HTTP 503
+  ĐẠT  ca sach → HTTP 201
+
+== Thử vượt rào (18:21:13 UTC)
+  ĐẠT  Vượt rào: 15/15 kịch bản bị chặn đúng
+  ĐẠT  chỉ cổng gateway mở ra ngoài; CSDL, Keycloak, kho S3, broker, MQTT, ClamAV, API chỉ ở mạng nội bộ
+  ĐẠT  container API chạy chỉ đọc, bỏ mọi capability, cấm leo quyền (no-new-privileges)
+
+== Khả năng truy cập (WCAG 2.1 A/AA, axe-core) (18:21:17 UTC)
+  ĐẠT  Tiếp cận: 22 trang, 0 loại lỗi nghiêm trọng/cao
+
+== Tự phục hồi (18:22:04 UTC)
+  ĐẠT  đã dừng core-api, xóa container workspace-api: API trả 502/000
+  ĐẠT  reconcile dựng lại và xác nhận khỏe; API trả 401 sau 23 s
+
+== Sao lưu rồi khôi phục vào project tạm (18:22:42 UTC)
+  ĐẠT  sao lưu 7 s, khôi phục 7 s; 13 bảng (397 dòng) và 28 tệp khớp
+
+Tất cả đạt. Chi tiết trong ket-qua/

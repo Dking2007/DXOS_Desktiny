@@ -1,0 +1,8 @@
+(iv) Nhật ký kiểm toán không sửa được mà không bị phát hiện
+  ✓ chuỗi workspace: 67 dòng hợp lệ, đầu chuỗi seq 67
+  ✓ UPDATE trực tiếp bằng SQL bị trigger chặn (bảng chỉ cho ghi thêm)
+  ✓ tắt trigger rồi sửa dòng seq 67: kiểm chuỗi báo {'seq': 67, 'reason': 'content_modified'}
+  ✓ tính lại cả chuỗi: kiểm chuỗi trong CSDL báo ok=True
+  ✓ so với đầu chuỗi đã chép ra hồ dữ liệu (manifest dec73874…): khớp=False
+  ✓ kẻ có khóa kho lưu trữ thử xóa manifest giữ đầu chuỗi: bị từ chối (Object Lock), bản neo còn nguyên
+  ✓ hoàn tác: chuỗi trở lại ok=True

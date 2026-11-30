@@ -15,8 +15,12 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 | Core + Workspace (Tầng 1, 2) | <https://github.com/Dking2007/DXOS_Desktiny> | **`v0.8.0`** | `dxos-0.8.0.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM CycloneDX và SPDX |
 | Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.1.2`** | `desktiny-expansion-pack-1.1.2.tar.gz`, `SHA256SUMS` |
 
-Commit của từng tag in bằng `git rev-list -n1 v0.8.0` (kho Core) và `git rev-list -n1 v1.1.2` (kho Pack); biên bản
-nghiệm thu ghi lại đúng hai commit đã dùng. Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
+| | Commit | SHA-256 tệp chính |
+|---|---|---|
+| Core `v0.8.0` | `59f24cd9dcb2136a8aaa8c8e1e0c8e0a144e6c00` | `dxos-0.8.0.tar.gz` `2bdd11bb3c9de96e01cf57b2e8934ea2be9a9f44f0ab7805d4830fda9cdc1802` |
+| Pack `v1.1.2` | `f0dacedeb5e23606aba81ca3029706105a5fc4bb` | `desktiny-expansion-pack-1.1.2.tar.gz` `2aeffe3b133ccb10fd4ce9d9786d5c4e1b00b5e2b01c5c8baffbacf674316841` |
+
+Nghiệm thu trên đúng cặp này ngày 30/11/2026: tất cả đạt ([nghiem-thu.md](nghiem-thu.md)). Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
 plugin) là sản phẩm của bước `make dist` từ mã nguồn đó, không phải tệp đính kèm Release. Mỗi `.zip` tự mang `LICENSE`,
 `NOTICE` và, nếu có phông chữ, `THIRD_PARTY_NOTICES.md` cùng bản SIL OFL 1.1.
 
