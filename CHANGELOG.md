@@ -38,7 +38,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 **MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
 cho `POST /core/v1/ot/readings` (`readings` thành tùy chọn khi có `signed`); không bỏ thao tác nào; không có migration
-mới. Gồm các PR đã merge sau 0.7.0: #91, #92, #93. Trước khi nâng cấp, đọc [docs/operations.md](docs/operations.md)
+mới. Gồm các PR đã merge sau 0.7.0: #91, #92, #93, #105. Trước khi nâng cấp, đọc [docs/operations.md](docs/operations.md)
 mục "Nâng cấp và lùi bản": thiết bị IT/OT cần đăng ký khóa, bucket `dx-lake` chuyển sang ghi một lần, container chạy
 chỉ đọc.
 
@@ -93,6 +93,14 @@ chỉ đọc.
 - Mọi GitHub Action ghim theo SHA commit; thêm CodeQL (Python, TypeScript), OpenSSF Scorecard, dependabot (Actions,
   npm, image Docker). Bản phát hành thêm SBOM SPDX (Syft) và chứng nhận nguồn gốc bản dựng (GitHub attestation),
   kiểm bằng `gh attestation verify`.
+
+- Sửa theo CodeQL: Workspace từ chối đường dẫn gọi Core có `..`, ký tự mã hóa `%2e`/`%2f`, `?`, `#`, `\` hay ký tự
+  điều khiển, nên một mã trong yêu cầu không đẩy được lời gọi mang token dịch vụ sang route khác; dán sơ đồ quy trình
+  có bước mã `__proto__` không còn chạm prototype; mã DOM của thẻ hoạt động dùng `useId()` thay `Math.random()`; tải tệp
+  chỉ nhận đường dẫn API tương đối; plugin mẫu ghi log bằng `%r`.
+- Theo OpenSSF Scorecard: workflow CI chỉ có quyền đọc, workflow phát hành khai quyền ở cấp job; image nền ghim theo
+  digest; công cụ pip trong CI ghim phiên bản; kiểm bản trực tuyến không còn đưa thẳng kết quả `curl` vào trình thông dịch.
+- dependabot chỉ đề xuất bản vá cùng dòng cho thư viện npm và image (không MINOR/MAJOR trong lúc đóng băng #13).
 
 ### Fixed
 - Khả năng truy cập (axe-core, WCAG 2.1 AA): tên đọc của logo, ô tìm kiếm, nút thông báo, hồ sơ cá nhân và liên kết

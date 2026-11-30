@@ -2,6 +2,9 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 name: Verify Desktiny
 on: [push, pull_request]
+# Token chỉ đọc cho mọi job (OpenSSF Scorecard: Token-Permissions); không job nào ghi vào kho.
+permissions:
+  contents: read
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -70,12 +73,12 @@ jobs:
       - name: Kho không chứa secret, dump hay image không ghim phiên bản
         run: node scripts/audit_repo.mjs
       - name: REUSE lint
-        run: pip install reuse && reuse lint
+        run: pip install reuse==6.3.0 && reuse lint
       - name: THIRD_PARTY.md khớp lockfile
         run: node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md
       - name: Giấy phép Python khớp khai báo
         run: |
-          pip install -c requirements.lock -r requirements.lock pip-licenses
+          pip install -c requirements.lock -r requirements.lock pip-licenses==5.5.5
           pip-licenses --format=markdown --with-urls > /tmp/py-licenses.md
           grep -Eiq 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md && grep -Ei 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md || true
           cat /tmp/py-licenses.md
@@ -86,7 +89,7 @@ jobs:
       - name: Lỗ hổng đã biết trong thư viện Python (pip-audit, chỉ báo, không chặn)
         continue-on-error: true
         run: |
-          pip install pip-audit
+          pip install pip-audit==2.10.1
           pip-audit -r requirements.lock --no-deps --disable-pip
   core:
     name: Core chạy một mình, dựng từ gói nguồn phát hành

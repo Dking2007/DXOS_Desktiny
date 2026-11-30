@@ -4,13 +4,15 @@ name: Release
 on:
   push:
     tags: ['v*']
-permissions:
-  contents: write
-  id-token: write  # cosign ký bằng danh tính OIDC của workflow, không cần giữ khóa bí mật
-  attestations: write  # chứng nhận nguồn gốc bản dựng (SLSA provenance) cho tệp phát hành
+# Mặc định không quyền gì; job phát hành tự khai đúng quyền nó cần (OpenSSF Scorecard: Token-Permissions).
+permissions: {}
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # tạo GitHub Release
+      id-token: write  # cosign ký bằng danh tính OIDC của workflow, không cần giữ khóa bí mật
+      attestations: write  # chứng nhận nguồn gốc bản dựng (SLSA provenance) cho tệp phát hành
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
