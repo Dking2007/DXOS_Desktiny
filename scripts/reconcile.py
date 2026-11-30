@@ -13,6 +13,13 @@ Each cycle:
     python scripts/reconcile.py --ref tag:v* --once          # one pass, e.g. from a systemd timer or cron
     python scripts/reconcile.py --ref origin/main --interval 300
     python scripts/reconcile.py --ref tag:v* --once --dry-run  # print what it would do
+    python scripts/reconcile.py --ref tag:v* --once --require-signed  # deploy only a signed commit or tag
+
+With --require-signed a new version is deployed only if `git verify-tag` or `git verify-commit` accepts it, checked
+against the keys in the service account's GnuPG keyring. Commits GitHub creates when a pull request is merged are
+signed with GitHub's key (https://github.com/web-flow.gpg), so importing that key is enough for a team that merges
+through pull requests; a commit pushed straight to the branch, or a key nobody imported, stops the deploy.
+The systemd units in infra/systemd run one pass every minute.
 
 Only a clean working tree is moved: local edits make it stop rather than be overwritten. Configuration stays
 in `.env` (not in Git), so secrets never pass through the repository.
@@ -91,7 +98,19 @@ def wait_healthy(profiles, timeout, run=sh, sleep=time.sleep):
     return False
 
 
-def cycle(ref, profiles, timeout, dry_run=False, run=sh, sleep=time.sleep, log=print):
+def signed(target, name, run=sh):
+    """The release tag carries a valid signature, or the commit it points at does."""
+    checks = ([["git", "verify-tag", name]] if name != target and not name.startswith("origin/") else [])
+    for cmd in [*checks, ["git", "verify-commit", target]]:
+        try:
+            run(cmd)
+            return True
+        except subprocess.CalledProcessError:
+            continue
+    return False
+
+
+def cycle(ref, profiles, timeout, dry_run=False, run=sh, sleep=time.sleep, log=print, require_signed=False):
     # The remote is the source of truth: a tag moved or deleted there is moved or deleted here too.
     run(["git", "fetch", "--quiet", "--tags", "--force", "--prune", "--prune-tags", "origin"])
     target, name = resolve(ref, run)
@@ -115,6 +134,9 @@ def cycle(ref, profiles, timeout, dry_run=False, run=sh, sleep=time.sleep, log=p
     if run(["git", "status", "--porcelain", "--untracked-files=no"]):
         log("Có thay đổi chưa commit trong thư mục mã; không chuyển phiên bản.")
         return "dirty"
+    if require_signed and not signed(target, name, run):
+        log(f"{name} ({target[:8]}) chưa ký hoặc chữ ký không khớp khóa đã tin; không triển khai, vẫn chạy {current[:8]}.")
+        return "unsigned"
     log(f"Chuyển {current[:8]} → {name} ({target[:8]})")
     if dry_run:
         return "would_deploy"
@@ -137,12 +159,16 @@ def main():
     parser.add_argument("--timeout", type=int, default=600, help="giây chờ container khỏe")
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--require-signed", action="store_true",
+        help="chỉ triển khai tag hoặc commit có chữ ký hợp lệ theo khóa trong keyring GnuPG",
+    )
     args = parser.parse_args()
     profiles = [p for name in (args.profile or ["workspace"]) for p in ("--profile", name)]
     while True:
-        result = cycle(args.ref, profiles, args.timeout, args.dry_run)
+        result = cycle(args.ref, profiles, args.timeout, args.dry_run, require_signed=args.require_signed)
         if args.once:
-            return 1 if result in ("dirty", "rolled_back", "unhealthy") else 0
+            return 1 if result in ("dirty", "rolled_back", "unhealthy", "unsigned") else 0
         time.sleep(args.interval)
 
 

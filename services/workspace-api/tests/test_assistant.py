@@ -57,7 +57,7 @@ def test_people_ask_and_administrators_shape_the_assistant(world):  # noqa: F811
     }  # fmt: skip
     bad_model = director.post(
         API + "/assistant/providers",
-        json={"name": "x", "kind": "openai", "model": "../../evil", "api_key": "sk-1234567890"},
+        json={"name": "x", "kind": "openai", "model": "../../evil", "api_key": "khoa-gia"},
     )
     assert bad_model.status_code == 422
     provider = director.post(

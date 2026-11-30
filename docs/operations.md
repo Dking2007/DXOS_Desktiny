@@ -38,6 +38,33 @@ job lỗi, API không được khởi động thành công giả.
   không rotate dữ liệu đã lưu. Không xóa volume để sửa lỗi production.
 - Seed không tìm subject: chỉ seed từ `demo-users.json` đi cùng realm đã import.
 
+## Tự đồng bộ theo bản phát hành và tự phục hồi (GitOps)
+
+`scripts/reconcile.py` giữ cho máy chạy đúng tag phát hành mới nhất. Mỗi lượt chạy làm ba việc:
+
+- dựng lại container bị dừng hoặc bị xóa, rồi chờ đến khi mọi container khỏe;
+- khi có tag mới, kiểm chữ ký, dựng bản mới, chờ khỏe;
+- bản mới không khỏe thì tự quay về bản trước.
+
+Kết quả chạy thật ghi ở [nghiem-thu.md](nghiem-thu.md#4-tự-phục-hồi). CI chạy lại kịch bản sự cố này ở mỗi lần đẩy mã,
+qua `scripts/chay_that.sh`.
+
+Cài cho chạy mỗi phút bằng systemd (máy chủ Linux, tài khoản `desktiny` thuộc nhóm `docker`, kho clone ở
+`/opt/desktiny`):
+
+```bash
+# Khóa GitHub dùng để ký commit merge pull request: chỉ tag trỏ vào commit có chữ ký hợp lệ mới được triển khai.
+sudo -u desktiny mkdir -m 700 /opt/desktiny-gnupg
+curl -s https://github.com/web-flow.gpg | sudo -u desktiny GNUPGHOME=/opt/desktiny-gnupg gpg --import
+sudo cp infra/systemd/desktiny-reconcile.service infra/systemd/desktiny-reconcile.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now desktiny-reconcile.timer
+journalctl -u desktiny-reconcile -f      # "Đang chạy đúng v…, mọi container khỏe." mỗi phút
+```
+
+Mã thoát khác 0, ghi trong journal, khi: tag mới chưa ký hoặc chữ ký không khớp khóa đã tin (`unsigned`), có sửa đổi
+chưa commit trong thư mục mã (`dirty`), bản mới không khỏe và đã quay về (`rolled_back`), hoặc dựng lại mà vẫn không
+khỏe (`unhealthy`). Thử trước, không đổi gì: `python3 scripts/reconcile.py --once --dry-run --require-signed`.
+
 ## Sao lưu và khôi phục
 
 Hai script chuẩn (Python stdlib, chạy trên Windows/Linux, cần Docker Compose; không in secret):

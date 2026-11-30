@@ -422,7 +422,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Dữ liệu | SQLAlchemy · Alembic | 2.0.43 · 1.16.5 | MIT | ORM, migration | thư viện pip |
 | Dữ liệu | psycopg | 3.2.10 | LGPL-3.0-only | Driver PostgreSQL | thư viện pip, liên kết động, không sửa |
 | Dữ liệu | boto3 | 1.40.44 | Apache-2.0 | Core gọi kho S3 | thư viện pip |
-| Dịch vụ | Python | 3.13.5 | PSF-2.0 | Runtime của API | image nền |
+| Dịch vụ | Python | 3.13.18 | PSF-2.0 | Runtime của API | image nền |
 | Dịch vụ | FastAPI · Starlette · Uvicorn | 0.118.0 · 0.48.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | thư viện pip |
 | Quy trình | dx-flowkit (của dự án) | 0.2.0 | Apache-2.0 | Kiểm và chạy đồ thị quy trình | gói trong kho |
 | Quy trình | jsonschema | 4.25.1 | MIT | Kiểm dữ liệu biểu mẫu | thư viện pip |
@@ -596,6 +596,7 @@ npm run dev --workspace apps/workspace-web
 | `python -m pytest -q` | Core, Workspace, flowkit, script | `requirements-dev.txt`; test PostgreSQL thật cần `DX_TEST_POSTGRES_URL` |
 | `npm run lint && npm run typecheck && npm run test && npm run build` | ESLint, vue-tsc, Vitest, build | `npm ci` |
 | `npm run test:e2e` | Playwright E2E có đăng nhập | Stack đang chạy và đã seed |
+| `scripts/chay_that.sh` | Dựng stack rồi chạy thật: `make demo-*`, luồng hồ sơ qua trình duyệt, ClamAV, tự phục hồi (CI chạy ở mỗi lần đẩy mã) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
 | `node tests/acceptance/nghiem-thu.mjs` · `kiem-dich.mjs` | Nghiệm thu qua trình duyệt trên stack dựng từ tệp phát hành ([cách chạy](docs/nghiem-thu.md#cách-chạy-lại)) | Stack đang chạy, tệp credential, gói cài của Pack |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | Header SPDX, chuẩn REUSE | Node.js; công cụ `reuse` |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` khớp lockfile | `npm ci` |
