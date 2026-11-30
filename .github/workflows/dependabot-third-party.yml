@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+# PR của dependabot chỉ đổi lockfile; THIRD_PARTY.md (bảng giấy phép, kiểm ở job compliance) phải sinh lại cho khớp.
+# Workflow này sinh lại, commit vào chính nhánh của PR, rồi chạy lại CI trên commit mới: commit bằng GITHUB_TOKEN
+# không tự kích hoạt workflow nào, nên CI được gọi tường minh qua workflow_dispatch.
+name: Đồng bộ THIRD_PARTY.md cho PR dependabot
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  dong-bo:
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # commit THIRD_PARTY.md vào nhánh dependabot
+      actions: write  # chạy lại CI trên commit đó
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Cài đúng lockfile, không chạy script cài đặt của gói
+        run: npm ci --ignore-scripts
+      - name: Sinh lại THIRD_PARTY.md, commit nếu khác
+        run: |
+          node scripts/gen_third_party.mjs
+          if git diff --quiet THIRD_PARTY.md; then echo "THIRD_PARTY.md đã khớp lockfile."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): THIRD_PARTY.md khớp lockfile" THIRD_PARTY.md
+          git push origin "HEAD:$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"

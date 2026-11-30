@@ -604,7 +604,7 @@ npm run dev --workspace apps/workspace-web
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | Header SPDX, chuẩn REUSE | Node.js; công cụ `reuse` |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` khớp lockfile | `npm ci` |
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) chạy các bước trên (trừ E2E) cho mỗi lần đẩy và PR; [`codeql.yml`](.github/workflows/codeql.yml) phân tích tĩnh Python và TypeScript, [`scorecard.yml`](.github/workflows/scorecard.yml) chấm OpenSSF Scorecard. Mọi action trong workflow ghim theo SHA commit; dependabot cập nhật hằng tuần. Test doubles kiểm được
+CI ([`ci.yml`](.github/workflows/ci.yml)) chạy các bước trên (trừ E2E) cho mỗi lần đẩy và PR; [`codeql.yml`](.github/workflows/codeql.yml) phân tích tĩnh Python và TypeScript, [`scorecard.yml`](.github/workflows/scorecard.yml) chấm OpenSSF Scorecard. Mọi action trong workflow ghim theo SHA commit; dependabot cập nhật hằng tuần (chỉ bản vá cùng dòng), [`dependabot-third-party.yml`](.github/workflows/dependabot-third-party.yml) tự sinh lại `THIRD_PARTY.md` trên PR của nó. Test doubles kiểm được
 logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay cài sạch: [docs/acceptance.md](docs/acceptance.md).
 
 ## Giới hạn

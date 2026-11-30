@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 name: Verify Desktiny
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:  # dependabot-third-party.yml chạy lại CI sau khi commit THIRD_PARTY.md
 # Token chỉ đọc cho mọi job (OpenSSF Scorecard: Token-Permissions); không job nào ghi vào kho.
 permissions:
   contents: read

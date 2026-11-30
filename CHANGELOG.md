@@ -34,6 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Changed
+- PR của dependabot tự có `THIRD_PARTY.md` khớp lockfile: workflow `dependabot-third-party.yml` sinh lại, commit vào
+  nhánh của PR và chạy lại CI (`ci.yml` nhận thêm `workflow_dispatch`). Trước đây mỗi PR cập nhật npm đều đỏ ở job
+  compliance cho tới khi sửa tay (#108).
+
 ## [0.8.0] - 2026-11-30
 
 **MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
