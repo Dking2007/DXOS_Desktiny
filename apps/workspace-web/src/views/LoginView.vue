@@ -730,9 +730,23 @@ const SPECKS = [
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+  /* No blur in this rise: WebKit on iOS does not repaint background-clip: text after a filter animation, and the
+     title stayed blurred there. */
   animation:
-    rise 0.9s var(--d, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    rise-clear 0.9s var(--d, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) both,
     sheen 6s 2s ease-in-out infinite;
+}
+@keyframes rise-clear {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+/* iOS (every browser there is WebKit) also paints clipped text under a standing filter at low resolution. */
+@supports (-webkit-touch-callout: none) {
+  .entry-title {
+    filter: none;
+  }
 }
 /* The stock title wraps between phrases, never inside one. */
 .entry-phrase {
