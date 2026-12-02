@@ -37,7 +37,7 @@ Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội 
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v0.8.0** (30/11/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.8.1** (02/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Biên bản nghiệm thu trên đúng cặp nộp bài

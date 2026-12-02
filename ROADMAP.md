@@ -37,6 +37,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 - CI dựng stack thật: bốn nguyên lý, luồng hồ sơ, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu và khôi phục.
 - Release ký bằng Sigstore, có chứng nhận nguồn gốc bản dựng.
 
+**0.8.1**
+- Sửa lỗi tìm ra khi dùng thử trọn vòng: biểu mẫu của gói đã gỡ, lý do trả lại, đính kèm khi tạo hồ sơ, CSV đọc được.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).

@@ -5,8 +5,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Kịch bản trình diễn 15 phút
 
-Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Trình diễn **đúng cặp tag nộp** (Core `v0.8.0`,
-Pack `v1.1.2`, xem [nop-bai.md](nop-bai.md)), không dùng tính năng chỉ có trên `main`. Dữ liệu là dữ liệu mẫu giả; không
+Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Trình diễn **đúng cặp tag nộp** (Core `v0.8.1`,
+Pack `v1.1.3`, xem [nop-bai.md](nop-bai.md)), không dùng tính năng chỉ có trên `main`. Dữ liệu là dữ liệu mẫu giả; không
 đưa `.env`, tệp mật khẩu demo hay khóa AI lên màn hình chiếu.
 
 Bước nào dùng giả lập hay script thì nói ra khi diễn, đánh dấu *(giả lập)* hoặc *(script)* trong bảng dưới: thiết bị
@@ -15,15 +15,15 @@ hình Workspace cho tài khoản kỹ thuật trực của ứng dụng thiết 
 
 ## Checklist trước giờ diễn
 
-Dựng một project riêng cho buổi diễn (`COMPOSE_PROJECT_NAME=dxdemo`), từ thư mục giải nén `dxos-0.8.0`, để đặt lại dữ
-liệu mà không đụng máy đang chứa dữ liệu khác. Không dùng `docker system prune -a --volumes` trên máy có dữ liệu cần giữ.
+Dựng một project riêng cho buổi diễn, từ thư mục giải nén `dxos-0.8.1`, để đặt lại dữ liệu mà không đụng máy đang chứa dữ
+liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh** ở mỗi terminal. Không dùng `docker system prune -a --volumes` trên máy có dữ liệu cần giữ.
 
 | # | Kiểm | Lệnh hay cách làm | Đạt khi |
 |---|---|---|---|
-| 1 | Dịch vụ khỏe, cấu hình đúng | `COMPOSE_PROJECT_NAME=dxdemo make doctor` | 0 lỗi; ClamAV `healthy` |
+| 1 | Dịch vụ khỏe, cấu hình đúng | `make doctor` | 0 lỗi; ClamAV `healthy` |
 | 2 | Dữ liệu mẫu sạch | Đặt lại *chỉ project demo*: `docker compose -p dxdemo --env-file .env -f infra/compose/compose.yaml --profile workspace --profile ot --profile security down -v`, rồi dựng lại như mục Chuẩn bị | Trang chủ có đúng dữ liệu mẫu, không còn hồ sơ của lần dượt trước |
-| 3 | Tài khoản | Đăng nhập lần lượt `staff`, `manager`, `director`, `technical-admin` (mật khẩu trong tệp credential, không chiếu lên màn hình) | Cả bốn vào được |
-| 4 | Gói mở rộng | Workspace › Gói giao diện: gói *Một cửa cấp xã* đã cài; Plugin: Tính hạn, Sổ văn bản, Ký số đã duyệt quyền | Xem trước gói báo đúng nhà phát hành (hoặc "chưa ký" nếu Pack chưa ký) |
+| 3 | Tài khoản | Đăng nhập lần lượt `staff`, `manager`, `director`, `technical-admin` (mật khẩu trong tệp credential, không chiếu lên màn hình) | Cả bốn vào được; đã bấm hết phần giới thiệu 6 bước của lần đăng nhập đầu |
+| 4 | Gói mở rộng | Quản trị › Gói giao diện: gói *Một cửa cấp xã* đã cài; Plugin: Tính hạn, Sổ văn bản, Ký số đã duyệt quyền | Xem trước gói báo đúng nhà phát hành (hoặc "chưa ký" nếu Pack chưa ký) |
 | 5 | Lệnh bốn nguyên lý chạy trước một lượt | `make demo` (ot → lake → lineage → audit), `make demo-clamav`, `make demo-trace` | Mọi dòng có ✓, không dòng ✗ |
 | 6 | Phương án dự phòng | Mở sẵn GIF trong `docs/media/`, <https://desktiny.cloud/>, kết quả CI gần nhất | Mở được không cần mạng nội bộ |
 
@@ -33,17 +33,24 @@ liệu mà không đụng máy đang chứa dữ liệu khác. Không dùng `doc
 2. Dựng đủ dịch vụ, nạp dữ liệu mẫu:
 
    ```bash
+   export COMPOSE_PROJECT_NAME=dxdemo
+   python scripts/bootstrap.py          # sinh .env và mật khẩu demo, chỉ lần đầu
    CLAMAV_HOST=clamav ONLYOFFICE_ENABLED=true docker compose --env-file .env -f infra/compose/compose.yaml \
      --profile workspace --profile ot --profile security --profile office up -d
    python scripts/seed.py --confirm-demo && python scripts/seed_demo.py --confirm-demo
    ```
 
-3. Cài bản mở rộng từ đúng tag nộp, [Pack v1.1.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.2) (giải nén, `pip install -r requirements.txt`, `make dist`):
+3. Cài bản mở rộng từ đúng tag nộp, [Pack v1.1.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3) (giải nén, `make dist`):
    gói *Một cửa cấp xã* và các plugin của nó (cảnh *Một cửa* diễn trên máy trình diễn: bản trực tuyến chỉ cài gói
    *Văn thư – điều hành*, xem README mục Demo); khai **người được phân công** trong cấu hình Sổ văn bản, Ký số (để
-   trống thì không ai cấp số, ký được).
+   trống thì không ai cấp số, ký được). Trước khi cài gói, danh sách quy trình còn trống là đúng. Chỉ cài các gói sẽ diễn,
+   không gỡ rồi cài lại giữa chừng.
+   Sổ văn bản và Ký số là dịch vụ chạy riêng: làm theo README kho Pack, mục *Cùng một máy với Desktiny* (đóng gói với
+   `--host <tên-máy>`, khai `PLUGIN_ALLOWED_HOSTS`, `PLUGIN_FRAME_SOURCES` trong `.env` của Desktiny, chép token và khóa ký
+   vào `deploy/.env` của Pack), rồi mở thử từng trang plugin.
 4. Mở sẵn ba cửa sổ trình duyệt riêng (hồ sơ trình duyệt khác nhau, tránh lẫn phiên đăng nhập): `director`, `manager`,
-   `staff`; một cửa sổ terminal chữ to cho phần bốn nguyên lý.
+   `staff`; trình duyệt đặt tiếng Việt để trang đăng nhập và ô ngày hiện tiếng Việt; một cửa sổ terminal chữ to cho phần bốn
+   nguyên lý.
 5. Phương án dự phòng khi mạng hoặc máy lỗi: GIF trong `docs/media/`, ảnh trong `docs/images/`, bản chạy trực tuyến
    <https://desktiny.cloud/>.
 
@@ -66,23 +73,29 @@ liệu mà không đụng máy đang chứa dữ liệu khác. Không dùng `doc
 
 ### 2–6: Văn phòng số
 
-1. `staff` tạo hồ sơ từ biểu mẫu, gắn tệp, trình. Chỉ ra số hồ sơ, hạn xử lý, người duyệt theo quy trình.
-2. `manager` mở mục *Cần phê duyệt*, trả lại có lý do; `staff` sửa và trình lại; `manager` duyệt. Mở lịch sử hồ sơ:
+1. `staff` tạo hồ sơ từ biểu mẫu, tải tệp lên ngay trong hộp thoại, trình. Chỉ ra số hồ sơ, hạn xử lý, người duyệt theo quy trình.
+2. `manager` mở mục *Cần phê duyệt* (gói Một cửa đổi tên thành *Chờ ký duyệt*), trả lại có lý do; `staff` thấy lý do ở đầu
+   hồ sơ, sửa và trình lại; `manager` duyệt (quy trình *Đăng ký khai sinh* của gói
+   còn một bước của `director`). Mở lịch sử hồ sơ:
    ai làm, lúc nào, bản tệp nào được trình.
 3. Kho tài liệu: tạo DOCX, mở trình soạn thảo ONLYOFFICE, gõ một câu, đóng; có phiên bản 2.
 4. Trình thiết kế quy trình: mở một quy trình mẫu trên canvas, chỉ bước duyệt, bước Kết thúc.
 
 ### 6–9: Đổi nghiệp vụ bằng một tệp `.zip`
 
-1. Đặt hai ảnh *Trước/Sau* (`docs/images/goi-truoc-sau.png`) cạnh nhau hoặc đổi gói giao diện ngay ở Quản trị → Giao
-   diện: tên cơ quan, từ ngữ ("Hồ sơ" thành "Hồ sơ thủ tục"), menu, màu.
+1. Đặt hai ảnh *Trước/Sau* (`docs/images/goi-truoc-sau.png`) cạnh nhau hoặc đổi gói giao diện ngay ở Quản trị → Gói
+   giao diện: tên cơ quan, từ ngữ ("Hồ sơ" thành "Hồ sơ thủ tục"), menu, màu.
 2. Mở một hồ sơ: nút *Cấp số văn bản*, *Ký số* do plugin thêm. Cấp số bằng người đã được phân công; thử bằng người
    ngoài danh sách để thấy bị từ chối.
 3. Câu chốt: không sửa dòng mã nào của Desktiny; plugin chạy riêng, gọi API có phạm vi quyền, sự kiện có chữ ký.
 
 ### 9–13: Bốn nguyên lý (terminal)
 
-Mỗi lệnh in từng bước đã kiểm, chạy khoảng 30–60 giây. Đọc dòng có dấu ✓. Chạy `demo-ot` trước: trên máy mới, số đo
+Kể thành **một sự cố**: cảm biến kho lạnh báo quá nhiệt (`demo-ot`), số đo vào hồ dữ liệu (`demo-lake`), biết nó đi từ đâu
+tới đâu (`demo-lineage`), không ai sửa được dấu vết (`demo-audit`), và chỉ số của lãnh đạo truy ngược về đúng số đo đó
+(`demo-trace`). Hết giờ thì bỏ `demo-clamav`, rồi `demo-lineage`.
+
+Mỗi lệnh in từng bước đã kiểm: `demo-ot`, `demo-trace` khoảng 12 giây, các lệnh khác khoảng 3 giây (đo 02/12). Đọc dòng có dấu ✓. Chạy `demo-ot` trước: trên máy mới, số đo
 nó tạo ra là dữ liệu để `demo-lake` có cái xuất ra hồ dữ liệu (`make demo` đã chạy đúng thứ tự này).
 
 | Lệnh | Nguyên lý | Chỉ vào |

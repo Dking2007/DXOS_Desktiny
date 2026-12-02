@@ -34,7 +34,24 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-02
+
+**PATCH**: sửa lỗi tìm ra khi dùng thử trọn vòng trên bản phát hành 0.8.0 và khi dựng lại trên máy sạch. API không đổi, không có
+migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại.
+
 ### Fixed
+- Gỡ gói giao diện (hoặc nâng gói làm đổi biểu mẫu) mà biểu mẫu cũ đã có hồ sơ: biểu mẫu vẫn hiện ở mục “chưa có quy trình”, tạo
+  hồ sơ theo nó thì **bỏ qua các bước duyệt của quy trình**. Nay biểu mẫu đó chuyển sang lưu trữ: hồ sơ cũ vẫn đọc được, không
+  tạo được hồ sơ mới.
+- Hồ sơ bị trả lại: người lập thấy ngay ai trả và lý do. Trang hồ sơ cập nhật trong vài giây sau thao tác (trước: khoảng 10 giây);
+  chuông báo làm mới mỗi 20 giây (trước: 60).
+- Tạo hồ sơ: tải tệp lên ngay trong hộp thoại và chọn tệp ở mọi thư mục (trước chỉ thấy tệp ở thư mục gốc); rời trang khi đang
+  nhập dở thì được hỏi lại. Danh sách hồ sơ có thẻ *Từ chối*.
+- Ô tìm ở Hồ sơ và Công việc lọc ngay khi gõ, không cần Enter.
+- Tệp CSV công việc, hồ sơ: tiêu đề cột, trạng thái bằng tiếng Việt, giờ Việt Nam (trước là mã nội bộ và giờ UTC).
+- Console: nhật ký và lượt chạy quy trình xếp mới nhất trước (trước theo thứ tự ngẫu nhiên của mã).
+- Ngày trong hồ sơ hiện theo định dạng người dùng chọn; lời chào trang chủ không bị cắt chữ đầu; thanh bên thu gọn không lộ chữ.
+- `scripts/seed_demo.py` chờ dịch vụ sẵn sàng thay vì dừng ở lỗi 502 khi chạy ngay sau `docker compose up`.
 - Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
   ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.
 - `make install`: các lệnh trong `$PREFIX/bin` (`uvicorn`, `alembic`…) trỏ về `.venv` của thư mục mã nguồn, xóa mã nguồn là
@@ -43,12 +60,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 - `make dist` chạy trong thư mục giải nén báo rõ là cần bản clone Git.
 
 ### Security
+- Tệp CSV: ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu nháy để Excel không chạy thành công thức.
 - `cross-spawn` 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m): công cụ lúc dựng giao diện, không vào bản chạy.
 
 ### Docs
 - README, ROADMAP, SELF_REVIEW: bỏ các lỗi đã sửa khỏi mục lỗi còn mở (#50, #51, #52, #56, hồ sơ kẹt khi quy trình không có
   bước Kết thúc); nói đúng cách nhóm xem và merge PR; BUILD.md đủ lệnh cài Python 3.13 trên Ubuntu 24.04; thêm câu hỏi hội
   đồng ở `docs/doi-chieu-de-thi.md`. Mọi tệp HTML và SVG có header SPDX trong tệp.
+- `docs/demo.md`: sửa theo lượt diễn thử (cấu hình plugin cùng máy, tên menu, thời gian thật của từng lệnh).
 
 ## [0.8.0] - 2026-11-30
 
