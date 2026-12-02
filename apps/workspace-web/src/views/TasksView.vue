@@ -19,6 +19,7 @@ import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import StatusBadge from '@dx/web-shared/components/StatusBadge.vue'
 import TaskCreateDialog from '../components/TaskCreateDialog.vue'
 import TaskPaper from '../components/TaskPaper.vue'
+import { useDebounced } from '../ui/debounced'
 import { useOverview } from '../ui/overview'
 import { useSession } from '../stores/session'
 const route = useRoute()
@@ -65,7 +66,8 @@ function pick(value: Scope) {
 }
 const status = ref(String(route.query.status ?? ''))
 const overdueOnly = ref(route.query.overdue === 'true')
-const search = ref('')
+const typed = ref('')
+const search = useDebounced(() => typed.value.trim(), 300)
 // A list by default, grouped by deadline: many tasks are scanned, not browsed. Sheets of paper stay one click
 // away; each person's own choice of view is remembered on this browser.
 type View = 'paper' | 'list'
@@ -100,6 +102,7 @@ const filtered = computed(
 )
 function clearFilters() {
   status.value = ''
+  typed.value = ''
   search.value = ''
   overdueOnly.value = false
 }
@@ -234,7 +237,7 @@ function closeCreate() {
         >
         <label class="search-box"
           ><Search :size="17" /><input
-            v-model.lazy="search"
+            v-model="typed"
             type="search"
             placeholder="Tìm công việc…"
             aria-label="Tìm công việc"

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <script setup lang="ts">
+import { formatDate } from '../api'
 import type { FormField } from '../types'
 const props = defineProps<{
   fields: FormField[]
@@ -12,6 +13,9 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: Record<string, unknown>]
 }>()
+/** A date alone is a calendar day: read as local midnight, so no time zone moves it to the day before. */
+const day = (value: unknown) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? formatDate(`${value}T00:00:00`) : String(value || '—')
 function update(field: FormField, event: Event) {
   const element = event.target as HTMLInputElement
   const value =
@@ -48,7 +52,9 @@ function update(field: FormField, event: Event) {
                 : 'Không'
               : field.type === 'number' && typeof modelValue[field.key] === 'number'
                 ? (modelValue[field.key] as number).toLocaleString('vi-VN')
-                : (modelValue[field.key] ?? '—')
+                : field.type === 'date'
+                  ? day(modelValue[field.key] ?? '')
+                  : (modelValue[field.key] ?? '—')
           }}
         </p></template
       >

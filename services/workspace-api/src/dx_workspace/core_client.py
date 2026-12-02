@@ -95,7 +95,7 @@ class CoreClient:
                 )
         except httpx.HTTPError as exc:
             raise AppError(
-                503, "core_unavailable", "Core chưa phản hồi. Không gửi lại thao tác với khóa khác."
+                503, "core_unavailable", "Dịch vụ lõi chưa phản hồi. Đợi vài giây, tải lại trang xem thao tác đã ghi chưa rồi hãy làm lại."
             ) from exc
         if response.status_code >= 400:
             try:

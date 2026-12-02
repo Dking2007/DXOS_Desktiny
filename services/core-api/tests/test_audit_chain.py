@@ -44,6 +44,18 @@ def make_events(client, count=3):
         assert response.status_code == 201, response.text
 
 
+def test_the_audit_log_reads_newest_first_page_by_page(client, app):
+    make_events(client, 5)
+    seen, cursor = [], None
+    while True:
+        page = client.get("/core/v1/audit-logs", params={"limit": 2, **({"cursor": cursor} if cursor else {})}).json()
+        seen += [item["seq"] for item in page["items"]]
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    assert seen == [5, 4, 3, 2, 1]
+
+
 def test_events_form_a_chain(client, app):
     make_events(client, 3)
     result = client.get("/core/v1/audit-logs/verify").json()

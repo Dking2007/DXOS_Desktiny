@@ -227,6 +227,8 @@ time {
 
 /* Home: a plain greeting, not a banner. */
 .welcome-section {
+  overflow: visible; /* the old banner's rounded corner cut into the greeting's first letter */
+  border-radius: 0;
   background: none;
   color: var(--navy);
   padding: 0;
