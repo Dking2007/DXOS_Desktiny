@@ -446,7 +446,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
 | Extension | desktiny-plugin (this project) | 0.4.0 | Apache-2.0 | SDK and CLI to check, package and sign plugins and packs | package in this repo |
-| Operations | Node.js | 22.17.0 | MIT | Frontend build | build time only |
+| Operations | Node.js | 22.17.1 | MIT | Frontend build | build time only |
 | Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.6 · 5.7.3 · 4.1.12 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
 
@@ -462,6 +462,7 @@ over HTTP/JWT and a TCP socket; psycopg (LGPL-3.0) is used as a dynamically link
 issued by the team. To run it on your machine, from the repository root:
 
 ```bash
+# Linux, macOS: type python3 instead of python
 python scripts/bootstrap.py                    # 1. generate .env, the Keycloak realm and random passwords locally
 docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace up --build -d   # 2. build the stack
 python scripts/seed.py --confirm-demo          # 3. sample organisation: roles, two departments, demo users

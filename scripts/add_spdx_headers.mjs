@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Desktiny contributors
 //
 // Thêm header SPDX vào mọi tệp mã nguồn/cấu hình đã được Git theo dõi.
-// Tệp không ghi chú được (JSON, Markdown, lockfile, HTML) khai báo trong REUSE.toml.
+// Tệp không ghi chú được (JSON, Markdown, lockfile) khai báo trong REUSE.toml.
 // Chạy lại nhiều lần vẫn an toàn (bỏ qua tệp đã có header).
 //
 //   node scripts/add_spdx_headers.mjs          # ghi header
@@ -23,7 +23,7 @@ const block = (t) => `/* ${t} */`
 
 const byExt = {
   py: hash, sh: hash, yml: hash, yaml: hash, toml: hash, ini: hash, conf: hash,
-  ts: slash, mjs: slash, vue: html, css: block,
+  ts: slash, mjs: slash, vue: html, css: block, svg: html, html,
 }
 const byName = {
   '.gitignore': hash, '.dockerignore': hash, '.prettierignore': hash,
@@ -51,7 +51,7 @@ for (const file of files) {
     comment(`${TAG}-FileCopyrightText: ${COPYRIGHT}`),
   ].join(eol)
   let out
-  if (raw.startsWith('#!')) {
+  if (raw.startsWith('#!') || /^<!doctype/i.test(raw)) {
     const nl = raw.indexOf('\n')
     out = raw.slice(0, nl + 1) + header + eol + raw.slice(nl + 1)
   } else {

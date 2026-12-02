@@ -9,7 +9,7 @@ Bản chi tiết hơn (Windows, ONLYOFFICE, xử lý sự cố): [docs/installat
 | Công cụ | Phiên bản | Ghi chú |
 |---|---|---|
 | Git | ≥ 2.34 | |
-| Python | 3.13 | `apt install python3.13 python3.13-venv` (hoặc deadsnakes) |
+| Python | 3.13 | Ubuntu 24.04 chỉ có 3.12, thêm kho deadsnakes: `sudo apt install software-properties-common && sudo add-apt-repository ppa:deadsnakes/ppa && sudo apt install python3.13 python3.13-venv` |
 | Node.js + npm | 22 LTS / 10 | https://nodejs.org hoặc NodeSource |
 | make | GNU Make ≥ 4 | `apt install make` |
 | libpq5 | bất kỳ | `apt install libpq5` — thư viện PostgreSQL mà `psycopg` nạp lúc chạy |
@@ -50,8 +50,11 @@ tự tìm thấy; đặt `PACKS_DIR` nếu để ở chỗ khác). Có thể xó
 export PYTHONPATH=$HOME/desktiny/lib/python3.13/site-packages
 export DATABASE_URL=postgresql+psycopg://USER:PASS@HOST:5432/DB   # mỗi service một DB
 $HOME/desktiny/bin/desktiny-migrate core          # tạo/cập nhật bảng (alembic upgrade head)
-python3.13 -m uvicorn dx_core.main:app --host 127.0.0.1 --port 8001
+python3.13 -m uvicorn dx_core.main:app --host 127.0.0.1 --port 8001   # hoặc $HOME/desktiny/bin/uvicorn …
 ```
+
+Giấy phép đi cùng bản cài: `$PREFIX/share/doc/desktiny/` (`LICENSE`, `NOTICE`, `THIRD_PARTY.md`, bản OFL của phông chữ
+web).
 
 Các biến cấu hình (URL, secret, issuer SSO…) liệt kê trong `.env.example`; `python scripts/bootstrap.py`
 sinh giá trị ngẫu nhiên. Backend vẫn cần PostgreSQL, Keycloak và S3 cho tích hợp thật
@@ -75,7 +78,7 @@ make licenses                 # cập nhật THIRD_PARTY.md từ lockfile
 ## 5. Đóng gói bản phát hành
 
 ```bash
-make dist                     # dist/dxos-<phiên bản>.tar.gz + dist/SHA256SUMS
+make dist                     # cần bản clone Git; ra dist/dxos-<phiên bản>.tar.gz + dist/SHA256SUMS
 ```
 
 Đẩy tag `vX.Y.Z` thì workflow `.github/workflows/release.yml` tự tạo Release kèm tar.gz.
@@ -84,7 +87,7 @@ make dist                     # dist/dxos-<phiên bản>.tar.gz + dist/SHA256SUM
 
 | Triệu chứng | Cách xử lý |
 |---|---|
-| `python3.13: not found` | Cài Python 3.13 (deadsnakes): `add-apt-repository ppa:deadsnakes/ppa && apt install python3.13 python3.13-venv` |
+| `python3.13: not found` | Cài Python 3.13 bằng lệnh ở mục 1 |
 | `make install`: `No module named pip` | Chạy `make venv PYTHON=python3.13` trước; `make install` dùng pip trong `.venv`, không dùng pip hệ thống |
 | `permission denied` với docker | Thêm user vào group `docker`, đăng nhập lại |
 | Cổng 8080 bận | `make up BASE_URL=http://localhost:8090` ngay từ lần bootstrap đầu |

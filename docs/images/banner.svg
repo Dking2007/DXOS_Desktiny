@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
   <title id="t">Desktiny: văn phòng số mã nguồn mở trên một Core dùng chung</title>
   <desc id="d">Khối Core ở dưới cùng; Workspace, console quản trị và client khác cắm vào Core qua API; gói giao diện và plugin cắm vào Workspace.</desc>

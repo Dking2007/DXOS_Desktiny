@@ -437,7 +437,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
 | Mở rộng | desktiny-plugin (của dự án) | 0.4.0 | Apache-2.0 | SDK và CLI kiểm, đóng gói, ký plugin và gói | gói trong kho |
-| Vận hành | Node.js | 22.17.0 | MIT | Build frontend | chỉ lúc build |
+| Vận hành | Node.js | 22.17.1 | MIT | Build frontend | chỉ lúc build |
 | Công cụ (không đi vào sản phẩm) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.6 · 5.7.3 · 4.1.12 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, kiểm kiểu, test, E2E, lint | thư viện npm |
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |
 
@@ -453,6 +453,7 @@ Python, 67 gói npm chạy trong sản phẩm, 243 gói npm chỉ để build v�
 nhóm cấp. Chạy trên máy của bạn, ở thư mục gốc kho:
 
 ```bash
+# Linux, macOS: gõ python3 thay cho python
 python scripts/bootstrap.py                    # 1. sinh .env, realm Keycloak và mật khẩu ngẫu nhiên tại máy
 docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace up --build -d   # 2. dựng stack
 python scripts/seed.py --confirm-demo          # 3. tổ chức mẫu: vai trò, hai phòng, người dùng demo

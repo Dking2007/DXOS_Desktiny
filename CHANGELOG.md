@@ -37,6 +37,18 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ### Fixed
 - Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
   ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.
+- `make install`: các lệnh trong `$PREFIX/bin` (`uvicorn`, `alembic`…) trỏ về `.venv` của thư mục mã nguồn, xóa mã nguồn là
+  hỏng; nay trỏ về Python gốc (`scripts/fix_launchers.py`). Bản cài kèm `LICENSE`, `NOTICE`, `THIRD_PARTY.md` và giấy phép
+  OFL của phông chữ web ở `share/doc/desktiny/`.
+- `make dist` chạy trong thư mục giải nén báo rõ là cần bản clone Git.
+
+### Security
+- `cross-spawn` 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m): công cụ lúc dựng giao diện, không vào bản chạy.
+
+### Docs
+- README, ROADMAP, SELF_REVIEW: bỏ các lỗi đã sửa khỏi mục lỗi còn mở (#50, #51, #52, #56, hồ sơ kẹt khi quy trình không có
+  bước Kết thúc); nói đúng cách nhóm xem và merge PR; BUILD.md đủ lệnh cài Python 3.13 trên Ubuntu 24.04; thêm câu hỏi hội
+  đồng ở `docs/doi-chieu-de-thi.md`. Mọi tệp HTML và SVG có header SPDX trong tệp.
 
 ## [0.8.0] - 2026-11-30
 

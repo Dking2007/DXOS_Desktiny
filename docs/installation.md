@@ -89,7 +89,7 @@ Lưu ý Windows:
 cd <thư-mục-repo>
 
 # 1. Sinh .env + realm Keycloak + credential ngẫu nhiên
-python scripts/bootstrap.py
+python scripts/bootstrap.py                    # Linux, macOS: python3
 
 # 2. Build và khởi động profile workspace (đầy đủ Workspace + web + SSO + storage)
 docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace up --build -d
