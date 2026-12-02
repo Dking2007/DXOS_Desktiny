@@ -121,7 +121,7 @@ trong CI. Điểm cần chú ý:
 | ONLYOFFICE 8.3.3 trong bản 0.5.0 có CVE-2026-110385, CVE-2026-110652 | Đã xử lý trên `main` | Nâng lên `10.0.0.1`, chạy thật 29/11: tạo, sửa, lưu (phiên bản 2), mở lại ([#57](https://github.com/Dking2007/DXOS_Desktiny/issues/57)); phát hành `v0.5.1` 29/11/2026 | Dking2007 | xong |
 | Chưa phát hành 0.5.0 | Đã xử lý | `v0.5.0` phát hành 29/11/2026; Bản mở rộng `v1.0.0` cùng ngày, `requirements.txt` theo tag | Dking2007 | xong |
 | Ba lỗi nhỏ trong Core từ review #47 | Đã xử lý | [#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50), [#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51), [#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52) sửa ở PR #68, #70, #69, mỗi lỗi có test | Mai1174 | xong |
-| Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới lên ONLYOFFICE | Raphael-Fug | 05/12 |
+| Plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style (người bảo trì ONLYOFFICE chỉ ra) | Thấp | [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), đã sửa trong kho 29/11; gửi PR mới lên ONLYOFFICE là việc tùy chọn | Raphael-Fug | xong |
 | PR #49 (khung Thông báo) chưa merge | Đã xử lý | Merge #54 rồi #49, có trong 0.5.0 | Raphael-Fug | xong |
 | 19 commit cũ trên `main` còn trailer đồng tác giả công cụ AI | Thấp | Không viết lại lịch sử đã công bố (sẽ đổi mã commit của tag). Từ 28/11 không thêm trailer mới | Nhóm trưởng | đã quyết |
 | CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Đã xử lý trên `main` | Nâng bản vá (17.12, 26.8.2, 8.1.12, 2.0.23, 1.4.7; Nginx 1.28.3, RustFS 1.0.7), chạy thật trên stack mới ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74), `docs/acceptance.md`); phát hành `v0.6.0` 29/11/2026 | Dking2007 | xong |
@@ -139,7 +139,7 @@ Nguồn đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/
 |---|---|---|
 | 1. Quản lý mã nguồn (5) | không web viewer, không truy cập mở, không thực sự dùng | Kho công khai trên GitHub; commit không tính merge: Dking2007 113, Raphael-Fug 51, Mai1174 34 (29/11, `git shortlog -sn --no-merges`); PR #29–#55, review chéo giữa thành viên (README, mục Pull request trong hai kho của nhóm) |
 | 2. Giấy phép OSI (10) | thiếu giấy phép trong từng tệp; không tương thích; thiếu thông báo mục đích; thiếu toàn văn | Apache-2.0; SPDX trong mọi tệp mã; `reuse lint` 567/567; [LICENSE](LICENSE), [LICENSES/](LICENSES/); README mục Giấy phép nêu lý do và tính tương thích |
-| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) `v0.1.1`–`v0.5.1` theo SemVer, `.tar.gz` kèm `SHA256SUMS`, SBOM từ `v0.5.0` |
+| 3. Release (5) | không có; không theo phiên bản; định dạng không mở | [Releases](https://github.com/Dking2007/DXOS_Desktiny/releases) từ `v0.1.1` đến bản nộp ([nop-bai.md](docs/nop-bai.md)) theo SemVer, `.tar.gz` kèm `SHA256SUMS`, SBOM từ `v0.5.0`, chữ ký Sigstore từ `v0.8.0` |
 | 4. Biên dịch từ mã nguồn (10) | thiếu hướng dẫn; sửa tay header; không cấu hình được; công cụ đóng; không chạy ngoài thư mục nguồn | [BUILD.md](BUILD.md): `make venv deps build test`, cấu hình qua `.env`, `make install PREFIX=` rồi chạy từ bản đã cài (mục 3) |
 | 5. Thư viện, gói đính kèm (10) | không dùng thư viện hệ thống; đính kèm gói dự án khác; sửa mã gói đính kèm | [THIRD_PARTY.md](THIRD_PARTY.md); phụ thuộc lấy qua npm, PyPI, image chính thức; `psycopg` nạp libpq của hệ điều hành; không có `vendor/` (mục 2) |
 | 6. Tài liệu, giao tiếp (10) | thiếu bug tracker; thiếu changelog; thiếu README | [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues) (32 issue, 5 milestone); [CHANGELOG.md](CHANGELOG.md); [README.md](README.md), [README_EN.md](README_EN.md); [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md); bản chạy trực tuyến <https://desktiny.cloud/> |
@@ -174,9 +174,9 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
 
 | Nguyên lý | Đã có (bằng chứng, lệnh demo) | Còn thiếu |
 |---|---|---|
-| Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | `core-worker` xuất lịch sử ra Parquet trong bucket `dx-lake`, manifest SHA-256 nối chuỗi, đọc bằng DuckDB (`dx_core/lake.py`, `make demo-lake`, `test_lake_ot.py`) | Iceberg/Delta, truy vấn phân tán; lọc watermark có thể sót dòng ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)) |
+| Vòng đời dữ liệu, đẩy dữ liệu lịch sử xuống hồ dữ liệu | `core-worker` xuất lịch sử ra Parquet trong bucket `dx-lake`, manifest SHA-256 nối chuỗi, đọc bằng DuckDB (`dx_core/lake.py`, `make demo-lake`, `test_lake_ot.py`) | Iceberg/Delta, truy vấn phân tán |
 | Hội tụ IT/OT, dữ liệu cảm biến | MQTT (Mosquitto) hoặc HTTP → bản sao số có phiên bản → cảnh báo và quy trình sự cố (`dx_core/ot.py`, `make demo-ot`) | OPC UA, CSDL chuỗi thời gian; thiết bị giả lập |
-| Phả hệ, nguồn gốc, chất lượng dữ liệu | Sự kiện OpenLineage có facet chất lượng, `GET /core/v1/lineage` (`make demo-lineage`); phiên bản tệp SHA-256 | Trang đồ thị trong giao diện |
+| Phả hệ, nguồn gốc, chất lượng dữ liệu | Sự kiện OpenLineage có facet chất lượng, `GET /core/v1/lineage` (`make demo-lineage`); phiên bản tệp SHA-256; trang *Phả hệ & chất lượng* trong Console (`make demo-trace`) | Phả hệ đến từng cột của mọi báo cáo |
 | Zero-Trust, GitOps, quét mã độc ở biên | OIDC và quyền theo tài nguyên cho mọi API; ClamAV từ chối tệp không quét được (`make demo-clamav`); nhật ký chuỗi băm neo ra hồ dữ liệu (`make demo-audit`); `scripts/reconcile.py` theo tag, tự quay về (`make reconcile`) | mTLS, két mật mã riêng, GitOps nhiều máy |
 
 - **Đã kiểm 29/11 (`main` `8daa99c`, Core giống hệt `0f8a6b2`, Mai1174):** dựng Compose profile `workspace`, `ot`, `security` từ clone mới

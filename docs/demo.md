@@ -113,7 +113,7 @@ GitOps: nói thêm `make reconcile` (theo tag phát hành, tự quay về khi l�
 | Plugin có đọc trộm dữ liệu được không? | Mỗi plugin có token với phạm vi quyền do quản trị duyệt; sự kiện ký HMAC; trang plugin chạy trong iframe cô lập (`docs/plugins.md`) |
 | Mất dữ liệu thì sao? | `scripts/backup.py`, `restore.py`, diễn tập trọn vòng có số đo (`docs/operations.md`) |
 | Dùng thư viện của ai, giấy phép gì? | `THIRD_PARTY.md` sinh từ lockfile, CI kiểm khớp; dịch vụ AGPL/GPL (ONLYOFFICE, ClamAV) chạy riêng |
-| Đội làm việc thế nào? | Issue, nhánh, PR có review chéo, CI; bảng PR của từng thành viên trong README |
+| Đội làm việc thế nào? | Issue, nhánh, PR có CI; quy ước thành viên khác xem trước khi merge, việc gấp thì tự merge sau khi CI xanh; bảng PR của từng thành viên trong README |
 
 ## Dượt
 

@@ -627,13 +627,9 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 - **AI cần dịch vụ bên ngoài** (Claude, OpenAI, Gemini, DeepSeek) hoặc máy chủ AI riêng (Ollama, vLLM) do tổ chức
   cấu hình. Đã kiểm bằng dịch vụ giả và một lần chạy thật với Ollama (31/10/2026); chưa thử với Claude, OpenAI,
   Gemini thật.
-- **Lỗi đã biết còn mở:** hai số đo đầu tiên cùng lúc của một thiết bị mới có thể tạo hai bản sao số ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50));
-  lần xuất hồ dữ liệu có thể sót dòng trùng mốc thời gian ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)); số đo MQTT gửi lại vẫn tăng phiên bản
-  ([#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52)); plugin ONLYOFFICE báo "0 pt" khi cỡ chữ đặt qua style ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)).
 - Nhắn tin và thông báo cập nhật bằng polling, chưa có WebSocket; công việc chưa có Gantt hay lịch tháng; luồng tự
   động chưa có node vòng lặp hay connector OAuth2.
-- **Lỗi đã biết:** quy trình có nhánh kết thúc ở bước không phải *Kết thúc* (ví dụ *Gửi thông báo*) vẫn phát hành
-  được, và hồ sơ có thể kẹt ở *Đang xử lý* sau khi duyệt. Hướng sửa ở [ROADMAP.md](ROADMAP.md).
+- Lỗi và việc còn mở: [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues); việc dự kiến: [ROADMAP.md](ROADMAP.md).
 
 ## Tài liệu
 
@@ -648,33 +644,34 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 
 ## Đóng góp ngược cho cộng đồng nguồn mở
 
-Trạng thái kiểm lại qua API GitHub ngày 29/11/2026. Từng bước, link và phản hồi của người bảo trì ở
+Trạng thái kiểm lại qua API GitHub ngày 02/12/2026. Từng bước, link và phản hồi của người bảo trì ở
 [docs/contribution-log.md](docs/contribution-log.md).
 
 | Việc | Dự án nhận | Trạng thái |
 |---|---|---|
-| Plugin kiểm tra thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP ([`plugins/vn-document-format`](plugins/vn-document-format)) | ONLYOFFICE marketplace: [PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730) | **Đã merge 07/11/2026** vào `master` của `onlyoffice.github.io` (thư mục `sdkjs-plugins/content/vn-document-format`). Người bảo trì yêu cầu thêm `translations/langs.json`, nhóm bổ sung ngày 02/11. Góp ý cải tiến ngày 10/11 theo dõi ở [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56) |
-| Bổ sung 2 ghi chú còn thiếu cho mục "Migrating to 26.7.5" của hướng dẫn nâng cấp | Keycloak: PR [#54464](https://github.com/keycloak/keycloak/pull/54464), sửa issue [#53650](https://github.com/keycloak/keycloak/issues/53650) (do người dùng khác báo) | Đã gửi 29/10/2026, chờ người bảo trì xét. Đến 29/11 chưa có review của người, chỉ có nhận xét tự động của bot |
+| Plugin kiểm tra thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP ([`plugins/vn-document-format`](plugins/vn-document-format)) | ONLYOFFICE marketplace: [PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730) | **Đã merge 07/11/2026** vào `master` của `onlyoffice.github.io` (thư mục `sdkjs-plugins/content/vn-document-format`). Người bảo trì yêu cầu thêm `translations/langs.json`, nhóm bổ sung ngày 02/11. Góp ý cải tiến ngày 10/11 đã sửa trong kho này ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)), chưa gửi PR tiếp theo |
+| Bổ sung 2 ghi chú còn thiếu cho mục "Migrating to 26.7.5" của hướng dẫn nâng cấp | Keycloak: PR [#54464](https://github.com/keycloak/keycloak/pull/54464), sửa issue [#53650](https://github.com/keycloak/keycloak/issues/53650) (do người dùng khác báo) | Đã gửi 29/10/2026, chờ người bảo trì xét. Đến 02/12 chưa có review của người, chỉ có nhận xét tự động của bot |
 | `dx-flowkit`: kiểm tra và chạy thử đồ thị quy trình JSON ([`packages/flowkit`](packages/flowkit)) | Gói độc lập tách từ Desktiny | Chưa công bố ngoài kho này (chưa lên PyPI) |
 | Lỗi quyền volume khi chạy RustFS non-root | RustFS [#8992](https://github.com/rustfs/rustfs/issues/8992) | Đã xem xét, không gửi: người bảo trì đã tự sửa |
 
 ### Pull request trong hai kho của nhóm
 
-Mỗi thay đổi đi qua PR có CI; người viết không tự duyệt. Danh sách đầy đủ:
+Mỗi thay đổi đi qua PR có CI. Quy ước là một thành viên khác xem trước khi merge; nhóm ba người nên nhiều PR do chính
+người viết merge sau khi CI xanh, lịch sử PR ghi rõ ai viết, ai merge. Danh sách đầy đủ:
 [Desktiny](https://github.com/Dking2007/DXOS_Desktiny/pulls?q=is%3Apr) ·
 [Bản mở rộng](https://github.com/Dking2007/Desktiny_expansion_pack/pulls?q=is%3Apr).
 
 | Thành viên | PR chính (đã merge, trừ khi ghi khác) |
 |---|---|
 | [Mai1174](https://github.com/Mai1174) | Desktiny [#35](https://github.com/Dking2007/DXOS_Desktiny/pull/35) quy trình hồ sơ trên canvas · [#37](https://github.com/Dking2007/DXOS_Desktiny/pull/37) gói ngành · [#47](https://github.com/Dking2007/DXOS_Desktiny/pull/47) bốn nguyên lý của đề trong Core · [#48](https://github.com/Dking2007/DXOS_Desktiny/pull/48) sao lưu kèm cấu hình; Bản mở rộng [#5](https://github.com/Dking2007/Desktiny_expansion_pack/pull/5) SDK Python là phụ thuộc |
-| [Raphael-Fug](https://github.com/Raphael-Fug) | Desktiny [#36](https://github.com/Dking2007/DXOS_Desktiny/pull/36) quy trình nghiệp vụ, trợ lý công việc, hồ sơ cá nhân · [#38](https://github.com/Dking2007/DXOS_Desktiny/pull/38) hoàn tác gói ngành chờ thống nhất · [#43](https://github.com/Dking2007/DXOS_Desktiny/pull/43) logo và favicon · [#49](https://github.com/Dking2007/DXOS_Desktiny/pull/49) khung Thông báo (đang mở) |
+| [Raphael-Fug](https://github.com/Raphael-Fug) | Desktiny [#36](https://github.com/Dking2007/DXOS_Desktiny/pull/36) quy trình nghiệp vụ, trợ lý công việc, hồ sơ cá nhân · [#38](https://github.com/Dking2007/DXOS_Desktiny/pull/38) hoàn tác gói ngành chờ thống nhất · [#43](https://github.com/Dking2007/DXOS_Desktiny/pull/43) logo và favicon · [#49](https://github.com/Dking2007/DXOS_Desktiny/pull/49) khung Thông báo |
 | [Dking2007](https://github.com/Dking2007) | Desktiny [#29](https://github.com/Dking2007/DXOS_Desktiny/pull/29)–[#34](https://github.com/Dking2007/DXOS_Desktiny/pull/34) build, `dx-flowkit`, AI, nhật ký chuỗi băm · [#39](https://github.com/Dking2007/DXOS_Desktiny/pull/39) bản 0.3.0 · [#40](https://github.com/Dking2007/DXOS_Desktiny/pull/40) trải nghiệm người dùng · [#41](https://github.com/Dking2007/DXOS_Desktiny/pull/41)–[#46](https://github.com/Dking2007/DXOS_Desktiny/pull/46) trình bày, sơ đồ, đánh lại số phiên bản; Bản mở rộng [#1](https://github.com/Dking2007/Desktiny_expansion_pack/pull/1)–[#4](https://github.com/Dking2007/Desktiny_expansion_pack/pull/4), [#6](https://github.com/Dking2007/Desktiny_expansion_pack/pull/6); review #43, #47, #48, #49 và Bản mở rộng #5 |
 
 ## Đóng góp
 
 1. Mở issue bằng mẫu có sẵn (báo lỗi, đề xuất, phản hồi dùng thử).
 2. Tạo nhánh từ `main`: `feat/<số-issue>-<mô-tả>`, `fix/…` hoặc `docs/…`.
-3. Mở PR có `Fixes #<số>`, cập nhật `CHANGELOG.md`; một người khác duyệt, người viết không tự duyệt.
+3. Mở PR có `Fixes #<số>`, cập nhật `CHANGELOG.md`; nhờ một thành viên khác xem.
 4. CI xanh mới merge.
 
 Chi tiết: [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) ·
