@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Fixed
+- Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
+  ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.
+
 ## [0.8.0] - 2026-11-30
 
 **MINOR**: thêm 2 thao tác API (`PUT`, `DELETE /core/v1/ot/devices/{device}/key`) và hai trường tùy chọn `signed`, `sig`
