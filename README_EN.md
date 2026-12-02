@@ -37,14 +37,14 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v0.8.1** (02/12/2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v0.8.1** (3 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Acceptance on the exact submission pair Core v0.8.0 + Expansion Pack v1.1.2** (30 Nov 2026, all passed: built from the
-> signed release files, the four principles, the case flow in a browser, ClamAV, attack scenarios, accessibility,
-> self-healing, backup → restore): [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
+> **Submission pair: Core v0.8.1 + Expansion Pack v1.1.3.** Accepted on 2 Dec 2026 on this pair's code before tagging, and on
+> 30 Nov 2026 on the signed release files of the previous pair (v0.8.0 + v1.1.2); both runs passed in full: the four
+> principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).
 
@@ -453,7 +453,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 Every component uses an OSI-approved licence; no third-party code is copied into the repository. Copyleft components
 are isolated: ONLYOFFICE (AGPL-3.0) and ClamAV (GPL-2.0) run in their own containers, off by default, and talk only
 over HTTP/JWT and a TCP socket; psycopg (LGPL-3.0) is used as a dynamically linked library, unmodified. Full list
-(63 Python packages, 67 npm packages shipped in the product, 243 npm packages for build and test only):
+(67 Python packages, 67 npm packages shipped in the product, 244 npm packages for build and test only):
 [THIRD_PARTY.md](THIRD_PARTY.md), [NOTICE](NOTICE).
 
 ## Quick start

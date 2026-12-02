@@ -34,7 +34,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-## [0.8.1] - 2026-12-02
+## [0.8.1] - 2026-12-03
 
 **PATCH**: sửa lỗi tìm ra khi dùng thử trọn vòng trên bản phát hành 0.8.0 và khi dựng lại trên máy sạch. API không đổi, không có
 migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại.
@@ -58,6 +58,7 @@ migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại.
   hỏng; nay trỏ về Python gốc (`scripts/fix_launchers.py`). Bản cài kèm `LICENSE`, `NOTICE`, `THIRD_PARTY.md` và giấy phép
   OFL của phông chữ web ở `share/doc/desktiny/`.
 - `make dist` chạy trong thư mục giải nén báo rõ là cần bản clone Git.
+- `scripts/chay_that.sh` chạy được với mọi bản Expansion Pack (trước ghi cứng số phiên bản của một plugin, lỗi với Pack 1.1.3).
 
 ### Security
 - Tệp CSV: ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu nháy để Excel không chạy thành công thức.

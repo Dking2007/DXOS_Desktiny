@@ -37,12 +37,13 @@ Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội 
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v0.8.1** (02/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.8.1** (03/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
-> Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Biên bản nghiệm thu trên đúng cặp nộp bài
-> Core v0.8.0 + Expansion Pack v1.1.2** (30/11/2026, tất cả đạt: dựng từ tệp phát hành có chữ ký, bốn nguyên lý, luồng
-> hồ sơ qua trình duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục):
+> Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
+> Core v0.8.1 + Expansion Pack v1.1.3.** Nghiệm thu 02/12/2026 trên mã của cặp này trước khi gắn tag, và 30/11/2026 trên tệp
+> phát hành có chữ ký của cặp liền trước (v0.8.0 + v1.1.2); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
 
@@ -443,8 +444,8 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 
 Mọi thành phần dùng giấy phép được OSI phê duyệt; không có mã bên thứ ba nào được chép vào kho. Thành phần copyleft
 được cô lập: ONLYOFFICE (AGPL-3.0) và ClamAV (GPL-2.0) chạy container riêng, mặc định tắt, chỉ nói chuyện qua
-HTTP/JWT và socket TCP; psycopg (LGPL-3.0) dùng như thư viện liên kết động, không sửa. Danh sách đầy đủ (63 gói
-Python, 67 gói npm chạy trong sản phẩm, 243 gói npm chỉ để build và test): [THIRD_PARTY.md](THIRD_PARTY.md),
+HTTP/JWT và socket TCP; psycopg (LGPL-3.0) dùng như thư viện liên kết động, không sửa. Danh sách đầy đủ (67 gói
+Python, 67 gói npm chạy trong sản phẩm, 244 gói npm chỉ để build và test): [THIRD_PARTY.md](THIRD_PARTY.md),
 [NOTICE](NOTICE).
 
 ## Dùng thử nhanh
