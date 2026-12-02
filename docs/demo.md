@@ -91,7 +91,7 @@ liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh**
 
 ### 9–13: Bốn nguyên lý (terminal)
 
-Kể thành **một sự cố**: cảm biến kho lạnh báo quá nhiệt (`demo-ot`), số đo vào hồ dữ liệu (`demo-lake`), biết nó đi từ đâu
+Kể thành **một sự cố**: cảm biến báo máy quá nhiệt (`demo-ot`), số đo vào hồ dữ liệu (`demo-lake`), biết nó đi từ đâu
 tới đâu (`demo-lineage`), không ai sửa được dấu vết (`demo-audit`), và chỉ số của lãnh đạo truy ngược về đúng số đo đó
 (`demo-trace`). Hết giờ thì bỏ `demo-clamav`, rồi `demo-lineage`.
 
