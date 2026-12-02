@@ -2,8 +2,9 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 """Permission-filtered search and dashboard aggregates.
 
-Both read live tables rather than a separate index, so a revoked permission takes effect on
-the next request; every count is taken after the permission filter, never before.
+Both read live rows, so a revoked permission takes effect on the next request; every count is taken after the
+permission filter, never before. On PostgreSQL a trigram index first narrows search to rows that may contain the
+text (see search_index.py).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from dx_platform.auth import Actor
 from dx_platform.errors import AppError
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import models as m
@@ -32,6 +33,7 @@ from .policies import (
     permissions,
 )
 from .policies import is_overdue as case_overdue
+from .search_index import folded, folded_labels, narrow, narrow_messages
 from .tasks import FINAL, aware, is_overdue, manages, visible
 from .text import fold, folded_positions, matches
 
@@ -203,90 +205,101 @@ def build_router(app):
         wanted = set(types.split(",")) & set(TYPES) if types else set(TYPES)
         groups: dict[str, dict] = {}
 
-        def add(kind, found):
-            groups[kind] = {"total": len(found), "items": found[:limit]}
+        def add(kind, found, show):
+            # The count covers everything found; only what is returned is worth cutting a snippet for.
+            groups[kind] = {"total": len(found), "items": [show(value) for value in found[:limit]]}
+
+        # Spaces or bare accents say nothing to look for, and no stored text holds a NUL.
+        if not fold(needle).strip() or "\x00" in needle:
+            for kind in TYPES:
+                if kind in wanted:
+                    add(kind, [], None)
+            return {"query": q, "groups": groups, "total": 0}
 
         if "task" in wanted:
-            rows = db.scalars(select(m.Task).order_by(m.Task.updated_at.desc()))
+            rows = db.scalars(
+                select(m.Task)
+                .where(narrow(db, needle, folded(m.Task.title), folded(m.Task.description)))
+                .order_by(m.Task.updated_at.desc())
+            )
             add(
                 "task",
-                [
-                    {
-                        "type": "task",
-                        "id": t.id,
-                        "title": t.title,
-                        "snippet": snippet(t.description, needle),
-                        "status": t.status,
-                        "link": f"/tasks/{t.id}",
-                        "updated_at": t.updated_at,
-                    }
-                    for t in rows
-                    if hit(t.title, t.description) and visible(db, user, t)
-                ],
+                [t for t in rows if hit(t.title, t.description) and visible(db, user, t)],
+                lambda t: {
+                    "type": "task",
+                    "id": t.id,
+                    "title": t.title,
+                    "snippet": snippet(t.description, needle),
+                    "status": t.status,
+                    "link": f"/tasks/{t.id}",
+                    "updated_at": t.updated_at,
+                },
             )
         if "case" in wanted:
             code = needle.casefold().removeprefix("hs-").lstrip("0")
-            number = int(code) if code.isdigit() else None
-            rows = db.scalars(select(m.Case).where(case_filter(db, user)).order_by(m.Case.updated_at.desc()))
+            number = int(code) if code.isdecimal() and len(code) < 10 else None
+            found = narrow(db, needle, folded(m.Case.title))
+            if number is not None:
+                found = or_(found, m.Case.number == number)
+            rows = db.scalars(
+                select(m.Case).where(case_filter(db, user), found).order_by(m.Case.updated_at.desc())
+            )
             add(
                 "case",
-                [
-                    {
-                        "type": "case",
-                        "id": c.id,
-                        "title": c.title,
-                        "snippet": f"HS-{c.number:06d}",
-                        "status": c.status,
-                        "link": f"/cases/{c.id}",
-                        "updated_at": c.updated_at,
-                    }
-                    for c in rows
-                    if hit(c.title) or c.number == number
-                ],
+                [c for c in rows if hit(c.title) or c.number == number],
+                lambda c: {
+                    "type": "case",
+                    "id": c.id,
+                    "title": c.title,
+                    "snippet": f"HS-{c.number:06d}",
+                    "status": c.status,
+                    "link": f"/cases/{c.id}",
+                    "updated_at": c.updated_at,
+                },
             )
         if "file" in wanted:
             rows = db.scalars(
                 select(m.DriveFile)
-                .where(m.DriveFile.deleted_at.is_(None))
+                .where(
+                    m.DriveFile.deleted_at.is_(None),
+                    narrow(db, needle, folded(m.DriveFile.name), folded_labels(m.DriveFile.labels)),
+                )
                 .order_by(m.DriveFile.created_at.desc())
             )
-            found = []
-            for f in rows:
-                labels = " ".join(f.labels or [])
-                if not hit(f.name, labels):
-                    continue
+            add(
+                "file",
                 # Name and labels are metadata too: only files the user may read are counted.
-                if f.acl_state != "ready" or not file_access(db, user, f):
-                    continue
-                found.append(
-                    {
-                        "type": "file",
-                        "id": f.id,
-                        "title": f.name,
-                        "snippet": labels,
-                        "link": f"/drive?q={quote(f.name)}",
-                        "updated_at": f.created_at,
-                    }
-                )
-            add("file", found)
+                [
+                    f
+                    for f in rows
+                    if hit(f.name, " ".join(f.labels or [])) and f.acl_state == "ready" and file_access(db, user, f)
+                ],
+                lambda f: {
+                    "type": "file",
+                    "id": f.id,
+                    "title": f.name,
+                    "snippet": " ".join(f.labels or []),
+                    "link": f"/drive?q={quote(f.name)}",
+                    "updated_at": f.created_at,
+                },
+            )
         if "post" in wanted:
             rows = db.scalars(
-                select(m.Post).where(visibility_filter(db, user)).order_by(m.Post.created_at.desc())
+                select(m.Post)
+                .where(visibility_filter(db, user), narrow(db, needle, folded(m.Post.body)))
+                .order_by(m.Post.created_at.desc())
             )
             add(
                 "post",
-                [
-                    {
-                        "type": "post",
-                        "id": p.id,
-                        "title": getattr(db.get(m.User, p.author_id), "display_name", ""),
-                        "snippet": snippet(p.body, needle),
-                        "link": f"/feed?post={p.id}",
-                        "updated_at": p.created_at,
-                    }
-                    for p in rows
-                    if hit(p.body)
-                ],
+                [p for p in rows if hit(p.body)],
+                lambda p: {
+                    "type": "post",
+                    "id": p.id,
+                    "title": getattr(db.get(m.User, p.author_id), "display_name", ""),
+                    "snippet": snippet(p.body, needle),
+                    "link": f"/feed?post={p.id}",
+                    "updated_at": p.created_at,
+                },
             )
         if "message" in wanted:
             rows = db.execute(
@@ -301,24 +314,23 @@ def build_router(app):
                     m.ConversationMember.removed_at.is_(None),
                     m.Message.seq > m.ConversationMember.history_from_seq,
                     m.Message.deleted_at.is_(None),
+                    narrow_messages(db, needle, m.Message),
                 )
                 .order_by(m.Message.created_at.desc())
             ).all()
-            add(
-                "message",
-                [
-                    {
-                        "type": "message",
-                        "id": msg.id,
-                        "title": conv.title or getattr(db.get(m.User, msg.sender_id), "display_name", ""),
-                        "snippet": snippet(msg.body, needle),
-                        "link": f"/chat?c={conv.id}&seq={msg.seq}",
-                        "updated_at": msg.created_at,
-                    }
-                    for msg, conv in rows
-                    if hit(msg.body)
-                ],
-            )
+
+            def show_message(row):
+                msg, conv = row
+                return {
+                    "type": "message",
+                    "id": msg.id,
+                    "title": conv.title or getattr(db.get(m.User, msg.sender_id), "display_name", ""),
+                    "snippet": snippet(msg.body, needle),
+                    "link": f"/chat?c={conv.id}&seq={msg.seq}",
+                    "updated_at": msg.created_at,
+                }
+
+            add("message", [row for row in rows if hit(row[0].body)], show_message)
         return {"query": q, "groups": groups, "total": sum(g["total"] for g in groups.values())}
 
     def scoped_tasks(db, user, scope):

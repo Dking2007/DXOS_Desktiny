@@ -18,6 +18,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from . import search_index
+
 
 def uid() -> str:
     return str(uuid4())
@@ -988,3 +990,24 @@ class PluginDelivery(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+
+
+# What GET /search looks in: titles, names, labels and message text. Never the contents of files.
+SEARCH_INDEXES = (
+    search_index.declare(
+        "ix_tasks_search", Task.__table__,
+        title=search_index.folded(Task.title), description=search_index.folded(Task.description),
+    ),
+    search_index.declare("ix_cases_search", Case.__table__, title=search_index.folded(Case.title)),
+    search_index.declare(
+        "ix_drive_files_search", DriveFile.__table__, where=DriveFile.deleted_at.is_(None),
+        name=search_index.folded(DriveFile.name), labels=search_index.folded_labels(DriveFile.labels),
+    ),
+    search_index.declare(
+        "ix_posts_search", Post.__table__, where=Post.deleted_at.is_(None), body=search_index.folded(Post.body)
+    ),
+    search_index.declare(
+        "ix_messages_search", Message.__table__, where=Message.deleted_at.is_(None),
+        body=search_index.folded(Message.body),
+    ),
+)  # fmt: skip

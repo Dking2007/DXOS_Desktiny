@@ -37,6 +37,13 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ### Fixed
 - Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
   ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.
+- Từ khóa chỉ gồm khoảng trắng hay dấu thanh trả về rỗng, trước đây khớp mọi thứ người dùng được xem; từ khóa có ký tự
+  NUL không gây lỗi 500.
+
+### Changed
+- Tìm kiếm chung dùng chỉ mục trigram của PostgreSQL (`pg_trgm`, GIN) cho công việc, hồ sơ, tên và nhãn tài liệu, bài viết,
+  tin nhắn. API không đổi; quyền vẫn kiểm trên từng dòng. Migration `workspace_0029` chỉ thêm chỉ mục và hai hàm, lùi
+  được. Số đo, cách hoạt động, giới hạn: [docs/tim-kiem.md](docs/tim-kiem.md); lùi bản: `docs/operations.md`.
 
 ## [0.8.0] - 2026-11-30
 

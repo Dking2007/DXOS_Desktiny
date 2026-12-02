@@ -127,6 +127,7 @@ trong CI. Điểm cần chú ý:
 | CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Đã xử lý trên `main` | Nâng bản vá (17.12, 26.8.2, 8.1.12, 2.0.23, 1.4.7; Nginx 1.28.3, RustFS 1.0.7), chạy thật trên stack mới ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74), `docs/acceptance.md`); phát hành `v0.6.0` 29/11/2026 | Dking2007 | xong |
 | `npm audit`: 12 cảnh báo mức vừa, đều ở công cụ phát triển (eslint, vitest, vite, vue-tsc); gói chạy trong sản phẩm: 0 (`npm audit --omit=dev`, 29/11) | Thấp | Nâng công cụ phát triển sau khi nộp; không vào bản phân phối | Raphael-Fug | sau 06/12 |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
+| Tìm kiếm không đọc nội dung bên trong tệp (PDF, ảnh, Word, Excel), chỉ tên và nhãn; từ khóa 2 ký tự không dùng được chỉ mục | Thấp | Ghi rõ ở [docs/tim-kiem.md](docs/tim-kiem.md) | Mai1174 | đã ghi |
 
 ## 5. Đối chiếu yêu cầu đề thi
 

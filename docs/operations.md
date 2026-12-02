@@ -96,8 +96,21 @@ project** (`COMPOSE_PROJECT_NAME` hoặc mặc định `dx-workspace`) để dù
 này khi bản mới không khỏe. Chỉ khôi phục bản sao lưu khi bản mới đã sửa dữ liệu theo cách bản cũ không đọc được; CHANGELOG
 ghi rõ ở mục **Changed** khi có trường hợp đó.
 
+Bản cũ không biết migration của bản mới, nên job migrate của nó dừng với `Can't locate revision`. Nếu bản mới có thêm
+migration, lùi CSDL **trước khi** đổi mã về tag cũ. Với chỉ mục tìm kiếm (`workspace_0029`, chỉ xóa chỉ mục và hàm, không
+đụng dữ liệu):
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace run --rm workspace-migrate \
+  python -m alembic downgrade workspace_0028
+```
+
+`reconcile.py` chưa tự làm bước này khi quay về bản trước.
+
 **Thay đổi cần biết khi lên bản sau 0.7.0:**
 
+- Chỉ mục tìm kiếm (`workspace_0029`): job `workspace-migrate` tự bật `pg_trgm` và dựng chỉ mục; trong lúc dựng, ghi vào
+  từng bảng phải chờ. PostgreSQL ngoài Compose cần có sẵn phần mở rộng `pg_trgm` (gói contrib), không cần quyền superuser.
 - IT/OT: `OT_REQUIRE_SIGNATURE=true` trong Compose. Thiết bị thật phải có khóa: `python -m dx_core.ot keygen --out
   thiet-bi.pem` trên thiết bị, rồi quản trị kỹ thuật của ứng dụng `equipment` đăng ký khóa công khai bằng
   `PUT /core/v1/ot/devices/{mã}/key` (body `{"public_key": "<base64>"}`); thu hồi bằng `DELETE`. Muốn giữ cách cũ (không ký)

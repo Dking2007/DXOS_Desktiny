@@ -56,7 +56,7 @@ Chuẩn bị: `make up` (tự sinh `.env`, dựng stack, nạp dữ liệu mẫu
 | | Lớp ngữ nghĩa | — | Chưa |
 | ④ Dữ liệu phi cấu trúc | Lưu trữ đối tượng | RustFS (S3), bucket riêng tư | Hoàn thiện |
 | | Hồ sơ phục vụ phê duyệt | Hồ sơ Workspace giữ ảnh chụp dữ liệu và phiên bản tệp đúng lần trình | Hoàn thiện |
-| | Chỉ mục toàn văn | Tìm kiếm `/search` lọc trực tiếp trên dữ liệu; chưa có chỉ mục (Meilisearch…) | Minh họa |
+| | Chỉ mục toàn văn | Chỉ mục trigram (GIN, `pg_trgm`) của PostgreSQL cho `/search`, không phân biệt hoa thường và dấu; chưa tìm trong nội dung PDF, ảnh, Office ([tim-kiem.md](tim-kiem.md)) | Dùng được |
 | | Soạn thảo, trộn biểu mẫu | ONLYOFFICE (tùy chọn); biểu mẫu tự thiết kế | Dùng được |
 | ⑤ Quy trình, tự động hóa | Động cơ quy trình | Mục 1 | Dùng được |
 | | Tự động hóa | Luồng tự động của Workspace (sự kiện → điều kiện → hành động), mẫu luồng trong gói | Hoàn thiện |

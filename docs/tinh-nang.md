@@ -106,8 +106,9 @@ Tệp này mô tả từng tính năng của ứng dụng Workspace và Core, k�
   - Phạm vi hiện tại: chưa nén ảnh/tạo thumbnail, chưa tua video theo byte range, chưa có rich text hay kiểm duyệt
     trước khi đăng.
 - **Tìm kiếm chung** (`/search`, ô tìm ở header) trên công việc, hồ sơ, tài liệu, bài viết, tin nhắn; gõ không dấu
-  vẫn tìm thấy chữ có dấu ("bao cao" ra "Báo cáo"); lọc quyền trước khi đếm và cắt trang. Tìm trực tiếp trên bảng
-  (không có chỉ mục full-text riêng), phù hợp quy mô pilot. Tìm theo ý nghĩa là một tính năng AI riêng, cần dịch vụ
+  vẫn tìm thấy chữ có dấu ("bao cao" ra "Báo cáo"); lọc quyền trước khi đếm và cắt trang. PostgreSQL giữ chỉ mục
+  trigram cho phần chữ được tìm (migration `workspace_0029`); chi tiết, số đo và giới hạn ở
+  [tim-kiem.md](tim-kiem.md). **Nội dung bên trong tệp (PDF, ảnh, Word, Excel) không được tìm**, chỉ tên và nhãn tệp. Tìm theo ý nghĩa là một tính năng AI riêng, cần dịch vụ
   tạo vector (xem [ai-features.md](ai-features.md)).
 - **Báo cáo** (`/reports`): việc theo trạng thái, quá hạn, hoàn tất trễ, phân bổ theo người, hồ sơ theo trạng
   thái, số lần trả lại; mỗi chỉ số có định nghĩa và thời điểm tính.
