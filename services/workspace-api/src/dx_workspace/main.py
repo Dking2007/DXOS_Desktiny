@@ -3,6 +3,7 @@
 from dx_platform.auth import Auth
 from dx_platform.database import make_engine, session_dependency
 from dx_platform.errors import AppError, install_handlers
+from dx_platform.metrics import install_metrics
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -93,6 +94,7 @@ def create_app(settings=None, engine=None):
             ) from exc
         return {"status": "ready", "service": "workspace"}
 
+    install_metrics(app, settings.metrics_enabled, ready)
     return app
 
 

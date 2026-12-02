@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -171,6 +172,48 @@ class DeploymentContractTests(unittest.TestCase):
         self.assertIn("core-admin", self.services)  # Workspace keeps the technical console
         gateway = (ROOT / "infra/gateway/nginx.conf").read_text(encoding="utf-8")
         self.assertEqual(gateway.count("error_page 502 = @no_app;"), 2)
+
+    def compose(self, *profiles):
+        flags = [flag for profile in profiles for flag in ("--profile", profile)]
+        command = ["docker", "compose", "--env-file", str(self.env_file), "-f", str(ROOT / "infra/compose/compose.yaml")]
+        done = subprocess.run([*command, *flags, "config", "--format", "json"], check=True, capture_output=True, text=True)
+        return json.loads(done.stdout)["services"]
+
+    def test_monitoring_is_opt_in_and_stays_on_this_machine(self):
+        for profiles in (["core"], ["workspace"], ["workspace", "office", "ot", "security"]):
+            services = self.compose(*profiles)
+            self.assertFalse({"prometheus", "grafana"} & set(services))
+            self.assertFalse(CoreSettings(_env_file=None, metrics_enabled=services["core-api"]["environment"]["METRICS_ENABLED"]).metrics_enabled)
+        services = self.compose("workspace", "observability")
+        for name in ("prometheus", "grafana"):
+            self.assertEqual([port["host_ip"] for port in services[name]["ports"]], ["127.0.0.1"])
+            self.assertNotIn("latest", services[name]["image"])
+        for name in ("core-api", "workspace-api"):
+            self.assertFalse(services[name].get("ports"))
+        # Grafana can read Prometheus and nothing else of the platform.
+        self.assertEqual(list(services["grafana"]["networks"]), ["observability"])
+        gateway = (ROOT / "infra/gateway/nginx.conf").read_text(encoding="utf-8")
+        self.assertIn("location = /metrics { return 404; }", gateway)
+        self.assertNotRegex(gateway, "prometheus|grafana|9090|3000")
+
+    def test_grafana_has_no_default_password_and_calls_nobody(self):
+        grafana = self.compose("observability")["grafana"]
+        self.assertGreater(len(grafana["environment"]["GF_SECURITY_ADMIN_PASSWORD"]), 30)
+        self.assertIn('if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]', grafana["entrypoint"][-1])
+        off = ("GF_ANALYTICS_REPORTING_ENABLED", "GF_ANALYTICS_CHECK_FOR_UPDATES", "GF_AUTH_ANONYMOUS_ENABLED")
+        self.assertEqual({grafana["environment"][name] for name in off}, {"false"})
+        example = (ROOT / ".env.example").read_text(encoding="utf-8")
+        self.assertRegex(example, r"(?m)^GRAFANA_ADMIN_PASSWORD=$")
+
+    def test_the_dashboard_asks_for_metrics_that_exist(self):
+        board = json.loads((ROOT / "infra/observability/grafana/dashboards/desktiny.json").read_text(encoding="utf-8"))
+        queries = " ".join(target["expr"] for panel in board["panels"] for target in panel["targets"])
+        self.assertEqual(
+            set(re.findall(r"dx_\w+", queries)),
+            {"dx_ready", "dx_http_requests_total", "dx_http_request_duration_seconds_bucket"},
+        )
+        source = (ROOT / "infra/observability/grafana/provisioning/datasources/prometheus.yaml").read_text(encoding="utf-8")
+        self.assertIn(f"uid: {board['panels'][0]['datasource']['uid']}", source)
 
 
 if __name__ == "__main__":

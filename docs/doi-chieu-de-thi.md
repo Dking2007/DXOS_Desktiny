@@ -64,7 +64,7 @@ Chuẩn bị: `make up` (tự sinh `.env`, dựng stack, nạp dữ liệu mẫu
 | ⑥ Vận hành, kiểm toán | Kiểm toán bất biến | Chuỗi băm SHA-256, trigger chỉ cho ghi thêm, đầu chuỗi neo ra hồ dữ liệu ghi một lần (S3 Object Lock, nguyên lý iv) | Hoàn thiện |
 | | GitOps | `scripts/reconcile.py --require-signed`, `infra/systemd/desktiny-reconcile.timer` (nguyên lý iv); CI gây sự cố rồi kiểm tự phục hồi ở mỗi lần đẩy mã | Dùng được |
 | | Sao lưu, khôi phục | `scripts/backup.py`, `restore.py`, có diễn tập ([acceptance.md](acceptance.md)) | Hoàn thiện |
-| | Giám sát, streaming | Health check từng container; chưa Prometheus/Grafana, outbox chưa giao ra ngoài | Chưa |
+| | Giám sát, streaming | Health check từng container; Prometheus và Grafana tùy chọn (`make up-observability`, [giam-sat.md](giam-sat.md)): số yêu cầu, thời gian trả lời, trạng thái Core và Workspace. Chưa đo worker, CSDL; outbox chưa giao ra ngoài | Minh họa |
 | ⑦ Truyền thông | Đa kênh | Thông báo trong ứng dụng, e-mail SMTP, nhắn tin | Dùng được |
 | | Websocket | Giao diện hỏi lại theo chu kỳ | Chưa |
 | | Hàng đợi chống chối bỏ | Sự kiện plugin ký HMAC, hàng chờ gửi lại; outbox của Core có trong CSDL | Minh họa |
@@ -108,7 +108,7 @@ Cột “Bằng chứng” ghi chỗ kiểm được.
 - Hồ dữ liệu là tệp Parquet và manifest, chưa có định dạng bảng hay công cụ truy vấn phân tán.
 - IT/OT dùng thiết bị giả lập và một giao thức (MQTT).
 - Chưa mTLS giữa các dịch vụ, chưa két mật mã riêng, chưa PKI.
-- Chưa giám sát tập trung (Prometheus, Grafana), chưa websocket.
+- Giám sát (Prometheus, Grafana) mới đo API của Core và Workspace, chưa đo worker, cơ sở dữ liệu, chưa cảnh báo; chưa websocket.
 - GitOps ở mức một máy; chưa đo tải nhiều người dùng đồng thời.
 - Workflow là bộ nút cố định, chưa nhập xuất BPMN.
 

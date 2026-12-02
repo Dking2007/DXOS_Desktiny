@@ -34,6 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- Giám sát tùy chọn: `make up-observability` bật số đo `/metrics` của Core và Workspace (số yêu cầu, thời gian trả lời, trạng
+  thái sẵn sàng), Prometheus và Grafana kèm bảng dựng sẵn. Mặc định tắt, chỉ mở trên `127.0.0.1`, gateway không có đường tới.
+  Biến mới: `METRICS_ENABLED`, `GRAFANA_ADMIN_PASSWORD`, `PROMETHEUS_PORT`, `GRAFANA_PORT` ([docs/giam-sat.md](docs/giam-sat.md)).
+
 ### Fixed
 - Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
   ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.

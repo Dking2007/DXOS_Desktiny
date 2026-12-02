@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     onlyoffice_internal_url: str = "http://onlyoffice"
     onlyoffice_jwt_secret: str = ""
     onlyoffice_enabled: bool = False
+    metrics_enabled: bool = False  # GET /metrics for Prometheus, on the service port only (the gateway has no route)
     workflow_max_steps: int = Field(default=100, ge=1, le=1000)
 
     @model_validator(mode="after")

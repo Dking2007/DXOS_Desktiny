@@ -85,7 +85,7 @@ Each organisation's specific business lives in **interface packs** and **plugins
 | Tier 1: headless Core (API `/core/v1/` only) | `core-api`, `core-worker`, Keycloak, Nginx gateway, PostgreSQL, RustFS | Principal/ACL, schema/record, versioned files, workflow, audit log |
 | Tier 2: user-facing applications | Workspace (`workspace-api`, `workspace-worker`, Vue web) | Organisation, tasks, cases, approvals, documents, messaging, plugins, optional AI |
 | Tier 2: technical admin tool | Core admin (`apps/core-admin`, `/console/`) | Only a client of the Core API, holds no Core logic |
-| Optional integrations | ONLYOFFICE Docs, ClamAV | Separate services, off by default |
+| Optional integrations | ONLYOFFICE Docs, ClamAV, Prometheus, Grafana | Separate services, off by default |
 
 | H-P-D-I space of the brief | In Desktiny |
 |---|---|
@@ -404,7 +404,8 @@ or later; the sensor-to-incident flow and the intake register linking dossiers n
 ## Four technical principles
 
 Each principle of the brief has a working implementation in Core and a demo command that prints every step it
-checked. Run them after `make up`; `make up-ot` adds the MQTT broker, `make up-secure` adds ClamAV.
+checked. Run them after `make up`; `make up-ot` adds the MQTT broker, `make up-secure` adds ClamAV. Optional
+monitoring: `make up-observability` ([docs/giam-sat.md](docs/giam-sat.md)).
 
 | Principle | Command | What Desktiny does | Not yet |
 |---|---|---|---|
@@ -443,6 +444,8 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Documents | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Office file editing | optional, off by default, separate service |
 | Documents | pypdf | 6.20.1 | BSD-3-Clause | PDF text extraction | pip library |
 | Security | ClamAV | 1.4.7 | GPL-2.0-only | Malware scan of uploads | optional, off by default, separate service |
+| Monitoring | Prometheus | 3.16.0 | Apache-2.0 | Collects API metrics | optional, off by default, separate service |
+| Monitoring | Grafana | 13.3.2 | AGPL-3.0-only | Metrics dashboard | optional, off by default, separate service |
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
 | Extension | desktiny-plugin (this project) | 0.4.0 | Apache-2.0 | SDK and CLI to check, package and sign plugins and packs | package in this repo |
@@ -451,7 +454,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
 
 Every component uses an OSI-approved licence; no third-party code is copied into the repository. Copyleft components
-are isolated: ONLYOFFICE (AGPL-3.0) and ClamAV (GPL-2.0) run in their own containers, off by default, and talk only
+are isolated: ONLYOFFICE, Grafana (AGPL-3.0) and ClamAV (GPL-2.0) run in their own containers, off by default, and talk only
 over HTTP/JWT and a TCP socket; psycopg (LGPL-3.0) is used as a dynamically linked library, unmodified. Full list
 (63 Python packages, 67 npm packages shipped in the product, 243 npm packages for build and test only):
 [THIRD_PARTY.md](THIRD_PARTY.md), [NOTICE](NOTICE).
@@ -731,7 +734,7 @@ Code written by the project is released under the **Apache License 2.0** (SPDX: 
 
 - **Why Apache-2.0:** a permissive OSI licence with an explicit patent grant, compatible with every library the
   project uses (MIT/BSD/Apache/MPL/PSF/OFL; psycopg LGPL-3.0 used as a dynamically linked library, unmodified).
-  Optional copyleft services (ONLYOFFICE AGPL-3.0, ClamAV GPL-2.0) run separately and are not linked into the code.
+  Optional copyleft services (ONLYOFFICE, Grafana AGPL-3.0, ClamAV GPL-2.0) run separately and are not linked into the code.
 - Full texts: [LICENSE](LICENSE) and [LICENSES/](LICENSES/) following the [REUSE](https://reuse.software/) standard.
   Every code file carries an `SPDX-License-Identifier` header; files that cannot carry one are declared in
   [REUSE.toml](REUSE.toml). The code of conduct is CC-BY-4.0, as is the original Contributor Covenant. Checked with

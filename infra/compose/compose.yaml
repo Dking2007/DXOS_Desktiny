@@ -45,6 +45,7 @@ x-api-env: &api-env
   ASSISTANT_ALLOWED_HOSTS: ${ASSISTANT_ALLOWED_HOSTS:-}
   BROKER_URL: redis://broker:6379/0
   COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  METRICS_ENABLED: ${METRICS_ENABLED:-false}
 
 # IT/OT: limits above which a device twin turns to alert, and the Core workflow opened for it.
 x-ot-env: &ot-env
@@ -473,8 +474,81 @@ services:
       start_period: 180s
     networks: [dx]
 
+  # `make up-observability`. Both answer on this machine only; the gateway has no route to them.
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.16.0
+    profiles: [observability]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=1GB
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: [CMD, wget, -q, --spider, "http://localhost:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [dx, observability]
+
+  grafana:
+    <<: *hardened
+    image: grafana/grafana:13.3.2
+    profiles: [observability]
+    restart: unless-stopped
+    # Without a password Grafana would start as admin/admin.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]; then
+          echo "GRAFANA_ADMIN_PASSWORD trong .env đang trống: chạy make up-observability hoặc tự đặt." >&2
+          exit 1
+        fi
+        exec /run.sh
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED: "true"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/desktiny/dashboards/desktiny.json
+      GF_LOG_MODE: console
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ../observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ../observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ../observability/grafana/dashboards:/etc/desktiny/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: [CMD, wget, -q, --spider, "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks: [observability]  # reaches Prometheus, not the databases
+
 networks:
   dx:
+    driver: bridge
+  observability:
     driver: bridge
 
 volumes:
@@ -486,3 +560,5 @@ volumes:
   office-logs:
   office-lib:
   clamav-db:
+  prometheus-data:
+  grafana-data:

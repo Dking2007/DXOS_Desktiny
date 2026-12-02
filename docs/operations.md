@@ -33,6 +33,11 @@ trị mẫu `REPLACE_WITH…` hay quá ngắn, `https` mà cookie chưa `Secure`
 job migrate, Core và Workspace qua cổng, realm Keycloak, ClamAV). Mỗi dòng ĐẠT / CẢNH BÁO / LỖI kèm cách sửa; chỉ đọc,
 không in giá trị bí mật nào. Stack chạy với project khác: `python3 scripts/doctor.py --project <tên>`.
 
+## Giám sát
+
+`make up-observability` thêm Prometheus và Grafana trên `127.0.0.1` (mặc định tắt), `make down-observability` để tắt; xem
+[giam-sat.md](giam-sat.md).
+
 ## Readiness và lỗi phổ biến
 
 - Docker báo `dockerDesktopLinuxEngine` không tồn tại: bật Docker Desktop, chờ engine

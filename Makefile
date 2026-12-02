@@ -13,7 +13,7 @@ BASE_URL ?= http://localhost:8080
 VERSION  ?= $(shell $(PYTHON) -c "import re,sys;print(re.search(r'version = \"(.+?)\"',open('packages/platform-kit/pyproject.toml').read()).group(1))")
 COMPOSE  := docker compose --env-file .env -f infra/compose/compose.yaml
 
-.PHONY: help venv deps build test lint check install dist up up-ot up-secure down seed reuse licenses third-party clean \
+.PHONY: help venv deps build test lint check install dist up up-ot up-secure up-observability down-observability down seed reuse licenses third-party clean \
         demo demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace demo-bench reconcile doctor
 
 help:
@@ -27,6 +27,7 @@ help:
 	@echo "up/down     chạy/dừng toàn bộ nền tảng bằng Docker Compose (tự bootstrap .env)"
 	@echo "up-ot       thêm broker MQTT và cầu MQTT (bản sao số thiết bị)"
 	@echo "up-secure   thêm ClamAV, quét mọi tệp tải lên"
+	@echo "up-observability    thêm Prometheus và Grafana trên 127.0.0.1 (docs/giam-sat.md); down-observability để tắt"
 	@echo "demo-lake   (i) đẩy lịch sử ra hồ dữ liệu Parquet, đọc bằng DuckDB"
 	@echo "demo-ot     (ii) số đo MQTT → bản sao số → quy trình sự cố"
 	@echo "demo-lineage (iii) phả hệ và kiểm chất lượng dữ liệu"
@@ -96,8 +97,18 @@ up-ot: up
 up-secure: up
 	CLAMAV_HOST=clamav $(COMPOSE) --profile workspace --profile security up --build -d
 
+# .env tạo trước khi có Grafana chưa có mật khẩu quản trị: thêm một mật khẩu ngẫu nhiên, không in ra.
+up-observability: up
+	@grep -q '^GRAFANA_ADMIN_PASSWORD=.' .env || $(PYTHON) -c "import secrets; print('\nGRAFANA_ADMIN_PASSWORD=' + secrets.token_urlsafe(36))" >> .env
+	METRICS_ENABLED=true $(COMPOSE) --profile workspace --profile observability up -d
+	@echo "Grafana: http://$$($(COMPOSE) --profile observability port grafana 3000) (tài khoản admin, mật khẩu: GRAFANA_ADMIN_PASSWORD trong .env)"
+
+down-observability:
+	$(COMPOSE) --profile observability rm --stop --force prometheus grafana
+	METRICS_ENABLED=false $(COMPOSE) --profile workspace up -d
+
 down:
-	$(COMPOSE) --profile workspace --profile office --profile core --profile console --profile ot --profile security down
+	$(COMPOSE) --profile workspace --profile office --profile core --profile console --profile ot --profile security --profile observability down
 
 # Bốn nguyên lý kỹ thuật của đề, mỗi lệnh một nguyên lý, chạy trên stack đang chạy (make up / up-ot / up-secure).
 demo-lake demo-ot demo-lineage demo-audit demo-clamav demo-trace demo-bench:

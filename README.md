@@ -83,7 +83,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | Tầng 1: Core headless (chỉ API `/core/v1/`) | `core-api`, `core-worker`, Keycloak, cổng Nginx, PostgreSQL, RustFS | Principal/ACL, schema/record, tệp có phiên bản, workflow, nhật ký kiểm toán |
 | Tầng 2: ứng dụng có giao diện | Workspace (`workspace-api`, `workspace-worker`, web Vue) | Tổ chức, việc, hồ sơ, phê duyệt, kho tài liệu, nhắn tin, plugin, AI tùy chọn |
 | Tầng 2: công cụ quản trị kỹ thuật | Core admin (`apps/core-admin`, `/console/`) | Chỉ là client của Core API, không chứa logic Core |
-| Tích hợp tùy chọn | ONLYOFFICE Docs, ClamAV | Dịch vụ chạy riêng, mặc định tắt |
+| Tích hợp tùy chọn | ONLYOFFICE Docs, ClamAV, Prometheus, Grafana | Dịch vụ chạy riêng, mặc định tắt |
 
 | Không gian H-P-D-I của đề | Trong Desktiny |
 |---|---|
@@ -395,7 +395,8 @@ Pack cần Desktiny **0.4.0** trở lên; luồng cảm biến tạo hồ sơ s�
 ## Bốn nguyên lý kỹ thuật
 
 Mỗi nguyên lý của đề có một bản chạy thật trong Core và một lệnh demo in từng bước đã kiểm. Chạy sau `make up`;
-`make up-ot` thêm broker MQTT, `make up-secure` thêm ClamAV.
+`make up-ot` thêm broker MQTT, `make up-secure` thêm ClamAV. Giám sát tùy chọn: `make up-observability`
+([docs/giam-sat.md](docs/giam-sat.md)).
 
 | Nguyên lý | Lệnh | Desktiny làm gì | Còn thiếu |
 |---|---|---|---|
@@ -434,6 +435,8 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Tài liệu | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Sửa tệp Office | tùy chọn, mặc định tắt, dịch vụ riêng |
 | Tài liệu | pypdf | 6.20.1 | BSD-3-Clause | Đọc chữ trong PDF | thư viện pip |
 | An ninh | ClamAV | 1.4.7 | GPL-2.0-only | Quét mã độc tệp tải lên | tùy chọn, mặc định tắt, dịch vụ riêng |
+| Giám sát | Prometheus | 3.16.0 | Apache-2.0 | Thu số đo API | tùy chọn, mặc định tắt, dịch vụ riêng |
+| Giám sát | Grafana | 13.3.2 | AGPL-3.0-only | Bảng số đo | tùy chọn, mặc định tắt, dịch vụ riêng |
 | An ninh | dx-piivn (của dự án) | 0.1.0 | Apache-2.0 | Phát hiện, che dữ liệu cá nhân trong tệp | gói trong kho |
 | Trí tuệ | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Gọi dịch vụ AI do quản trị khai | thư viện pip, tính năng mặc định tắt |
 | Mở rộng | desktiny-plugin (của dự án) | 0.4.0 | Apache-2.0 | SDK và CLI kiểm, đóng gói, ký plugin và gói | gói trong kho |
@@ -442,7 +445,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Công cụ (không đi vào sản phẩm) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Test, lint Python | thư viện pip |
 
 Mọi thành phần dùng giấy phép được OSI phê duyệt; không có mã bên thứ ba nào được chép vào kho. Thành phần copyleft
-được cô lập: ONLYOFFICE (AGPL-3.0) và ClamAV (GPL-2.0) chạy container riêng, mặc định tắt, chỉ nói chuyện qua
+được cô lập: ONLYOFFICE, Grafana (AGPL-3.0) và ClamAV (GPL-2.0) chạy container riêng, mặc định tắt, chỉ nói chuyện qua
 HTTP/JWT và socket TCP; psycopg (LGPL-3.0) dùng như thư viện liên kết động, không sửa. Danh sách đầy đủ (63 gói
 Python, 67 gói npm chạy trong sản phẩm, 243 gói npm chỉ để build và test): [THIRD_PARTY.md](THIRD_PARTY.md),
 [NOTICE](NOTICE).
@@ -716,7 +719,7 @@ Mã nguồn do dự án tự viết phát hành theo **Apache License 2.0** (SPD
 
 - **Vì sao chọn Apache-2.0:** giấy phép OSI rộng rãi, có điều khoản cấp quyền bằng sáng chế, tương thích với toàn bộ
   thư viện dùng trong dự án (MIT/BSD/Apache/MPL/PSF/OFL; psycopg LGPL-3.0 dùng như thư viện liên kết động, không
-  sửa). Dịch vụ copyleft tùy chọn (ONLYOFFICE AGPL-3.0, ClamAV GPL-2.0) chạy riêng, không liên kết vào mã.
+  sửa). Dịch vụ copyleft tùy chọn (ONLYOFFICE, Grafana AGPL-3.0, ClamAV GPL-2.0) chạy riêng, không liên kết vào mã.
 - Toàn văn: [LICENSE](LICENSE) và [LICENSES/](LICENSES/) theo chuẩn [REUSE](https://reuse.software/). Mỗi tệp mã
   mang header `SPDX-License-Identifier`; tệp không ghi được header khai báo trong [REUSE.toml](REUSE.toml). Bộ quy tắc
   ứng xử dùng CC-BY-4.0 theo bản gốc Contributor Covenant. Kiểm bằng `reuse lint`.

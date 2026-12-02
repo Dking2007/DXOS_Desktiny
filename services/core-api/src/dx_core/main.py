@@ -11,6 +11,7 @@ from dx_platform.auth import Actor, Auth
 from dx_platform.config import Settings
 from dx_platform.database import make_engine, session_dependency, uid, utcnow
 from dx_platform.errors import AppError, install_handlers
+from dx_platform.metrics import install_metrics
 from dx_platform.security import random_token, token_hash
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -238,6 +239,12 @@ def create_app(settings: Settings | None = None, engine=None):
         except Exception as exc:
             raise AppError(503, "not_ready", "Database hoặc storage chưa sẵn sàng.") from exc
         return {"status": "ready"}
+
+    def check_ready():
+        with Session(engine) as db:
+            ready(db)
+
+    install_metrics(app, settings.metrics_enabled, check_ready)
 
     @router.get("/me")
     @router.get("/principals/me")

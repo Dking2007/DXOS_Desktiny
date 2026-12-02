@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+#
+# Prometheus của profile `observability`: chỉ đọc /metrics trong mạng Compose, không gửi đi đâu (không remote_write).
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  - job_name: core
+    static_configs:
+      - targets: [core-api:8001]
+  - job_name: workspace
+    static_configs:
+      - targets: [workspace-api:8002]

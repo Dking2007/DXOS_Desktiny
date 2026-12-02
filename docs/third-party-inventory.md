@@ -22,6 +22,8 @@ pháp lý hoặc xác nhận đã hoàn tất license/security audit**.
 | RustFS | 1.0.7 | S3-compatible object storage | [Apache-2.0](https://github.com/rustfs/rustfs#license) | S3 API compatibility, image provenance |
 | Nginx | 1.28.3-alpine | Gateway/static host | [BSD-like](https://nginx.org/LICENSE) | OS dependencies and notices |
 | Alpine | 3.21.3 | One-shot realm file permissions helper | [Alpine package licenses](https://www.alpinelinux.org/about/) | Package inventory |
+| Prometheus | v3.16.0 | Optional monitoring (profile `observability`) | [Apache-2.0](https://github.com/prometheus/prometheus/blob/main/LICENSE) | Exact image digest |
+| Grafana | 13.3.2 | Optional dashboards (profile `observability`), unmodified image | [AGPL-3.0](https://github.com/grafana/grafana/blob/main/LICENSE) | Edition, logo/legal notices |
 | ONLYOFFICE Docs | documentserver:10.0.0.1 | Optional separate Document Server | [License FAQ](https://www.onlyoffice.com/license-faq), [source license](https://github.com/ONLYOFFICE/DocumentServer/blob/master/LICENSE) | Community AGPL-3.0, logo/legal notices, edition/concurrency, fonts |
 
 Tags are pinned, not immutable digests. Before shipping, resolve and record image

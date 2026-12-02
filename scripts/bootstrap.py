@@ -129,6 +129,7 @@ def create_files(base_url: str, scheme: str = "http") -> list[Path]:
         "S3_SECRET_KEY": secret(),
         "ONLYOFFICE_JWT_SECRET": secret(),
         "ONLYOFFICE_ENABLED": "false",
+        "GRAFANA_ADMIN_PASSWORD": secret(),
         # A named deployment terminates TLS at its reverse proxy, so the session cookie
         # must be marked Secure or the browser drops it over HTTPS. Compose still needs
         # ${COOKIE_SECURE:-false} for this to reach the containers.

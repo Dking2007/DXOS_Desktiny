@@ -165,6 +165,11 @@ Cần khoảng 1–1.5 GB RAM và vài phút tải chữ ký lần đầu. Đặ
 `.env`, rồi thêm `--profile security` vào lệnh `up -d`. Từ lúc đó mọi upload bị từ chối
 nếu ClamAV không trả lời; chi tiết ở [security.md](security.md).
 
+### A5c. Bật giám sát Prometheus và Grafana (tùy chọn)
+
+`make up-observability`, rồi mở `http://127.0.0.1:3000` (tài khoản `admin`, mật khẩu `GRAFANA_ADMIN_PASSWORD` trong `.env`).
+Cổng, số đo, cách tắt, giới hạn: [giam-sat.md](giam-sat.md).
+
 ### A6. Chỉ chạy Core độc lập
 
 ```bash

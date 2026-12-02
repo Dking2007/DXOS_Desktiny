@@ -118,6 +118,12 @@ Bản phát hành có SBOM (CycloneDX, SPDX), chữ ký Sigstore của `SHA256SU
 `reconcile.py --require-signed` chỉ triển khai commit có chữ ký. `tests/acceptance/vuot-rao.mjs` thử 15 cách tấn công
 trên stack thật ở mỗi lần đẩy mã.
 
+## Số đo giám sát
+
+`/metrics` mặc định không tồn tại; khi bật (`METRICS_ENABLED=true`) chỉ đọc được trong mạng Compose, gateway trả 404. Nhãn chỉ có
+method, mẫu đường và mã trạng thái. Prometheus và Grafana chỉ mở trên `127.0.0.1`; Grafana không có mật khẩu mặc định
+([giam-sat.md](giam-sat.md)).
+
 ## Quét mã độc (ClamAV)
 
 Tùy chọn, mặc định TẮT. Bật bằng profile `security` (chạy `clamav/clamav`, container riêng)
