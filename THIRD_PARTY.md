@@ -25,8 +25,8 @@ mọi thư viện lấy qua trình quản lý gói (npm, pip) và mọi dịch v
 | Node.js (build image) | 22.17.1-alpine | MIT | <https://github.com/nodejs/node> | chỉ dùng khi build frontend |
 | Alpine Linux | 3.21.3 | MIT (+ gói riêng) | <https://www.alpinelinux.org/> | helper một lần cấp quyền tệp realm |
 
-Đã loại/không dùng các thành phần không thuộc OSI: Redis ≥ 7.4 (→ Valkey), MinIO (AGPL, → RustFS),
-MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. Workflow do Core tự cài đặt.
+Đã loại/không dùng các thành phần không thuộc OSI: Redis ≥ 7.4 (→ Valkey),
+MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (AGPL-3.0, thuộc OSI) thay bằng RustFS vì không còn phát hành image công khai. Workflow do Core tự cài đặt.
 
 ### Ghi chú giấy phép đáng chú ý
 

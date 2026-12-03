@@ -81,10 +81,15 @@ jobs:
         run: node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md
       - name: Giấy phép Python khớp khai báo
         run: |
-          pip install -c requirements.lock -r requirements.lock pip-licenses==5.5.5
-          pip-licenses --format=markdown --with-urls > /tmp/py-licenses.md
-          grep -Eiq 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md && grep -Ei 'GPL|SSPL|BUSL|Elastic' /tmp/py-licenses.md || true
-          cat /tmp/py-licenses.md
+          # venv riêng: chỉ xét thư viện trong requirements.lock, không lẫn công cụ của CI (reuse, python-debian là GPL).
+          python -m venv /tmp/lock && /tmp/lock/bin/pip install -q -r requirements.lock
+          pip install -q pip-licenses==5.5.5
+          pip-licenses --python=/tmp/lock/bin/python --format=markdown --with-urls
+          # psycopg (LGPL-3.0) đã khai trong THIRD_PARTY.md; gói copyleft khác hay không rõ giấy phép thì phải duyệt trước.
+          pip-licenses --python=/tmp/lock/bin/python --format=csv > /tmp/py-licenses.csv
+          grep -q '^"psycopg",' /tmp/py-licenses.csv
+          new="$(grep -Ei 'GPL|General Public License|SSPL|BUSL|Elastic|UNKNOWN' /tmp/py-licenses.csv | grep -v '^"psycopg",' || true)"
+          if [ -n "$new" ]; then echo "::error::Giấy phép chưa duyệt: $new"; exit 1; fi
       - name: Core không mang từ ngữ nghiệp vụ của Workspace
         run: python scripts/check_core_vocabulary.py
       - name: Không lộ khóa hay mật khẩu trong mã (gitleaks)
@@ -137,7 +142,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci && npx playwright install --with-deps chromium
-      - name: Bốn nguyên lý, truy ngược chỉ số, luồng hồ sơ qua trình duyệt, ClamAV, tự phục hồi
+      - name: Bốn nguyên lý, truy ngược chỉ số, luồng hồ sơ qua trình duyệt, ClamAV, tự phục hồi, đổi gói
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/chay_that.sh
