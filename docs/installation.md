@@ -289,7 +289,7 @@ deployment cần xóa.
 
 Trạng thái 03/12/2026. Đã có bằng chứng: dựng từ gói nguồn phát hành và chạy Core một mình (job CI `core`, mỗi lần
 đẩy mã); stack đầy đủ với luồng hồ sơ qua trình duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi và sao lưu →
-khôi phục vào project tạm (`scripts/chay_that.sh`, job CI `stack`); nghiệm thu trên mã của cặp nộp v0.8.2 +
-Pack v1.1.4 và từ tệp phát hành của cặp liền trước v0.8.1 + v1.1.4 ([nghiem-thu.md](nghiem-thu.md)); diễn tập sao lưu và khôi phục có đăng nhập ([operations.md](operations.md)).
+khôi phục vào project tạm (`scripts/chay_that.sh`, job CI `stack`); nghiệm thu từ tệp phát hành của cặp nộp v0.8.2 +
+Pack v1.1.4 và của cặp liền trước v0.8.1 + v1.1.4 ([nghiem-thu.md](nghiem-thu.md)); diễn tập sao lưu và khôi phục có đăng nhập ([operations.md](operations.md)).
 **Vẫn chưa có bằng chứng**: cài trên máy sạch do người ngoài nhóm (#96), chạy trọn bộ trên Windows, ONLYOFFICE cộng tác
 hai người với Document Server thật, outbox fault injection. Chi tiết: [acceptance.md](acceptance.md).

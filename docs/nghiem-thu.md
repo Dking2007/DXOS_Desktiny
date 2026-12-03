@@ -1,7 +1,32 @@
 # Biên bản nghiệm thu
 
-Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.2 + Expansion Pack v1.1.4; 0.8.2 chỉ khác 0.8.1 ở một lỗi hiển thị thứ tự bước duyệt ([CHANGELOG](../CHANGELOG.md)). Lượt trên tệp
-phát hành v0.8.2 ghi ở bản `main` của trang này sau khi gắn tag; lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v0.8.2 + Expansion Pack v1.1.4; lượt cũ giữ nguyên để đối chiếu.
+
+## Lượt 03/12/2026, 15:11 UTC: Core v0.8.2 + Expansion Pack v1.1.4, cả hai từ tệp phát hành
+
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.2/tom-tat.txt)). Cách làm như lượt v0.8.1 ngay dưới: tệp tải từ trang Release, thư mục mới, cơ sở dữ liệu trống,
+`scripts/chay_that.sh` và `scripts/thu_doi_goi.sh` của chính bản đó, cùng máy, do thành viên nhóm chạy (chưa phải người ngoài nhóm, #96). 0.8.2 chỉ
+khác 0.8.1 ở một lỗi hiển thị thứ tự bước duyệt; kịch bản nay kiểm cả thứ tự đó.
+
+| | |
+|---|---|
+| Core | tag `v0.8.2`, commit `c270bb3f05a979c3376c3d5971ec81f22a3438f1`, [Release](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.2) |
+| Tệp Core | `dxos-0.8.2.tar.gz`, SHA-256 `00911acc13dd8bd55cf39948a8dcca7796bfe14dd0241f029574fd7ebd3b8aba`: khớp `SHA256SUMS`; chữ ký Sigstore hợp lệ (`cosign verify-blob`: Verified OK); GitHub có chứng nhận nguồn gốc cho đúng mã băm này; nội dung giống hệt `git archive v0.8.2` |
+| Expansion Pack | tag `v1.1.4`, commit `6107d55c19abb2ed67936cc4a36d00e0ab5b5ab3`; tệp có SHA-256 `6bea935719ff9de250ceb81d47af3f2eae64419f593310edbae56827500a3710` |
+
+| Mục | Kết quả |
+|---|---|
+| Bốn nguyên lý, truy ngược chỉ số, số đo | 7/7 lệnh `demo-*` |
+| Luồng hồ sơ qua trình duyệt, cài gói và plugin | 14/14 bước |
+| ClamAV: sạch, EICAR, dịch vụ quét dừng, bật lại | 201, 422, 503, 201 |
+| Thử vượt rào | 15/15 kịch bản bị chặn |
+| Khả năng truy cập WCAG 2.1 A/AA | 22 màn hình, 0 lỗi nghiêm trọng hoặc cao |
+| Tự phục hồi | Khỏe lại sau 23 giây |
+| Sao lưu, khôi phục vào project tạm | 13 bảng (294 dòng) và 16 tệp khớp |
+| Đổi gói Một cửa → Nhân sự → Một cửa, mỗi lần một hồ sơ trọn vòng | 14/14 bước mỗi chiều; 14 container giữ nguyên ID, image, lúc khởi động ([log](nghiem-thu/v0.8.2/doi-goi.txt), [ảnh](nghiem-thu/v0.8.2/goi-nhan-su-duyet-xong.png)) |
+| `demo-bench` | Nằm trong khoảng của v0.8.1 bên dưới: 1.227 ms và 37 ms; 119 ms và 10 ms |
+
+---
 
 ## Lượt 03/12/2026: Core v0.8.1 + Expansion Pack v1.1.4, cả hai từ tệp phát hành
 
