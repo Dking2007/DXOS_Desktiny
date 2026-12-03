@@ -76,7 +76,7 @@ const services = [
   ['ONLYOFFICE Docs (tùy chọn)', '10.0.0.1', 'AGPL-3.0-only', 'https://github.com/ONLYOFFICE/DocumentServer', 'dịch vụ chạy riêng, mặc định TẮT; giao tiếp qua HTTP/JWT, không liên kết vào mã Desktiny'],
   ['ClamAV (tùy chọn)', '1.4.7', 'GPL-2.0-only', 'https://github.com/Cisco-Talos/clamav', 'dịch vụ chạy riêng (image `clamav/clamav`), mặc định TẮT; Core chỉ nói chuyện qua socket TCP (INSTREAM), không liên kết vào mã Desktiny'],
   ['Python (base image)', '3.13.18-slim-bookworm', 'PSF-2.0', 'https://docs.python.org/3/license.html', 'runtime của container API'],
-  ['Node.js (build image)', '22.17.0-alpine', 'MIT', 'https://github.com/nodejs/node', 'chỉ dùng khi build frontend'],
+  ['Node.js (build image)', '22.17.1-alpine', 'MIT', 'https://github.com/nodejs/node', 'chỉ dùng khi build frontend'],
   ['Alpine Linux', '3.21.3', 'MIT (+ gói riêng)', 'https://www.alpinelinux.org/', 'helper một lần cấp quyền tệp realm'],
 ]
 
@@ -89,8 +89,8 @@ out.push('Mã gốc của dự án là Apache-2.0 (xem [LICENSE](LICENSE)). **Kh
 out.push('mọi thư viện lấy qua trình quản lý gói (npm, pip) và mọi dịch vụ dùng image chính thức của upstream.')
 out.push('')
 out.push('> Không phải tư vấn pháp lý. Giấy phép có thể đổi theo phiên bản: luôn đối chiếu `LICENSE` của đúng phiên bản.')
-out.push('> Cột giấy phép Python theo metadata upstream — chưa quét bằng `pip-licenses` trên máy phát triển này')
-out.push('> (không có Python); bước `licenses` trong CI chạy lại để kiểm chứng (xem [SELF_REVIEW.md](SELF_REVIEW.md)).')
+out.push('> Cột giấy phép Python theo metadata upstream — đã đối chiếu bằng `pip-licenses` ngày 29/11/2026;')
+out.push('> CI kiểm lại ở mỗi lần đẩy mã (xem [SELF_REVIEW.md](SELF_REVIEW.md)).')
 out.push('')
 out.push('## 1. Dịch vụ chạy riêng (không liên kết vào mã Desktiny)')
 out.push('')

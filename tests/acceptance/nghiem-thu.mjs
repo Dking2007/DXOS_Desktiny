@@ -19,8 +19,15 @@ const BASE = (process.env.BASE_URL || 'http://localhost:8080').replace(/\/$/, ''
 const CREDS = process.env.CREDS || 'infra/identity/generated/demo-credentials.txt'
 const PACK_DIR = process.env.PACK_DIR || ''
 const OUT = process.env.OUT || 'nghiem-thu-ket-qua'
-const PACK_ZIP = process.env.PACK_ZIP || 'mot-cua-xa/goi-mot-cua-xa-1.2.1.zip'
-const PLUGIN_ZIP = process.env.PLUGIN_ZIP || 'mot-cua-xa/plugin-tinh-han-1.1.1.zip'
+// The version in a file name changes with every Pack release, so each .zip is found by its name.
+function builtZip(folder, name) {
+  if (!PACK_DIR) return ''
+  const found = fs.readdirSync(path.join(PACK_DIR, folder)).filter((f) => f.startsWith(`${name}-`) && /^[\d.]+\.zip$/.test(f.slice(name.length + 1)))
+  if (found.length !== 1) throw new Error(`${PACK_DIR}/${folder}: cần đúng một ${name}-<phiên bản>.zip, thấy ${found.length}`)
+  return `${folder}/${found[0]}`
+}
+const PACK_ZIP = process.env.PACK_ZIP || builtZip('mot-cua-xa', 'goi-mot-cua-xa')
+const PLUGIN_ZIP = process.env.PLUGIN_ZIP || builtZip('mot-cua-xa', 'plugin-tinh-han')
 const APPROVERS = (process.env.APPROVERS || 'manager,director,manager-b,lanh-dao-mfa').split(',')
 fs.mkdirSync(OUT, { recursive: true })
 

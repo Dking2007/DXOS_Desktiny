@@ -15,7 +15,7 @@ pháp lý hoặc xác nhận đã hoàn tất license/security audit**.
 | Thành phần | Version/tag trong Compose/Dockerfile | Hình thức | License/nguồn tham chiếu | Việc cần rà soát khi release |
 |---|---|---|---|---|
 | Python | 3.13.18-slim-bookworm | Base image API | [PSF](https://docs.python.org/3/license.html), Debian packages | SBOM image/OS, advisory, notice |
-| Node.js | 22.17.0-alpine | Build frontend | [MIT + notices](https://github.com/nodejs/node/blob/main/LICENSE) | Build-only dependencies, OS inventory |
+| Node.js | 22.17.1-alpine | Build frontend | [MIT + notices](https://github.com/nodejs/node/blob/main/LICENSE) | Build-only dependencies, OS inventory |
 | PostgreSQL | 17.12-alpine | Service DB | [PostgreSQL License](https://www.postgresql.org/about/licence/) | Exact image digest, extensions |
 | Keycloak | 26.8.2 | Service SSO | [Apache-2.0](https://github.com/keycloak/keycloak/blob/main/LICENSE.txt) | Exact distribution/notice, CVEs |
 | Valkey | 8.1.12-alpine | Optional broker provision | [BSD-3-Clause](https://github.com/valkey-io/valkey/blob/unstable/COPYING) | Not used as history/runtime source |

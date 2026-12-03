@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import quote
 
@@ -34,6 +34,43 @@ from .policies import (
 from .policies import is_overdue as case_overdue
 from .tasks import FINAL, aware, is_overdue, manages, visible
 from .text import fold, folded_positions, matches
+
+# What the spreadsheets say, in the words the screens use.
+CASE_STATUS = {
+    "draft": "Bản nháp",
+    "pending_workflow_start": "Đang khởi tạo",
+    "processing": "Đang xử lý",
+    "needs_revision": "Cần chỉnh sửa",
+    "approved": "Đã phê duyệt",
+    "rejected": "Từ chối",
+    "cancelled": "Đã hủy",
+}
+TASK_STATUS = {
+    "draft": "Bản nháp",
+    "assigned": "Đã giao",
+    "accepted": "Đã tiếp nhận",
+    "in_progress": "Đang thực hiện",
+    "blocked": "Vướng mắc",
+    "submitted": "Chờ nghiệm thu",
+    "returned": "Trả lại",
+    "completed": "Đã nghiệm thu",
+    "cancelled": "Đã hủy",
+}
+PRIORITY = {"low": "Thấp", "normal": "Bình thường", "high": "Cao", "urgent": "Khẩn"}
+VIETNAM = timezone(timedelta(hours=7))
+
+
+def local_time(value: datetime | None) -> str:
+    """As people here write it; SQLite gives back naive values, which are UTC."""
+    if not value:
+        return ""
+    return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone(VIETNAM).strftime("%d/%m/%Y %H:%M")
+
+
+def plain_cells(row: list[str]) -> list[str]:
+    """Titles and names are typed by people: a leading =, +, - or @ must not run as a formula in Excel."""
+    return ["'" + cell if cell.startswith(("=", "+", "-", "@", "\t", "\r")) else cell for cell in row]
+
 
 TYPES = ("task", "case", "file", "post", "message")
 
@@ -492,34 +529,36 @@ def build_router(app):
         writer = csv.writer(buffer)
         writer.writerow(
             [
-                "id",
-                "tieu_de",
-                "trang_thai",
-                "uu_tien",
-                "nguoi_nhan",
-                "don_vi",
-                "han",
-                "qua_han",
-                "tao_luc",
-                "hoan_tat_luc",
+                "Mã",
+                "Tiêu đề",
+                "Trạng thái",
+                "Ưu tiên",
+                "Người nhận",
+                "Đơn vị",
+                "Hạn",
+                "Quá hạn",
+                "Tạo lúc",
+                "Hoàn tất lúc",
             ]
         )
         for task in sorted(scoped_tasks(db, user, scope), key=lambda t: t.created_at):
             assignee = db.get(m.User, task.assignee_id) if task.assignee_id else None
             department = db.get(m.Department, task.department_id) if task.department_id else None
             writer.writerow(
-                [
-                    task.id,
-                    task.title,
-                    task.status,
-                    task.priority,
-                    assignee.display_name if assignee else "",
-                    department.name if department else "",
-                    task.due_at.isoformat() if task.due_at else "",
-                    "x" if is_overdue(task) else "",
-                    task.created_at.isoformat(),
-                    task.completed_at.isoformat() if task.completed_at else "",
-                ]
+                plain_cells(
+                    [
+                        task.id,
+                        task.title,
+                        TASK_STATUS.get(task.status, task.status),
+                        PRIORITY.get(task.priority, task.priority),
+                        assignee.display_name if assignee else "",
+                        department.name if department else "",
+                        local_time(task.due_at),
+                        "x" if is_overdue(task) else "",
+                        local_time(task.created_at),
+                        local_time(task.completed_at),
+                    ]
+                )
             )
         # BOM so spreadsheet tools open Vietnamese text as UTF-8.
         return Response(
@@ -536,19 +575,19 @@ def build_router(app):
         writer = csv.writer(buffer)
         writer.writerow(
             [
-                "ma_ho_so",
-                "ten_ho_so",
-                "mau",
-                "nguoi_lap",
-                "don_vi",
-                "trang_thai",
-                "luu_tru",
-                "buoc_dang_cho",
-                "nguoi_dang_xu_ly",
-                "han_buoc",
-                "qua_han",
-                "tao_luc",
-                "cap_nhat_luc",
+                "Mã hồ sơ",
+                "Tên hồ sơ",
+                "Biểu mẫu",
+                "Người lập",
+                "Đơn vị",
+                "Trạng thái",
+                "Lưu trữ",
+                "Bước đang chờ",
+                "Người đang xử lý",
+                "Hạn của bước",
+                "Quá hạn",
+                "Tạo lúc",
+                "Cập nhật lúc",
             ]
         )
         for case in db.scalars(select(m.Case).where(case_filter(db, user)).order_by(m.Case.number)):
@@ -563,21 +602,23 @@ def build_router(app):
             )
             approver = db.get(m.User, waiting.assignee_id) if waiting else None
             writer.writerow(
-                [
-                    f"HS-{case.number:06d}",
-                    case.title,
-                    form.name if form else "",
-                    owner.display_name if owner else "",
-                    department.name if department else "",
-                    case.status,
-                    "x" if case.archived_at else "",
-                    waiting.label if waiting else "",
-                    approver.display_name if approver else "",
-                    waiting.due_at.isoformat() if waiting and waiting.due_at else "",
-                    "x" if case_overdue(case, db) else "",
-                    case.created_at.isoformat(),
-                    case.updated_at.isoformat() if case.updated_at else "",
-                ]
+                plain_cells(
+                    [
+                        f"HS-{case.number:06d}",
+                        case.title,
+                        form.name if form else "",
+                        owner.display_name if owner else "",
+                        department.name if department else "",
+                        CASE_STATUS.get(case.status, case.status),
+                        "x" if case.archived_at else "",
+                        waiting.label if waiting else "",
+                        approver.display_name if approver else "",
+                        local_time(waiting.due_at if waiting else None),
+                        "x" if case_overdue(case, db) else "",
+                        local_time(case.created_at),
+                        local_time(case.updated_at),
+                    ]
+                )
             )
         return Response(
             "\ufeff" + buffer.getvalue(),

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from dx_platform.errors import AppError
 from dx_workspace import packs
-from dx_workspace.models import AssistantArticle, AutomationRule, InstalledPack, PackTemplate
+from dx_workspace.models import AssistantArticle, AutomationRule, Form, InstalledPack, PackTemplate
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from test_workspace import drain
@@ -166,9 +166,19 @@ def test_school_pack_installs_applies_its_look_and_is_taken_back_without_losing_
     assert removed.status_code == 200, removed.text
     assert any("Giữ lại" in note for note in removed.json()["notes"])
     assert as_(world, "staff").get(API + "/appearance").json()["appearance"] is None
+    # The form stays for that dossier only: without its process it would open dossiers that skip its approvals.
+    staff = as_(world, "staff")
+    assert leave["form_id"] not in [form["id"] for form in staff.get(API + "/forms?limit=200").json()["items"]]
+    again = staff.post(
+        API + "/cases",
+        json={"title": "Nghỉ phép", "form_id": leave["form_id"], "payload": {}},
+        headers={"Idempotency-Key": "pack-case-after"},
+    )
+    assert again.status_code == 422 and again.json()["code"] == "form_invalid"
     with Session(engine) as db:
         rule = db.scalar(select(AutomationRule).where(AutomationRule.name == "Giáo viên xin nghỉ phép"))
         assert rule is not None and rule.active_version_id is None and rule.enabled is False
+        assert db.get(Form, leave["form_id"]).state == "archived"
         assert not db.scalar(select(AssistantArticle).where(AssistantArticle.source == "pack"))
         assert not db.scalar(select(PackTemplate).where(PackTemplate.pack_id == "vn.truong-hoc"))
     drain(world)
@@ -195,6 +205,30 @@ def test_upgrade_updates_the_same_process_and_drops_what_the_new_version_left_ou
         assert row.version == "0.3.0" and row.created["processes"]["processes/xin-nghi-phep-giao-vien.json"] == rule_id
         assert db.get(AutomationRule, rule_id).description == "Bản mới"
         assert not db.scalar(select(AssistantArticle).where(AssistantArticle.source == "pack"))
+
+
+def test_an_upgrade_that_changes_the_form_archives_the_one_dossiers_were_filed_on(world):  # noqa: F811
+    _, _, engine, _, _, _, _, _, _ = world
+    director, name = as_(world, "director"), "Giáo viên xin nghỉ phép"
+    install(director, school())
+    staff = as_(world, "staff")
+    old = next(i for i in staff.get(API + "/processes/available").json()["items"] if i["name"] == name)
+    payload = {"ly_do": "Việc gia đình", "tu_ngay": "2026-11-20", "den_ngay": "2026-11-21", "so_ngay": 2}
+    body = {"title": "Nghỉ", "form_id": old["form_id"], "process_id": old["id"], "payload": payload}
+    assert staff.post(API + "/cases", json=body, headers={"Idempotency-Key": "before"}).status_code == 201
+    newer = school(version="0.3.0")
+    process = json.loads(newer["processes/xin-nghi-phep-giao-vien.json"])
+    process["form"]["fields"][0]["label"] += " (mới)"
+    newer["processes/xin-nghi-phep-giao-vien.json"] = json.dumps(process, ensure_ascii=False).encode()
+    install(as_(world, "director"), newer)
+    staff = as_(world, "staff")
+    new = next(i for i in staff.get(API + "/processes/available").json()["items"] if i["name"] == name)
+    assert new["form_id"] != old["form_id"]
+    assert old["form_id"] not in [form["id"] for form in staff.get(API + "/forms?limit=200").json()["items"]]
+    with Session(engine) as db:
+        assert db.get(Form, old["form_id"]).state == "archived"
+        assert db.get(Form, new["form_id"]).state == "published"
+    drain(world)
 
 
 def test_the_organisation_builds_its_own_pack_exports_it_and_it_installs_elsewhere(world):  # noqa: F811

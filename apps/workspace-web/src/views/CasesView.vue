@@ -15,6 +15,7 @@ import {
   FilePlus2,
   Files,
   Flame,
+  FolderOpen,
   Grid2X2,
   List,
   Paperclip,
@@ -22,6 +23,7 @@ import {
   Search,
   Send,
   SlidersHorizontal,
+  Upload,
   X,
 } from 'lucide-vue-next'
 import { api } from '../api'
@@ -33,16 +35,19 @@ import {
   queryString,
 } from '@dx/web-shared/api.ts'
 import type { Page } from '@dx/web-shared/api.ts'
-import type { CaseItem, DriveFile, FormTemplate } from '@dx/web-shared/types.ts'
+import type { CaseItem, FormTemplate } from '@dx/web-shared/types.ts'
 import type { components } from '@dx/web-shared/generated/workspace-api.ts'
 import { initialPayload, validatePayload } from '@dx/web-shared/forms.ts'
 import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
 import { toast } from '../ui/toast'
 import { useSession } from '../stores/session'
-import { confirmDiscard } from '../ui/unsaved'
+import { useDebounced } from '../ui/debounced'
+import { confirmDiscard, useUnsavedGuard } from '../ui/unsaved'
 import StatusBadge from '@dx/web-shared/components/StatusBadge.vue'
 import SchemaForm from '@dx/web-shared/components/SchemaForm.vue'
+import DrivePicker from '../components/DrivePicker.vue'
+import { uploadToDrive } from '../components/attachments'
 import { initialsOf } from '../ui/people'
 import { caseTone } from '../ui/caseFolder'
 const route = useRoute()
@@ -121,7 +126,8 @@ function toggleShelf(key: string) {
 }
 const isPast = (value: string | null | undefined) =>
   !!value && new Date(value) < new Date()
-const search = ref(pick('q'))
+const typed = ref(pick('q'))
+const search = useDebounced(() => typed.value.trim(), 300)
 const formFilter = ref(pick('form'))
 const ownerFilter = ref(pick('owner')) // '' everyone I may see, 'me', or a person's id
 const departmentFilter = ref(pick('dept'))
@@ -224,6 +230,7 @@ const TABS = [
     count: () => counts.value.needs_revision,
   },
   { value: 'approved', label: 'Đã duyệt', count: () => counts.value.approved },
+  { value: 'rejected', label: 'Từ chối', count: () => counts.value.rejected },
   { value: 'cancelled', label: 'Đã hủy', count: () => counts.value.cancelled },
   { value: ARCHIVED, label: 'Lưu trữ', count: () => counts.value.archived },
 ]
@@ -336,16 +343,36 @@ const processes = useQuery({
   queryKey: ['processes', 'available'],
   queryFn: () => api.request<Page<AvailableProcess>>('/processes/available'),
 })
-const files = useQuery({
-  queryKey: ['drive', 'case-picker'],
-  queryFn: () => api.request<Page<DriveFile>>('/drive/files'),
-})
 const showCreate = ref(false)
 const title = ref('')
 const formId = ref('')
 const processId = ref('')
 const payload = ref<Record<string, unknown>>({})
-const fileIds = ref<string[]>([])
+const attached = ref<{ id: string; name: string | null }[]>([])
+const fileIds = computed(() => attached.value.map((file) => file.id))
+const picking = ref(false)
+const uploading = ref(false)
+const uploadInput = ref<HTMLInputElement>()
+function attach(files: { id: string; name: string | null }[]) {
+  const known = new Set(fileIds.value)
+  attached.value = [
+    ...attached.value,
+    ...files.filter((file) => !known.has(file.id)),
+  ]
+}
+async function uploadPicked(event: Event) {
+  const input = event.target as HTMLInputElement
+  const chosen = [...(input.files ?? [])]
+  input.value = ''
+  uploading.value = true
+  try {
+    for (const file of chosen) attach([await uploadToDrive(file)])
+  } catch (cause) {
+    toast.error(cause)
+  } finally {
+    uploading.value = false
+  }
+}
 const priority = ref<'low' | 'normal' | 'high' | 'urgent'>('normal')
 const errors = ref<Record<string, string>>({})
 const error = ref<unknown>(null)
@@ -404,6 +431,7 @@ watch(
 const canCreate = computed(() => session.can('cases.create'))
 function clearFilters() {
   status.value = ''
+  typed.value = ''
   search.value = ''
   formFilter.value = ''
   ownerFilter.value = ''
@@ -559,7 +587,7 @@ function openCreate() {
   title.value = ''
   processId.value = ''
   formId.value = ''
-  fileIds.value = []
+  attached.value = []
   errors.value = {}
   showCreate.value = true
   error.value = null
@@ -575,6 +603,7 @@ const createDirty = computed(
     JSON.stringify(payload.value) !==
       JSON.stringify(initialPayload(selectedForm.value?.fields ?? [])),
 )
+useUnsavedGuard(() => showCreate.value && createDirty.value)
 const createBlocked = computed(() =>
   !title.value.trim()
     ? 'Nhập tên hồ sơ trước.'
@@ -656,7 +685,7 @@ async function create() {
     <div class="filter-bar">
       <label class="search-box"
         ><Search :size="17" /><input
-          v-model.lazy="search"
+          v-model="typed"
           type="search"
           placeholder="Tìm hồ sơ…"
           aria-label="Tìm hồ sơ"
@@ -1214,23 +1243,56 @@ async function create() {
           </div>
           <div>
             <span class="eyebrow">TÀI LIỆU ĐÍNH KÈM</span>
-            <p v-if="!files.data.value?.items.length" class="muted">
-              Chưa có tài liệu. Bạn có thể bổ sung sau từ kho Tài liệu.
+            <div class="inline-actions case-attach">
+              <button
+                type="button"
+                class="button secondary small"
+                :disabled="busy || uploading"
+                @click="uploadInput?.click()"
+              >
+                <Upload :size="14" />{{
+                  uploading ? 'Đang tải lên…' : 'Tải tệp lên'
+                }}</button
+              ><button
+                type="button"
+                class="button secondary small"
+                :disabled="busy || uploading"
+                @click="picking = true"
+              >
+                <FolderOpen :size="14" />Chọn từ kho
+              </button>
+              <input
+                ref="uploadInput"
+                type="file"
+                multiple
+                hidden
+                @change="uploadPicked"
+              />
+            </div>
+            <p v-if="!attached.length" class="muted">
+              Chưa đính kèm tệp nào. Có thể bổ sung sau, trước khi chuyển duyệt.
             </p>
             <div class="case-document-list">
-              <label
-                v-for="file in files.data.value?.items"
+              <div
+                v-for="file in attached"
                 :key="file.id"
                 class="case-selection"
-                ><input
-                  v-model="fileIds"
-                  type="checkbox"
-                  :value="file.id"
-                  :disabled="busy"
-                /><span class="case-file-name" :title="file.name">{{
-                  file.name
-                }}</span></label
               >
+                <Paperclip :size="15" aria-hidden="true" /><span
+                  class="case-file-name grow"
+                  :title="file.name ?? ''"
+                  >{{ file.name }}</span
+                ><button
+                  type="button"
+                  class="icon-button"
+                  :aria-label="`Bỏ ${file.name}`"
+                  title="Bỏ khỏi hồ sơ"
+                  :disabled="busy"
+                  @click="attached = attached.filter((f) => f.id !== file.id)"
+                >
+                  <X :size="15" />
+                </button>
+              </div>
             </div>
           </div>
           <div class="notice">
@@ -1251,7 +1313,7 @@ async function create() {
           Hủy</button
         ><button
           class="button"
-          :disabled="busy || !!createBlocked"
+          :disabled="busy || uploading || !!createBlocked"
           :title="createBlocked"
         >
           {{ busy ? 'Đang tạo…' : 'Tạo bản nháp' }}
@@ -1259,8 +1321,22 @@ async function create() {
       </div>
     </form></ModalDialog
   >
+  <DrivePicker
+    v-if="picking"
+    :exclude="fileIds"
+    @close="picking = false"
+    @picked="
+      (files) => {
+        attach(files)
+        picking = false
+      }
+    "
+  />
 </template>
 <style scoped>
+.case-attach {
+  margin: 8px 0 10px;
+}
 /* A long list is read as a table: one line per dossier, columns that line up, a sticky header, totals in view. */
 .tab-count {
   margin-left: 6px;

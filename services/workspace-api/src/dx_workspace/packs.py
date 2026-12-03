@@ -46,6 +46,7 @@ from . import pack_signing
 from . import schemas as s
 from .automations import Graph, require_valid, trigger_event, trigger_form
 from .policies import current_user, permissions
+from .process_versions import live_versions
 from .services import audit
 
 SCHEMA = "desktiny-pack/1"
@@ -666,6 +667,19 @@ def drop_form(db: Session, form_id: str) -> bool:
     return True
 
 
+def retire_form(db: Session, form_id: str) -> bool:
+    """Delete a form the pack no longer brings; returns False when dossiers still need it.
+
+    A kept form is archived unless a process in force uses it: left published without its process, it would
+    open new dossiers on its own default step and skip the approvals the process asked for.
+    """
+    if drop_form(db, form_id):
+        return True
+    if not live_versions(db, form_id):
+        db.get(m.Form, form_id).state = "archived"
+    return False
+
+
 class Installer:
     """Creates, updates and removes what a pack brings, recording ids in `row.created`."""
 
@@ -726,8 +740,9 @@ class Installer:
             db.flush()
             made[path] = rule.id
         self.made("forms")[f"{path}#form"] = form.id
+        replaced = None
         if old_form and old_form.id != form.id:
-            drop_form(db, old_form.id)
+            replaced = old_form.id
         named = any((n.data or {}).get("user_id") or (n.data or {}).get("user_ids") for n in item.graph.nodes)
         if item.publish and not named:
             try:
@@ -736,6 +751,8 @@ class Installer:
                 self.notes.append(f"“{item.name}” chưa phát hành: {exc.detail}")
         else:
             self.notes.append(f"“{item.name}” cài ở dạng nháp; kiểm tra rồi phát hành trong Quy trình nghiệp vụ.")
+        if replaced:  # after publishing, so the old version no longer counts as in force
+            retire_form(db, replaced)
 
     def automation(self, path: str, item: AutomationFile):
         db, settings = self.db, self.app.state.settings
@@ -793,8 +810,8 @@ class Installer:
             drop_rule(db, rule.id)
         elif kind == "forms":
             form = db.get(m.Form, object_id)
-            if form and not drop_form(db, form.id):
-                return f"Giữ lại biểu mẫu “{form.name}” vì đã có hồ sơ dùng nó."
+            if form and not retire_form(db, form.id):
+                return f"Giữ lại biểu mẫu “{form.name}” cho các hồ sơ đã có, không dùng để tạo hồ sơ mới."
         elif kind == "knowledge":
             article = db.get(m.AssistantArticle, object_id)
             if article:

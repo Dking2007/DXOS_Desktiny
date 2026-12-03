@@ -37,14 +37,14 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v0.8.0** (30/11/2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v0.8.1** (3 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Acceptance on the exact submission pair Core v0.8.0 + Expansion Pack v1.1.2** (30 Nov 2026, all passed: built from the
-> signed release files, the four principles, the case flow in a browser, ClamAV, attack scenarios, accessibility,
-> self-healing, backup → restore): [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
+> **Submission pair: Core v0.8.1 + Expansion Pack v1.1.3.** Accepted on 2 Dec 2026 on this pair's code before tagging, and on
+> 30 Nov 2026 on the signed release files of the previous pair (v0.8.0 + v1.1.2); both runs passed in full: the four
+> principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).
 
@@ -446,14 +446,14 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
 | Extension | desktiny-plugin (this project) | 0.4.0 | Apache-2.0 | SDK and CLI to check, package and sign plugins and packs | package in this repo |
-| Operations | Node.js | 22.17.0 | MIT | Frontend build | build time only |
+| Operations | Node.js | 22.17.1 | MIT | Frontend build | build time only |
 | Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.6 · 5.7.3 · 4.1.12 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
 | Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
 
 Every component uses an OSI-approved licence; no third-party code is copied into the repository. Copyleft components
 are isolated: ONLYOFFICE (AGPL-3.0) and ClamAV (GPL-2.0) run in their own containers, off by default, and talk only
 over HTTP/JWT and a TCP socket; psycopg (LGPL-3.0) is used as a dynamically linked library, unmodified. Full list
-(63 Python packages, 67 npm packages shipped in the product, 243 npm packages for build and test only):
+(67 Python packages, 67 npm packages shipped in the product, 244 npm packages for build and test only):
 [THIRD_PARTY.md](THIRD_PARTY.md), [NOTICE](NOTICE).
 
 ## Quick start
@@ -462,6 +462,7 @@ over HTTP/JWT and a TCP socket; psycopg (LGPL-3.0) is used as a dynamically link
 issued by the team. To run it on your machine, from the repository root:
 
 ```bash
+# Linux, macOS: type python3 instead of python
 python scripts/bootstrap.py                    # 1. generate .env, the Keycloak realm and random passwords locally
 docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace up --build -d   # 2. build the stack
 python scripts/seed.py --confirm-demo          # 3. sample organisation: roles, two departments, demo users
@@ -637,14 +638,9 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
 - **AI needs an external service** (Claude, OpenAI, Gemini, DeepSeek) or a self-hosted AI server (Ollama, vLLM)
   configured by the organisation. Tested with fake services and one real run against Ollama (31/10/2026); not yet
   tried with real Claude, OpenAI or Gemini.
-- **Known open issues:** two simultaneous first readings of a new device can create two twins
-  ([#50](https://github.com/Dking2007/DXOS_Desktiny/issues/50)); a data-lake export can miss rows sharing the watermark timestamp ([#51](https://github.com/Dking2007/DXOS_Desktiny/issues/51)); a resent MQTT reading
-  still bumps the revision ([#52](https://github.com/Dking2007/DXOS_Desktiny/issues/52)); the ONLYOFFICE plugin reports "0 pt" when the size comes from a style ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)).
 - Messaging and notifications refresh by polling, no WebSocket yet; tasks have no Gantt or month calendar; automations
   have no loop node or OAuth2 connector.
-- **Known bug:** a process with a branch that ends on a step other than *End* (for example *Send notification*) can
-  still be published, and its cases can get stuck *In progress* after approval. The fix is planned in
-  [ROADMAP.md](ROADMAP.md).
+- Open bugs and tasks: [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues); plans: [ROADMAP.md](ROADMAP.md).
 
 ## Documentation
 
@@ -661,34 +657,35 @@ Most documents are in Vietnamese.
 
 ## Contributing back to open source
 
-Status re-checked through the GitHub API on 29/11/2026. Every step, link and maintainer reply is in
+Status re-checked through the GitHub API on 02/12/2026. Every step, link and maintainer reply is in
 [docs/contribution-log.md](docs/contribution-log.md) (Vietnamese).
 
 | Work | Receiving project | Status |
 |---|---|---|
-| Plugin checking administrative document layout per Decree 30/2020/NĐ-CP ([`plugins/vn-document-format`](plugins/vn-document-format)) | ONLYOFFICE marketplace: [PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730) | **Merged 07/11/2026** into `master` of `onlyoffice.github.io` (`sdkjs-plugins/content/vn-document-format`). The maintainers asked for `translations/langs.json`; the team added it on 02/11. Their follow-up ideas of 10/11 are tracked in [#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56) |
-| Add 2 missing notes to the "Migrating to 26.7.5" section of the upgrade guide | Keycloak: PR [#54464](https://github.com/keycloak/keycloak/pull/54464), fixing issue [#53650](https://github.com/keycloak/keycloak/issues/53650) (reported by another user) | Sent 29/10/2026, awaiting maintainer review. As of 29/11 no human review yet, only an automated bot comment |
+| Plugin checking administrative document layout per Decree 30/2020/NĐ-CP ([`plugins/vn-document-format`](plugins/vn-document-format)) | ONLYOFFICE marketplace: [PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730) | **Merged 07/11/2026** into `master` of `onlyoffice.github.io` (`sdkjs-plugins/content/vn-document-format`). The maintainers asked for `translations/langs.json`; the team added it on 02/11. Their follow-up ideas of 10/11 are done in this repository ([#56](https://github.com/Dking2007/DXOS_Desktiny/issues/56)), not yet sent as a new PR |
+| Add 2 missing notes to the "Migrating to 26.7.5" section of the upgrade guide | Keycloak: PR [#54464](https://github.com/keycloak/keycloak/pull/54464), fixing issue [#53650](https://github.com/keycloak/keycloak/issues/53650) (reported by another user) | Sent 29/10/2026, awaiting maintainer review. As of 02/12 no human review yet, only an automated bot comment |
 | `dx-flowkit`: validate and test-run JSON process graphs ([`packages/flowkit`](packages/flowkit)) | Standalone package split out of Desktiny | Not published outside this repository yet (not on PyPI) |
 | Volume permission error when running RustFS as non-root | RustFS [#8992](https://github.com/rustfs/rustfs/issues/8992) | Reviewed, not sent: the maintainers had already fixed it |
 
 ### Pull requests in the team's two repositories
 
-Every change goes through a PR with CI; authors do not approve their own. Full lists:
+Every change goes through a PR with CI. The convention is that another member looks before merging; in a team of three
+many PRs were merged by their author once CI was green, and the PR history shows who wrote and who merged. Full lists:
 [Desktiny](https://github.com/Dking2007/DXOS_Desktiny/pulls?q=is%3Apr) ·
 [Expansion pack](https://github.com/Dking2007/Desktiny_expansion_pack/pulls?q=is%3Apr).
 
 | Member | Main PRs (merged unless noted) |
 |---|---|
 | [Mai1174](https://github.com/Mai1174) | Desktiny [#35](https://github.com/Dking2007/DXOS_Desktiny/pull/35) canvas case processes · [#37](https://github.com/Dking2007/DXOS_Desktiny/pull/37) sector packs · [#47](https://github.com/Dking2007/DXOS_Desktiny/pull/47) the four principles in Core · [#48](https://github.com/Dking2007/DXOS_Desktiny/pull/48) backup with configuration; Expansion pack [#5](https://github.com/Dking2007/Desktiny_expansion_pack/pull/5) Python SDK as a dependency |
-| [Raphael-Fug](https://github.com/Raphael-Fug) | Desktiny [#36](https://github.com/Dking2007/DXOS_Desktiny/pull/36) business processes, task assistant, profiles · [#38](https://github.com/Dking2007/DXOS_Desktiny/pull/38) revert of sector packs pending agreement · [#43](https://github.com/Dking2007/DXOS_Desktiny/pull/43) logo and favicon · [#49](https://github.com/Dking2007/DXOS_Desktiny/pull/49) notification panel (open) |
+| [Raphael-Fug](https://github.com/Raphael-Fug) | Desktiny [#36](https://github.com/Dking2007/DXOS_Desktiny/pull/36) business processes, task assistant, profiles · [#38](https://github.com/Dking2007/DXOS_Desktiny/pull/38) revert of sector packs pending agreement · [#43](https://github.com/Dking2007/DXOS_Desktiny/pull/43) logo and favicon · [#49](https://github.com/Dking2007/DXOS_Desktiny/pull/49) notification panel |
 | [Dking2007](https://github.com/Dking2007) | Desktiny [#29](https://github.com/Dking2007/DXOS_Desktiny/pull/29)–[#34](https://github.com/Dking2007/DXOS_Desktiny/pull/34) build, `dx-flowkit`, AI, audit hash chain · [#39](https://github.com/Dking2007/DXOS_Desktiny/pull/39) release 0.3.0 · [#40](https://github.com/Dking2007/DXOS_Desktiny/pull/40) user experience · [#41](https://github.com/Dking2007/DXOS_Desktiny/pull/41)–[#46](https://github.com/Dking2007/DXOS_Desktiny/pull/46) presentation, diagrams, version renumbering; Expansion pack [#1](https://github.com/Dking2007/Desktiny_expansion_pack/pull/1)–[#4](https://github.com/Dking2007/Desktiny_expansion_pack/pull/4), [#6](https://github.com/Dking2007/Desktiny_expansion_pack/pull/6); reviews of #43, #47, #48, #49 and Expansion pack #5 |
 
 ## Contributing
 
 1. Open an issue with one of the forms (bug report, proposal, trial feedback).
 2. Create a branch from `main`: `feat/<issue-number>-<description>`, `fix/…` or `docs/…`.
-3. Open a pull request with `Fixes #<number>` and update `CHANGELOG.md`; someone else reviews, authors do not approve
-   their own work.
+3. Open a pull request with `Fixes #<number>` and update `CHANGELOG.md`; ask another member to
+   review it.
 4. Merge only when CI is green.
 
 Details: [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) ·

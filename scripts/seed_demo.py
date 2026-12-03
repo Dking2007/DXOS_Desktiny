@@ -391,6 +391,19 @@ def seed_drive(users: dict[str, Session]) -> int:
     return made
 
 
+def wait_ready(base: str, seconds: int = 180):
+    """Right after `docker compose up` the gateway answers 502 until the services behind it are up."""
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            urllib.request.urlopen(f"{base.rstrip('/')}{API}/auth/login", timeout=30).close()
+            return
+        except OSError as exc:  # URLError and HTTPError included
+            if time.monotonic() > end:
+                raise SystemExit(f"{base} chưa sẵn sàng sau {seconds} giây ({exc}). Xem: docker compose ps") from None
+        time.sleep(3)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -408,6 +421,7 @@ def main() -> int:
     if not args.credentials.is_file():
         parser.error("Run python scripts/bootstrap.py and scripts/seed.py first.")
     pw = credentials(args.credentials)
+    wait_ready(args.base_url)
     users = {
         n: Session(args.base_url, n, pw[n]) for n in ("director", "manager", "staff", "manager-b", "staff-b")
     }

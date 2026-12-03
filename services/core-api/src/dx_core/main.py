@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import and_, delete, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from . import __version__, lake, ot, trace
@@ -153,6 +153,14 @@ def page(rows, limit):
         "has_more": more,
         "next_cursor": rows[-1].id if more and rows else None,
     }
+
+
+def newest_first(stmt, model, application, cursor, limit):
+    """Newest rows first; the cursor stays the id of the last row shown."""
+    if cursor:
+        at = select(model.created_at).where(model.id == cursor, model.application == application).scalar_subquery()
+        stmt = stmt.where(or_(model.created_at < at, and_(model.created_at == at, model.id < cursor)))
+    return stmt.order_by(model.created_at.desc(), model.id.desc()).limit(limit + 1)
 
 
 def revision(obj, expected):
@@ -902,9 +910,7 @@ def create_app(settings: Settings | None = None, engine=None):
         stmt = select(Run).where(Run.application == actor.application)
         if "technical_admin" not in actor.roles:
             stmt = stmt.where(Run.owner == actor.subject)
-        if cursor:
-            stmt = stmt.where(Run.id > cursor)
-        return page(list(db.scalars(stmt.order_by(Run.id).limit(limit + 1))), limit)
+        return page(list(db.scalars(newest_first(stmt, Run, actor.application, cursor, limit))), limit)
 
     def get_run(run_id, db, actor):
         run = db.get(Run, run_id)
@@ -1069,9 +1075,7 @@ def create_app(settings: Settings | None = None, engine=None):
     def audits(db: DB, actor: User, limit: int = Query(50, ge=1, le=100), cursor: str | None = None):
         admin(actor)
         stmt = select(Audit).where(Audit.application == actor.application)
-        if cursor:
-            stmt = stmt.where(Audit.id > cursor)
-        return page(list(db.scalars(stmt.order_by(Audit.id).limit(limit + 1))), limit)
+        return page(list(db.scalars(newest_first(stmt, Audit, actor.application, cursor, limit))), limit)
 
     app.include_router(router)
     return app

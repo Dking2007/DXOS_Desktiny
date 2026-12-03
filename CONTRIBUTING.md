@@ -64,7 +64,7 @@ Chi tiết: [docs/architecture.md](docs/architecture.md).
 - Có test cho logic mới hoặc lỗi vừa sửa.
 - Cập nhật [CHANGELOG.md](CHANGELOG.md) mục `[Unreleased]` trong **cùng PR**.
 - Đổi giao diện thì kèm ảnh trước/sau, dùng dữ liệu mẫu giả.
-- CI xanh (lint, test, build, `compliance`) và ít nhất **một người khác** duyệt; không tự duyệt PR của mình.
+- CI xanh (lint, test, build, `compliance`); nhờ ít nhất **một người khác** xem. Việc gấp mà không có người xem thì ghi rõ trong PR trước khi tự merge.
 
 ## 6. Phát hành
 
@@ -109,7 +109,7 @@ tuyên bố API ổn định. Không gắn lại (re-tag) hay xóa một tag đ�
 lỗi thì sửa và phát hành số mới. Ngoại lệ duy nhất là lần đánh lại số ngày 28/11/2026 (bảng đối chiếu ở CHANGELOG).
 
 Các gói Python tách riêng giữ số phiên bản **riêng**, không đi theo số của nền tảng: `dx-flowkit` (`packages/flowkit`,
-hiện 0.2.0), `desktiny-plugin` (`packages/desktiny-plugin`, hiện 0.3.1), `dx-piivn` (`packages/pii-vn`, hiện 0.1.0).
+hiện 0.2.0), `desktiny-plugin` (`packages/desktiny-plugin`, hiện 0.4.0), `dx-piivn` (`packages/pii-vn`, hiện 0.1.0).
 Chỉ tăng khi chính gói đó đổi; nếu `dx-flowkit` đổi số thì sửa cả ràng buộc `dx-flowkit==` trong
 `services/core-api/pyproject.toml` và `services/workspace-api/pyproject.toml`.
 

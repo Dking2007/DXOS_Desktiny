@@ -79,8 +79,15 @@ install: build
 	done
 	install -d "$(DESTDIR)$(PREFIX)/bin"
 	install -m 0755 scripts/desktiny-migrate.sh "$(DESTDIR)$(PREFIX)/bin/desktiny-migrate"
+	$(VENV)/bin/python scripts/fix_launchers.py "$(DESTDIR)$(PREFIX)/bin"
+	install -d "$(DESTDIR)$(PREFIX)/share/doc/desktiny/phong-chu"
+	install -m 0644 LICENSE NOTICE THIRD_PARTY.md "$(DESTDIR)$(PREFIX)/share/doc/desktiny/"
+	for font in node_modules/@fontsource/*/LICENSE; do \
+	  install -m 0644 "$$font" "$(DESTDIR)$(PREFIX)/share/doc/desktiny/phong-chu/OFL-$$(basename $$(dirname $$font)).txt"; \
+	done
 
 dist:
+	@git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "make dist đóng gói từ lịch sử Git: chạy trong bản clone, không phải thư mục giải nén."; exit 1; }
 	mkdir -p dist
 	git archive --format=tar.gz --prefix=dxos-$(VERSION)/ -o dist/dxos-$(VERSION).tar.gz HEAD
 	cd dist && sha256sum dxos-$(VERSION).tar.gz > SHA256SUMS

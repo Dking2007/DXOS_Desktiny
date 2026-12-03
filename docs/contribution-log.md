@@ -70,5 +70,5 @@ Mẫu: `ngày, người, link bình luận, một câu trích ngắn, việc nh�
 - **07/11/2026, K0R0L (ONLYOFFICE):** merge PR #730 vào `master`.
 - **10/11/2026, drape3a (ONLYOFFICE), [bình luận](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730#issuecomment-6770845607):** hai gợi ý cải tiến: kiểm phông,
   cỡ chữ kế thừa từ style (hiện `GetFontSize()` trả `null` thành "0 pt"), và nhảy tới đoạn khi bấm vào mục báo cáo.
-  Việc tiếp: [issue #56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), sửa xong gửi PR mới.
-- **Keycloak #54464:** chưa có phản hồi của người (29/11/2026).
+  Đã sửa trong kho này ([issue #56](https://github.com/Dking2007/DXOS_Desktiny/issues/56), 29/11/2026); chưa gửi PR mới.
+- **Keycloak #54464:** chưa có phản hồi của người (kiểm lại 02/12/2026).
