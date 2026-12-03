@@ -2,17 +2,17 @@
 
 Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.1 + Expansion Pack v1.1.3; lượt cũ giữ nguyên để đối chiếu.
 
-## Lượt 03/12/2026: mã của cặp nộp Core v0.8.1 + Expansion Pack v1.1.3, trước khi gắn tag
+## Lượt 03/12/2026: Core v0.8.1 từ tệp phát hành + mã của Expansion Pack v1.1.3
 
-**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.1/tom-tat.txt)). Hai gói nguồn tạo bằng `git archive`, giải nén ra thư mục mới, dựng
-trên project Compose riêng với cơ sở dữ liệu trống, chạy `scripts/chay_that.sh`. Chạy trước khi có Release nên **chưa** kiểm chữ ký và
-mã băm của tệp phát hành; hai việc đó làm theo mục “Kiểm tệp tải về” của [nop-bai.md](nop-bai.md).
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.1/tom-tat.txt)). Tệp Core tải từ trang Release, kiểm rồi giải nén ra thư mục mới; dựng
+trên project Compose riêng với cơ sở dữ liệu trống, chạy `scripts/chay_that.sh` của chính bản đó.
 
 | | |
 |---|---|
-| Core | `8e15789` gộp với `63afa06` (PR #120 và #119, hai thay đổi mã cuối trước 0.8.1); sau đó chỉ đổi tài liệu |
-| Expansion Pack | `e7b0aec` (nhánh 1.1.3), `scripts/dong_goi.py` ra 19 tệp `.zip`; sau đó chỉ đổi tài liệu |
-| Máy, thời gian | Cùng máy với lượt 30/11; 09:01–09:07 UTC, image nền đã có sẵn; do thành viên nhóm chạy |
+| Core | tag `v0.8.1`, commit `4a8848b3f25b7e938c95fee09435ab121de9760f`, [Release](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.1) |
+| Tệp Core | `dxos-0.8.1.tar.gz`, SHA-256 `5effadbc687d0841cd40723252db94cdcb8f6427b6dcdf03af31ba2a1a2e68cc`: khớp `SHA256SUMS`; `SHA256SUMS` có chữ ký Sigstore hợp lệ (`cosign verify-blob`: Verified OK); GitHub lưu chứng nhận nguồn gốc bản dựng cho đúng mã băm này, ghi `release.yml` ở `refs/tags/v0.8.1`; nội dung giải nén giống hệt `git archive v0.8.1` |
+| Expansion Pack | `a650bf9` (PR [#34](https://github.com/Dking2007/Desktiny_expansion_pack/pull/34), commit cuối trước tag `v1.1.3`), `scripts/dong_goi.py` ra 19 tệp `.zip`. Chạy trước khi có Release của Pack nên chưa kiểm mã băm tệp Pack |
+| Máy, thời gian | Cùng máy với lượt 30/11; 09:32–09:38 UTC, image nền đã có sẵn; do thành viên nhóm chạy |
 
 | Mục | Kết quả |
 |---|---|
@@ -24,7 +24,7 @@ mã băm của tệp phát hành; hai việc đó làm theo mục “Kiểm tệ
 | Tự phục hồi | Khỏe lại sau 23 giây |
 | Sao lưu, khôi phục vào project tạm | 13 bảng (294 dòng) và 16 tệp khớp |
 
-Lượt trước đó, 02/12 trên `6cddf73`, cũng đạt hết; chạy lại vì mã đổi. Những lần dừng giữa chừng và cách xử lý, mỗi lần đều gỡ stack
+Hai lượt trước đó cũng đạt hết: 02/12 trên `6cddf73`, và 03/12 trên mã gộp PR #119 với #120 trước khi gắn tag. Những lần dừng giữa chừng và cách xử lý, mỗi lần đều gỡ stack
 rồi chạy lại từ đầu:
 
 - 02/12: kịch bản ghi cứng tên `plugin-tinh-han-1.1.1.zip`, còn Pack 1.1.3 đóng ra bản 1.1.2. Nay tìm tệp theo tên gói.

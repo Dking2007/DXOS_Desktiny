@@ -19,7 +19,7 @@ Commit và SHA-256: xem trang Release của từng tag ([Core v0.8.1](https://gi
 [Pack v1.1.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3)) và tệp `SHA256SUMS` đính kèm. Trang này nằm
 trong chính gói nguồn nên không tự ghi được mã băm của gói.
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 03/12/2026 trên mã của đúng cặp này trước khi gắn tag, tất cả đạt; ngày 30/11/2026 trên
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 03/12/2026 trên tệp phát hành Core v0.8.1 có chữ ký và mã của Pack v1.1.3, tất cả đạt; ngày 30/11/2026 trên
 tệp phát hành có chữ ký của cặp liền trước (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.1 chỉ có sửa lỗi, không đổi đường dẫn
 hay schema API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
