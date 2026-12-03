@@ -341,6 +341,18 @@ const processes = useQuery({
   queryKey: ['processes', 'available'],
   queryFn: () => api.request<Page<AvailableProcess>>('/processes/available'),
 })
+// The dialog needs both lists: while the processes are missing, every form looks like one without a process, and the
+// person's choice would vanish once they arrive.
+const choicesPending = computed(
+  () => forms.isPending.value || processes.isPending.value,
+)
+const choicesError = computed(
+  () => forms.error.value ?? processes.error.value,
+)
+function retryChoices() {
+  if (forms.error.value) forms.refetch()
+  if (processes.error.value) processes.refetch()
+}
 const showCreate = ref(false)
 const title = ref('')
 const formId = ref('')
@@ -1125,10 +1137,10 @@ async function create() {
       </div>
     </div>
     <StatePanel
-      v-if="forms.isPending.value || forms.error.value"
-      :loading="forms.isPending.value"
-      :error="forms.error.value"
-      @retry="forms.refetch()"
+      v-if="choicesPending || choicesError"
+      :loading="choicesPending"
+      :error="choicesError"
+      @retry="retryChoices"
     />
     <div
       v-else-if="forms.data.value?.items.length === 0"
