@@ -35,6 +35,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Fixed
+- Thanh bên khi thu gọn chỉ còn logo; trước đây tên sản phẩm lộ ra và bị cắt cạnh logo. Thanh cuộn của thanh bên dùng loại
+  mảnh để không lấn vào biểu tượng.
 - Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
   ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.
 

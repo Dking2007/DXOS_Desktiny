@@ -13,6 +13,8 @@
     linear-gradient(180deg, #14263d 0%, #101f33 100%);
   box-shadow: 1px 0 0 #ffffff0d;
   overflow-y: auto;
+  /* A full-width scrollbar leaves the collapsed 76px rail narrower than its own icons. */
+  scrollbar-width: thin;
   color: #c4d0dc;
   display: flex;
   flex-direction: column;
@@ -216,7 +218,6 @@
   .app-shell.sidebar-collapsed .sidebar { width: 76px; padding-right: 10px; padding-left: 10px; }
   .app-shell.sidebar-collapsed .workspace-main { margin-left: 76px; }
   .app-shell.sidebar-collapsed .brand { justify-content: center; padding-right: 0; padding-left: 0; }
-  .app-shell.sidebar-collapsed .brand > span:last-child,
   .app-shell.sidebar-collapsed .workspace-label > div,
   .app-shell.sidebar-collapsed .nav-label,
   .app-shell.sidebar-collapsed .nav-link > span:not(.nav-tile),
@@ -224,6 +225,15 @@
   .app-shell.sidebar-collapsed .privacy-note,
   .app-shell.sidebar-collapsed .console-link-text,
   .app-shell.sidebar-collapsed .sidebar-version { display: none; }
+  /* Out of sight but still the link's name for screen readers; the logo itself is aria-hidden. */
+  .app-shell.sidebar-collapsed .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .app-shell.sidebar-collapsed .workspace-label { justify-content: center; margin: 0 0 32px; padding: 9px; }
   .app-shell.sidebar-collapsed .nav-link { justify-content: center; padding: 10px; }
   .app-shell.sidebar-collapsed .sidebar-bottom { padding-right: 0; padding-left: 0; }
