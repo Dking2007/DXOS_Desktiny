@@ -298,6 +298,9 @@ try {
       .map((t) => t.decision)
     if (decisions[0] !== 'return' || !decisions.slice(1).every((d) => d === 'approve'))
       problems.push(`quyết định ${decisions.join(',')}`)
+    // The progress strip shows the steps in the order the API gives them: the first round before the second.
+    const rounds = detail.approval_tasks.map((t) => detail.submissions.findIndex((s) => s.id === t.submission_id))
+    if (rounds.some((round, i) => i > 0 && round < rounds[i - 1])) problems.push(`bước duyệt sai thứ tự lần trình: ${rounds.join(',')}`)
     const actions = detail.history.map((h) => h.action)
     const expected = ['case.created', 'case.submitted', 'case.decision', 'case.submitted', 'case.decision']
     let at = 0

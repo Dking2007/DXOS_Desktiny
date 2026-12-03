@@ -1195,8 +1195,9 @@ def build_router(app):
                 task_data(db, v)
                 for v in db.scalars(
                     select(m.ApprovalTask)
+                    .outerjoin(m.Submission, m.Submission.id == m.ApprovalTask.submission_id)
                     .where(m.ApprovalTask.case_id == case_id)
-                    .order_by(m.ApprovalTask.submission_id, m.ApprovalTask.step_index)
+                    .order_by(m.Submission.number, m.ApprovalTask.step_index)
                 )
             ],
             history=[

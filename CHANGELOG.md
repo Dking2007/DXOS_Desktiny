@@ -34,6 +34,17 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-03
+
+**PATCH**: một lỗi hiển thị. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.1 chỉ cần thay mã và khởi động lại.
+
+### Fixed
+- Hồ sơ bị trả lại rồi trình lại có thể hiện bước duyệt lần 2 trước bước trả lại lần 1 trên *Tiến trình xử lý*: các bước nay xếp theo lần trình.
+
+### Added
+- `scripts/thu_doi_goi.sh`: gỡ gói đang dùng, cài gói khác, chạy trọn một hồ sơ của gói mới và kiểm không container nào bị dựng lại. Bản rút gọn 10 phút
+  của kịch bản trình diễn ([docs/demo.md](docs/demo.md)).
+
 ## [0.8.1] - 2026-12-03
 
 **PATCH**: sửa lỗi tìm ra khi dùng thử trọn vòng trên bản phát hành 0.8.0 và khi dựng lại trên máy sạch. Không đổi đường dẫn
@@ -486,7 +497,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.6.0...v0.7.0
