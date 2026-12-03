@@ -1,49 +1,49 @@
-== Nhân sự → Một cửa (cài lại gói đã gỡ)
-ĐẠT  trước khi gỡ: gói Nhân sự doanh nghiệp 1.2.1, 7 quy trình, 1 hồ sơ của staff
-ĐẠT  đã gỡ: giao diện về mặc định
-ĐẠT  không còn quy trình nào của gói để tạo hồ sơ (còn 0)
-ĐẠT  không còn biểu mẫu nào của gói để tạo hồ sơ ngoài quy trình (còn 0)
-ĐẠT  1 hồ sơ cũ vẫn mở được, đủ biểu mẫu
-ĐẠT  Đăng nhập staff qua Keycloak (1.5 s) — Lê Hoàng Nam
-ĐẠT  Cài gói giao diện từ tệp phát hành (3.3 s) — mot-cua-xa/goi-mot-cua-xa-1.2.1.zip → đang dùng giao diện của gói Một cửa cấp xã
-ĐẠT  Cài và duyệt quyền plugin đóng gói (0.8 s) — Tính hạn theo ngày làm việc=enabled
-ĐẠT  Tải tệp 1 lên Kho tài liệu (2.0 s) — to-trinh-20261203104247.txt
-ĐẠT  Tạo hồ sơ nháp (2.3 s) — Nghiệm thu 2026-12-03T10:42 (db9c7cbe-17f3-4c40-bec8-ffe48d90f793)
-ĐẠT  Đính tệp 1 vào hồ sơ (3.0 s) — 1 tệp
-ĐẠT  Trình hồ sơ (lần 1) (4.1 s) — processing
-ĐẠT  Người duyệt trả lại kèm lý do (6.3 s) — manager trả lại → needs_revision
-ĐẠT  Tải tệp 2 lên Kho tài liệu (2.1 s) — giay-to-bo-sung-20261203104247.txt
-ĐẠT  Sửa hồ sơ: đính thêm tệp 2 (3.0 s) — 2 tệp
-ĐẠT  Trình lại (lần 2) (2.7 s) — processing
-ĐẠT  Duyệt bước 1 (4.3 s) — manager duyệt → processing
-ĐẠT  Duyệt bước 2 (4.1 s) — director duyệt → approved
-ĐẠT  Đối chiếu trạng thái cuối, phiên bản tệp và lịch sử (1.6 s) — approved; 2 lần trình (tệp chốt 1 và 2); quyết định return → approve → approve; 8 mục lịch sử
-
-14 bước đạt, 0 bước lỗi → doi-goi-1/goi-moi/ket-qua.json
-ĐẠT  đang dùng gói vn.mo-rong.mot-cua-xa; hồ sơ vừa duyệt xong theo biểu mẫu “Đề nghị chứng thực bản sao” của gói đó
-ĐẠT  14 container giữ nguyên ID, image và lúc khởi động: đổi gói không dựng lại hay sửa Core
-
 == Một cửa → Nhân sự
 ĐẠT  trước khi gỡ: gói Một cửa cấp xã 1.2.1, 6 quy trình, 1 hồ sơ của staff
 ĐẠT  đã gỡ: giao diện về mặc định
 ĐẠT  không còn quy trình nào của gói để tạo hồ sơ (còn 0)
 ĐẠT  không còn biểu mẫu nào của gói để tạo hồ sơ ngoài quy trình (còn 0)
 ĐẠT  1 hồ sơ cũ vẫn mở được, đủ biểu mẫu
-ĐẠT  Đăng nhập staff qua Keycloak (1.4 s) — Lê Hoàng Nam
+ĐẠT  Đăng nhập staff qua Keycloak (1.6 s) — Lê Hoàng Nam
 ĐẠT  Cài gói giao diện từ tệp phát hành (3.1 s) — nhan-su/goi-nhan-su-1.2.1.zip → đang dùng giao diện của gói Nhân sự doanh nghiệp
 ĐẠT  Cài và duyệt quyền plugin đóng gói (0.8 s) — Tính hạn theo ngày làm việc=enabled
-ĐẠT  Tải tệp 1 lên Kho tài liệu (2.1 s) — to-trinh-20261203104340.txt
-ĐẠT  Tạo hồ sơ nháp (2.4 s) — Nghiệm thu 2026-12-03T10:43 (675c6c21-033d-440b-bc02-a132c267d4cd)
-ĐẠT  Đính tệp 1 vào hồ sơ (3.0 s) — 1 tệp
-ĐẠT  Trình hồ sơ (lần 1) (2.6 s) — processing
-ĐẠT  Người duyệt trả lại kèm lý do (4.2 s) — manager trả lại → needs_revision
-ĐẠT  Tải tệp 2 lên Kho tài liệu (1.9 s) — giay-to-bo-sung-20261203104340.txt
-ĐẠT  Sửa hồ sơ: đính thêm tệp 2 (3.0 s) — 2 tệp
-ĐẠT  Trình lại (lần 2) (3.3 s) — processing
-ĐẠT  Duyệt bước 1 (3.9 s) — manager duyệt → processing
-ĐẠT  Duyệt bước 2 (4.1 s) — director duyệt → approved
-ĐẠT  Đối chiếu trạng thái cuối, phiên bản tệp và lịch sử (1.7 s) — approved; 2 lần trình (tệp chốt 1 và 2); quyết định return → approve → approve; 8 mục lịch sử
+ĐẠT  Tải tệp 1 lên Kho tài liệu (2.0 s) — to-trinh-20261203111741.txt
+ĐẠT  Tạo hồ sơ nháp (2.3 s) — Nghiệm thu 2026-12-03T11:17 (18a6e427-1e86-474e-9691-d4e575217dfa)
+ĐẠT  Đính tệp 1 vào hồ sơ (2.9 s) — 1 tệp
+ĐẠT  Trình hồ sơ (lần 1) (3.0 s) — processing
+ĐẠT  Người duyệt trả lại kèm lý do (4.3 s) — manager trả lại → needs_revision
+ĐẠT  Tải tệp 2 lên Kho tài liệu (2.0 s) — giay-to-bo-sung-20261203111741.txt
+ĐẠT  Sửa hồ sơ: đính thêm tệp 2 (2.8 s) — 2 tệp
+ĐẠT  Trình lại (lần 2) (3.0 s) — processing
+ĐẠT  Duyệt bước 1 (4.4 s) — manager duyệt → processing
+ĐẠT  Duyệt bước 2 (4.6 s) — director duyệt → approved
+ĐẠT  Đối chiếu trạng thái cuối, phiên bản tệp và lịch sử (1.6 s) — approved; 2 lần trình (tệp chốt 1 và 2); quyết định return → approve → approve; 8 mục lịch sử
+
+14 bước đạt, 0 bước lỗi → doi-goi-1/goi-moi/ket-qua.json
+ĐẠT  đang dùng gói vn.mo-rong.nhan-su; hồ sơ vừa duyệt xong theo biểu mẫu “Đề xuất gia hạn” của gói đó
+ĐẠT  14 container giữ nguyên ID, image và lúc khởi động: đổi gói không dựng lại hay sửa Core
+
+== Nhân sự → Một cửa (cài lại gói đã gỡ)
+ĐẠT  trước khi gỡ: gói Nhân sự doanh nghiệp 1.2.1, 7 quy trình, 1 hồ sơ của staff
+ĐẠT  đã gỡ: giao diện về mặc định
+ĐẠT  không còn quy trình nào của gói để tạo hồ sơ (còn 0)
+ĐẠT  không còn biểu mẫu nào của gói để tạo hồ sơ ngoài quy trình (còn 0)
+ĐẠT  1 hồ sơ cũ vẫn mở được, đủ biểu mẫu
+ĐẠT  Đăng nhập staff qua Keycloak (1.4 s) — Lê Hoàng Nam
+ĐẠT  Cài gói giao diện từ tệp phát hành (3.1 s) — mot-cua-xa/goi-mot-cua-xa-1.2.1.zip → đang dùng giao diện của gói Một cửa cấp xã
+ĐẠT  Cài và duyệt quyền plugin đóng gói (0.8 s) — Tính hạn theo ngày làm việc=enabled
+ĐẠT  Tải tệp 1 lên Kho tài liệu (2.1 s) — to-trinh-20261203111831.txt
+ĐẠT  Tạo hồ sơ nháp (2.2 s) — Nghiệm thu 2026-12-03T11:18 (90791ea0-3c6b-4763-905e-72d931d3fe5b)
+ĐẠT  Đính tệp 1 vào hồ sơ (2.8 s) — 1 tệp
+ĐẠT  Trình hồ sơ (lần 1) (2.8 s) — processing
+ĐẠT  Người duyệt trả lại kèm lý do (6.2 s) — manager trả lại → needs_revision
+ĐẠT  Tải tệp 2 lên Kho tài liệu (2.0 s) — giay-to-bo-sung-20261203111831.txt
+ĐẠT  Sửa hồ sơ: đính thêm tệp 2 (2.9 s) — 2 tệp
+ĐẠT  Trình lại (lần 2) (2.9 s) — processing
+ĐẠT  Duyệt bước 1 (4.0 s) — manager duyệt → processing
+ĐẠT  Duyệt bước 2 (4.4 s) — director duyệt → approved
+ĐẠT  Đối chiếu trạng thái cuối, phiên bản tệp và lịch sử (1.6 s) — approved; 2 lần trình (tệp chốt 1 và 2); quyết định return → approve → approve; 8 mục lịch sử
 
 14 bước đạt, 0 bước lỗi → doi-goi-2/goi-moi/ket-qua.json
-ĐẠT  đang dùng gói vn.mo-rong.nhan-su; hồ sơ vừa duyệt xong theo biểu mẫu “Đề xuất gia hạn” của gói đó
+ĐẠT  đang dùng gói vn.mo-rong.mot-cua-xa; hồ sơ vừa duyệt xong theo biểu mẫu “Đề nghị chứng thực bản sao” của gói đó
 ĐẠT  14 container giữ nguyên ID, image và lúc khởi động: đổi gói không dựng lại hay sửa Core

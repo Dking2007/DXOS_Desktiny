@@ -13,12 +13,12 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 | | Kho | Tag nộp | Tệp phát hành |
 |---|---|---|---|
 | Core + Workspace (Tầng 1, 2) | <https://github.com/Dking2007/DXOS_Desktiny> | **`v0.8.1`** | `dxos-0.8.1.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM CycloneDX và SPDX |
-| Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.1.3`** | `desktiny-expansion-pack-1.1.3.tar.gz`, `SHA256SUMS` |
+| Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.1.4`** | `desktiny-expansion-pack-1.1.4.tar.gz`, `SHA256SUMS` |
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
 | [Core v0.8.1](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.1) | `4a8848b3f25b7e938c95fee09435ab121de9760f` | `5effadbc687d0841cd40723252db94cdcb8f6427b6dcdf03af31ba2a1a2e68cc` |
-| [Pack v1.1.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3) | `9f02acb2031165ea7538816708c8a5412a4aac1f` | `0a93c5a8101af2c3ada7140571154e59ccfed5df3969c78b8cd4a2ce28973e17` |
+| [Pack v1.1.4](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.4) | `6107d55c19abb2ed67936cc4a36d00e0ab5b5ab3` | `6bea935719ff9de250ceb81d47af3f2eae64419f593310edbae56827500a3710` |
 
 Bảng này ghi sau khi gắn tag nên chỉ có trên `main`; bản của trang này trong gói nguồn không tự ghi được mã băm của chính gói.
 
@@ -40,7 +40,7 @@ cosign verify-blob --bundle SHA256SUMS.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
 gh attestation verify dxos-0.8.1.tar.gz --repo Dking2007/DXOS_Desktiny   # nguồn gốc bản dựng (SLSA provenance)
 
-gh release download v1.1.3 -R Dking2007/Desktiny_expansion_pack
+gh release download v1.1.4 -R Dking2007/Desktiny_expansion_pack
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
@@ -54,7 +54,7 @@ make up-ot up-secure            # thêm MQTT (IT/OT) và ClamAV
 make demo                       # bốn nguyên lý kỹ thuật, mỗi nguyên lý một lệnh
 ```
 
-Gói mở rộng: giải nén `desktiny-expansion-pack-1.1.3.tar.gz`, `make dist` (tự tạo `.venv`, lần đầu cần mạng; Windows: `build.bat`), rồi cài các
+Gói mở rộng: giải nén `desktiny-expansion-pack-1.1.4.tar.gz`, `make dist` (tự tạo `.venv`, lần đầu cần mạng; Windows: `build.bat`), rồi cài các
 `.zip` trong `dist/` ở Workspace › Gói giao diện và › Plugin (thứ tự trong `dist/HUONG-DAN-CAI.txt`). Hướng dẫn đầy đủ:
 [installation.md](installation.md); máy Windows: mục A2 của cùng tài liệu.
 

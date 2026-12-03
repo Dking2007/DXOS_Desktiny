@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Kịch bản trình diễn 15 phút
 
 Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Trình diễn **đúng cặp tag nộp** (Core `v0.8.1`,
-Pack `v1.1.3`, xem [nop-bai.md](nop-bai.md)), không dùng tính năng chỉ có trên `main`. Dữ liệu là dữ liệu mẫu giả; không
+Pack `v1.1.4`, xem [nop-bai.md](nop-bai.md)), không dùng tính năng chỉ có trên `main`. Dữ liệu là dữ liệu mẫu giả; không
 đưa `.env`, tệp mật khẩu demo hay khóa AI lên màn hình chiếu.
 
 Bước nào dùng giả lập hay script thì nói ra khi diễn, đánh dấu *(giả lập)* hoặc *(script)* trong bảng dưới: thiết bị
@@ -40,7 +40,7 @@ liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh**
    python scripts/seed.py --confirm-demo && python scripts/seed_demo.py --confirm-demo
    ```
 
-3. Cài bản mở rộng từ đúng tag nộp, [Pack v1.1.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3) (giải nén, `make dist`):
+3. Cài bản mở rộng từ đúng tag nộp, [Pack v1.1.4](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.4) (giải nén, `make dist`):
    gói *Một cửa cấp xã* và các plugin của nó (cảnh *Một cửa* diễn trên máy trình diễn: bản trực tuyến chỉ cài gói
    *Văn thư – điều hành*, xem README mục Demo); khai **người được phân công** trong cấu hình Sổ văn bản, Ký số (để
    trống thì không ai cấp số, ký được). Trước khi cài gói, danh sách quy trình còn trống là đúng. Chỉ cài các gói sẽ diễn,
