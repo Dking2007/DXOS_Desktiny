@@ -1,6 +1,7 @@
 # Biên bản nghiệm thu
 
-Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.1 + Expansion Pack v1.1.4; lượt cũ giữ nguyên để đối chiếu.
+Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.2 + Expansion Pack v1.1.4; 0.8.2 chỉ khác 0.8.1 ở một lỗi hiển thị thứ tự bước duyệt ([CHANGELOG](../CHANGELOG.md)). Lượt trên tệp
+phát hành v0.8.2 ghi ở bản `main` của trang này sau khi gắn tag; lượt cũ giữ nguyên để đối chiếu.
 
 ## Lượt 03/12/2026: Core v0.8.1 + Expansion Pack v1.1.4, cả hai từ tệp phát hành
 

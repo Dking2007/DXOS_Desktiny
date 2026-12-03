@@ -37,12 +37,12 @@ Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội 
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v0.8.1** (03/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.8.2** (03/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v0.8.1 + Expansion Pack v1.1.4.** Nghiệm thu 03/12/2026 trên tệp phát hành của đúng cặp này, và 30/11/2026 trên tệp
-> phát hành của cặp liền trước (v0.8.0 + v1.1.2); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> Core v0.8.2 + Expansion Pack v1.1.4.** Nghiệm thu 03/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
+> phát hành của cặp liền trước (v0.8.1 + v1.1.4); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).

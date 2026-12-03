@@ -40,6 +40,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.1**
 - Sửa lỗi tìm ra khi dùng thử trọn vòng: biểu mẫu của gói đã gỡ, lý do trả lại, đính kèm khi tạo hồ sơ, CSV đọc được.
 
+**0.8.2**
+- Bước duyệt của hồ sơ trình lại hiện đúng thứ tự.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).

@@ -37,13 +37,13 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v0.8.1** (3 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v0.8.2** (3 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v0.8.1 + Expansion Pack v1.1.4.** Accepted on 3 Dec 2026 on this pair's release files, and on
-> 30 Nov 2026 on the release files of the previous pair (v0.8.0 + v1.1.2); both runs passed in full: the four
+> **Submission pair: Core v0.8.2 + Expansion Pack v1.1.4.** Accepted on 3 Dec 2026 on this pair's code before tagging, and on
+> the same day on the release files of the previous pair (v0.8.1 + v1.1.4); both runs passed in full: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Kịch bản trình diễn 15 phút
 
-Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Trình diễn **đúng cặp tag nộp** (Core `v0.8.1`,
+Dùng cho buổi chung kết và cho người muốn tự đi một vòng sản phẩm. Trình diễn **đúng cặp tag nộp** (Core `v0.8.2`,
 Pack `v1.1.4`, xem [nop-bai.md](nop-bai.md)), không dùng tính năng chỉ có trên `main`. Dữ liệu là dữ liệu mẫu giả; không
 đưa `.env`, tệp mật khẩu demo hay khóa AI lên màn hình chiếu.
 
@@ -15,7 +15,7 @@ hình Workspace cho tài khoản kỹ thuật trực của ứng dụng thiết 
 
 ## Checklist trước giờ diễn
 
-Dựng một project riêng cho buổi diễn, từ thư mục giải nén `dxos-0.8.1`, để đặt lại dữ liệu mà không đụng máy đang chứa dữ
+Dựng một project riêng cho buổi diễn, từ thư mục giải nén `dxos-0.8.2`, để đặt lại dữ liệu mà không đụng máy đang chứa dữ
 liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh** ở mỗi terminal. Không dùng `docker system prune -a --volumes` trên máy có dữ liệu cần giữ.
 
 | # | Kiểm | Lệnh hay cách làm | Đạt khi |
