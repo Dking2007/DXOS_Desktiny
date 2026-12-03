@@ -61,7 +61,8 @@ trước.
   hỏng; nay trỏ về Python gốc (`scripts/fix_launchers.py`). Bản cài kèm `LICENSE`, `NOTICE`, `THIRD_PARTY.md` và giấy phép
   OFL của phông chữ web ở `share/doc/desktiny/`.
 - `make dist` chạy trong thư mục giải nén báo rõ là cần bản clone Git.
-- `scripts/chay_that.sh` chạy được với mọi bản Expansion Pack (trước ghi cứng số phiên bản của một plugin, lỗi với Pack 1.1.3).
+- `scripts/chay_that.sh` chạy được với mọi bản Expansion Pack (trước ghi cứng số phiên bản của một plugin, lỗi với Pack 1.1.3) và chạy trọn từ gói
+  nguồn đã giải nén (trước dừng ở bước tự phục hồi vì thư mục không có `.git`).
 - Sửa bản nháp, hồ sơ bị trả lại: tải tệp lên, chọn tệp ở mọi thư mục và bỏ từng tệp như lúc tạo (trước chỉ thấy tệp ở thư mục
   gốc, không bỏ được tệp nằm trong thư mục).
 - Hộp thoại có ô tải tệp không còn đòi đóng khi bấm Hủy ở cửa sổ chọn tệp. Tệp đang tải của một hồ sơ đã bỏ không còn rơi vào
