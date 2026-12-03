@@ -50,8 +50,10 @@ migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại.
 - Ô tìm ở Hồ sơ và Công việc lọc ngay khi gõ, không cần Enter.
 - Tệp CSV công việc, hồ sơ: tiêu đề cột, trạng thái bằng tiếng Việt, giờ Việt Nam (trước là mã nội bộ và giờ UTC).
 - Console: nhật ký và lượt chạy quy trình xếp mới nhất trước (trước theo thứ tự ngẫu nhiên của mã).
-- Ngày trong hồ sơ hiện theo định dạng người dùng chọn; lời chào trang chủ không bị cắt chữ đầu; thanh bên thu gọn không lộ chữ.
+- Ngày trong hồ sơ hiện theo định dạng người dùng chọn; lời chào trang chủ không bị cắt chữ đầu.
 - `scripts/seed_demo.py` chờ dịch vụ sẵn sàng thay vì dừng ở lỗi 502 khi chạy ngay sau `docker compose up`.
+- Thanh bên khi thu gọn chỉ còn logo; trước đây tên sản phẩm lộ ra và bị cắt cạnh logo. Thanh cuộn của thanh bên dùng loại
+  mảnh để không lấn vào biểu tượng.
 - Trang đăng nhập: tiêu đề không còn bị mờ trên iPhone (WebKit trên iOS không vẽ lại chữ `background-clip: text` sau hiệu
   ứng có `filter: blur`); tiêu đề hiện lên không dùng blur, trên iOS bỏ bóng đổ.
 - `make install`: các lệnh trong `$PREFIX/bin` (`uvicorn`, `alembic`…) trỏ về `.venv` của thư mục mã nguồn, xóa mã nguồn là
