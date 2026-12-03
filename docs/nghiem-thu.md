@@ -2,7 +2,7 @@
 
 Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.1 + Expansion Pack v1.1.3; lượt cũ giữ nguyên để đối chiếu.
 
-## Lượt 02/12/2026: mã của cặp nộp Core v0.8.1 + Expansion Pack v1.1.3, trước khi gắn tag
+## Lượt 03/12/2026: mã của cặp nộp Core v0.8.1 + Expansion Pack v1.1.3, trước khi gắn tag
 
 **Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.1/tom-tat.txt)). Hai gói nguồn tạo bằng `git archive`, giải nén ra thư mục mới, dựng
 trên project Compose riêng với cơ sở dữ liệu trống, chạy `scripts/chay_that.sh`. Chạy trước khi có Release nên **chưa** kiểm chữ ký và
@@ -10,9 +10,9 @@ mã băm của tệp phát hành; hai việc đó làm theo mục “Kiểm tệ
 
 | | |
 |---|---|
-| Core | `6cddf73` (nhánh 0.8.1) cùng bản sửa `tests/acceptance/nghiem-thu.mjs` nói bên dưới; sau đó chỉ đổi tài liệu |
+| Core | `8e15789` gộp với `63afa06` (PR #120 và #119, hai thay đổi mã cuối trước 0.8.1); sau đó chỉ đổi tài liệu |
 | Expansion Pack | `e7b0aec` (nhánh 1.1.3), `scripts/dong_goi.py` ra 19 tệp `.zip`; sau đó chỉ đổi tài liệu |
-| Máy, thời gian | Cùng máy với lượt 30/11; 15:37–15:43 UTC, image nền đã có sẵn; do thành viên nhóm chạy |
+| Máy, thời gian | Cùng máy với lượt 30/11; 09:01–09:07 UTC, image nền đã có sẵn; do thành viên nhóm chạy |
 
 | Mục | Kết quả |
 |---|---|
@@ -21,11 +21,16 @@ mã băm của tệp phát hành; hai việc đó làm theo mục “Kiểm tệ
 | Kiểm dịch ClamAV: sạch, EICAR, dịch vụ quét dừng, bật lại | 201, 422, 503, 201 |
 | Thử vượt rào | 15/15 kịch bản bị chặn |
 | Khả năng truy cập WCAG 2.1 A/AA | 22 màn hình, 0 lỗi nghiêm trọng hoặc cao |
-| Tự phục hồi | Khỏe lại sau 28 giây |
+| Tự phục hồi | Khỏe lại sau 23 giây |
 | Sao lưu, khôi phục vào project tạm | 13 bảng (294 dòng) và 16 tệp khớp |
 
-Lần chạy đầu dừng ở bước cài plugin: kịch bản ghi cứng tên `plugin-tinh-han-1.1.1.zip`, còn Pack 1.1.3 đóng ra bản 1.1.2. Đã sửa để
-tìm tệp theo tên gói, rồi gỡ stack và chạy lại cả lượt từ đầu.
+Lượt trước đó, 02/12 trên `6cddf73`, cũng đạt hết; chạy lại vì mã đổi. Những lần dừng giữa chừng và cách xử lý, mỗi lần đều gỡ stack
+rồi chạy lại từ đầu:
+
+- 02/12: kịch bản ghi cứng tên `plugin-tinh-han-1.1.1.zip`, còn Pack 1.1.3 đóng ra bản 1.1.2. Nay tìm tệp theo tên gói.
+- 03/12: màn sửa hồ sơ đổi ô chọn tệp, kịch bản còn bấm ô cũ. Đã sửa kịch bản.
+- 03/12: bước tự phục hồi cần kho Git mà gói nguồn giải nén không có `.git` (lượt 02/12 tạo kho bằng tay nên không thấy). Nay
+  `scripts/chay_that.sh` tự tạo kho tạm rồi xóa.
 
 ---
 
