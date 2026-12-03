@@ -222,22 +222,54 @@ def export(db: Session, store, settings, now: datetime | None = None) -> dict:
     return {"run_id": run_id, "files": files, "manifest_sha256": manifest["sha256"]}
 
 
+def anchors(store, settings) -> list[dict]:
+    """Every manifest as first written, oldest first.
+
+    `latest.json` is rewritten at each export, so someone holding the storage keys can put a false one there.
+    Under Object Lock the first version of `<run_id>.json` can be neither changed nor removed, only covered by a
+    newer version or a delete marker: read that first version, not what the key answers today.
+    """
+    bucket, prefix = settings.s3_lake_bucket, "_manifests/"
+    if settings.storage_backend == "local":
+        bodies = [store.get(key, bucket=bucket) for key in store.keys(prefix, bucket=bucket) if key != LATEST]
+    else:
+        first: dict[str, dict] = {}
+        pages = store.client.get_paginator("list_object_versions").paginate(Bucket=bucket, Prefix=prefix)
+        for page in pages:  # a key's versions come newest first, so the last one seen is the original
+            for version in page.get("Versions", []):
+                first[version["Key"]] = version
+        first.pop(LATEST, None)
+        bodies = [
+            store.client.get_object(Bucket=bucket, Key=key, VersionId=version["VersionId"])["Body"].read()
+            for key, version in first.items()
+        ]
+    return sorted((json.loads(body) for body in bodies), key=lambda manifest: manifest["created_at"])
+
+
 def check_anchor(db: Session, store, settings, application: str) -> dict | None:
-    """Compare the audit chain with the head copied to the lake at the last export.
+    """Compare the audit chain with every head copied to the lake, not only the last one.
 
     `verify_chain` catches a row edited with SQL; this also catches a table rewritten with every hash
-    recomputed, because the copy in the lake keeps the old head.
+    recomputed, because the copies in the lake keep the old heads. Adding a false manifest does not help: the
+    earlier ones still disagree. Returns the first head that disagrees, or the newest one when all agree.
     """
-    manifest = latest_manifest(store, settings.s3_lake_bucket)
-    head = (manifest or {}).get("audit_heads", {}).get(application)
-    if not head:
+    try:
+        manifests = anchors(store, settings)
+    except Exception:  # noqa: BLE001 - the lake is unreachable or has no bucket yet: no anchor to compare with
         return None
-    row = db.scalar(select(Audit).where(Audit.application == application, Audit.seq == head["seq"]))
-    return {
-        "manifest": manifest["run_id"],
-        "seq": head["seq"],
-        "ok": bool(row and row.entry_hash == head["entry_hash"]),
-    }
+    heads = [(item["run_id"], item["audit_heads"][application]) for item in manifests
+             if (item.get("audit_heads") or {}).get(application)]
+    if not heads:
+        return None
+    rows = db.execute(
+        select(Audit.seq, Audit.entry_hash).where(
+            Audit.application == application, Audit.seq.in_({head["seq"] for _, head in heads})
+        )
+    )
+    current = {row.seq: row.entry_hash for row in rows}
+    wrong = next(((run, head) for run, head in heads if current.get(head["seq"]) != head["entry_hash"]), None)
+    run_id, head = wrong or heads[-1]
+    return {"manifest": run_id, "seq": head["seq"], "ok": wrong is None, "checked": len(heads)}
 
 
 def lock_status(store, settings) -> dict | None:

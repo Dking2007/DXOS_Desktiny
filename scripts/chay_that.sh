@@ -49,7 +49,10 @@ dump_logs() {
   printf 'Log các dịch vụ chính → %s/logs.txt\n' "$OUT"
 }
 trap 'printf "\nLỗi ở dòng %s.\n" "$LINENO"; dump_logs' ERR
-finish() { if [ "${DOWN:-0}" = 1 ]; then "${COMPOSE[@]}" down -v --remove-orphans > /dev/null 2>&1 || true; fi; }
+finish() {
+  if [ "${MADE_GIT:-0}" = 1 ]; then rm -rf .git; fi
+  if [ "${DOWN:-0}" = 1 ]; then "${COMPOSE[@]}" down -v --remove-orphans > /dev/null 2>&1 || true; fi
+}
 trap finish EXIT
 
 step "Dựng stack $COMPOSE_PROJECT_NAME tại $BASE_URL"
@@ -143,6 +146,12 @@ docker rm -f "${COMPOSE_PROJECT_NAME}-workspace-api-1" > /dev/null
 sleep 3
 alive && bad "sự cố không có tác dụng"
 ok "đã dừng core-api, xóa container workspace-api: API trả $(code /core/v1/schemas)/$(code /workspace/v1/me)"
+# reconcile so mã đang chạy với kho Git. Gói nguồn .tar.gz không có .git: tạo một kho tạm trỏ về chính nó, xong thì xóa.
+if [ ! -e .git ]; then
+  MADE_GIT=1
+  git init -q . && git remote add origin "$PWD" && git add -A
+  git -c user.name=chay-that -c user.email=chay-that@localhost commit -q -m "Mã giải nén từ gói nguồn"
+fi
 started=$(date +%s)
 # --ref HEAD: đang chạy đúng mã đã checkout, nên reconcile chỉ dựng lại phần hỏng, không đổi phiên bản.
 "$PYTHON" scripts/reconcile.py --ref HEAD --once "${PROFILES[@]}" | tee "$OUT/tu-phuc-hoi.txt"

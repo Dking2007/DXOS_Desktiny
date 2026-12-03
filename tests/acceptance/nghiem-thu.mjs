@@ -182,7 +182,11 @@ try {
     await staff.waitForLoadState('networkidle')
     await staff.locator('.sticky-actions').getByRole('button', { name: 'Chỉnh sửa' }).click()
     await staff.getByRole('tab', { name: /^Tài liệu/ }).click() // editing opens on the information tab
-    await staff.locator('.case-selection', { hasText: name }).locator('input').check()
+    await staff.getByRole('button', { name: 'Chọn từ kho' }).click()
+    const picker = staff.locator('dialog[open]')
+    await picker.locator('.picker-row', { hasText: name }).locator('input').check()
+    await picker.getByRole('button', { name: /^Đính kèm 1 tệp/ }).click()
+    await staff.locator('.case-selection', { hasText: name }).waitFor()
     await staff.getByRole('button', { name: 'Lưu bản nháp' }).click()
     await staff.locator('.sticky-actions', { hasText: 'Lưu bản nháp' }).waitFor({ state: 'detached', timeout: 30000 })
   }

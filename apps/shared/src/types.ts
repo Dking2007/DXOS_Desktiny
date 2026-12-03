@@ -145,6 +145,7 @@ export interface Submission {
 export interface ApprovalTask {
   id: string
   case_id: string
+  submission_id?: string | null
   /** From the step's deadline, set when the step reached its approver. */
   due_at?: string | null
   case_title?: string

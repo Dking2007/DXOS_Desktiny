@@ -16,6 +16,7 @@ const emit = defineEmits<{ close: [] }>()
 // Same wording as workspace-web's ui/unsaved.ts (DISCARD_QUESTION).
 const DISCARD_QUESTION = 'Bạn có thay đổi chưa lưu. Rời đi và bỏ các thay đổi này?'
 let closing = false
+// `.self` on cancel below: closing a file chooser inside the dialog fires a `cancel` that bubbles up here.
 /** Every way out of the dialog goes through here; without `dirty`/`beforeClose` it closes at once. */
 async function requestClose() {
   if (closing) return
@@ -51,7 +52,7 @@ onBeforeUnmount(() => {
     class="modal"
     :class="{ wide }"
     :aria-labelledby="titleId"
-    @cancel.prevent="requestClose"
+    @cancel.self.prevent="requestClose"
     @click="
       (event) => {
         if (event.target === dialog) requestClose()

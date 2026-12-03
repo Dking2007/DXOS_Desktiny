@@ -90,6 +90,21 @@ def live_versions(db: Session, form_id: str) -> list[tuple[m.AutomationRule, m.P
     return rows
 
 
+def archive_left_forms(db: Session, rule: m.AutomationRule, form_id: str | None):
+    """Archive the forms earlier versions of a pack's process used, once no process in force uses them.
+
+    An upgrade installed as a draft is published later, by hand: only then does the old form lose its process.
+    Left published it would open dossiers on its own default step and skip the approvals the process asks for.
+    A form the organisation made itself stays as it is; people may well use it without a process.
+    """
+    if not any(rule.id in (row.created or {}).get("processes", {}).values() for row in db.scalars(select(m.InstalledPack))):
+        return
+    left = select(m.ProcessVersion.form_id).where(m.ProcessVersion.rule_id == rule.id)
+    for form in db.scalars(select(m.Form).where(m.Form.id.in_(left), m.Form.state == "published")).all():
+        if form.id != form_id and not live_versions(db, form.id):
+            form.state = "archived"
+
+
 def choose_version(db: Session, user: m.User, form_id: str, process_id: str | None) -> m.ProcessVersion | None:
     """The version a new dossier pins. None when the form has no process and uses its own steps."""
     live = live_versions(db, form_id)
@@ -291,6 +306,8 @@ def build_router(app):
         rule.active_version_id, rule.enabled = version.id, True
         rule.revision += 1
         rule.updated_at = m.utcnow()
+        db.flush()
+        archive_left_forms(db, rule, version.form_id)
         audit(db, user, "process.published", rule.id, {"version_id": version.id, "config_hash": digest})
         return version
 

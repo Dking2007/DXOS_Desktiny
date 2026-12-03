@@ -95,7 +95,8 @@ xem mục "Quét mã độc (ClamAV)" bên dưới; sandbox scan chưa có. Audi
 /core/v1/audit-logs/verify`) và trigger chặn sửa/xóa trên PostgreSQL: sửa trực tiếp
 bằng SQL bị phát hiện. Người ghi lại toàn bộ bảng rồi tính lại mọi hash vẫn bị phát hiện: mỗi lần xuất hồ dữ liệu,
 `head` của từng chuỗi được chép vào manifest trong bucket `dx-lake`, và bucket này khóa ghi một lần (S3 Object Lock
-COMPLIANCE, 365 ngày mặc định), nên cả người giữ khóa kho lưu trữ cũng không xóa hay ghi đè được manifest trước hạn.
+COMPLIANCE, 365 ngày mặc định), nên cả người giữ khóa kho lưu trữ cũng không xóa được bản gốc của manifest trước hạn. Ghi thêm phiên bản mới đè lên thì được, nên
+khi kiểm, Core đọc phiên bản **đầu tiên** của mọi manifest và so với từng đầu chuỗi, không tin `latest.json`.
 Dòng ghi sau lần xuất gần nhất chưa được neo.
 Audit của Workspace và các dòng Core ghi trước `core_0003` chưa có chuỗi.
 Không log Authorization/cookie/secret hoặc toàn bộ nội dung tài liệu.
