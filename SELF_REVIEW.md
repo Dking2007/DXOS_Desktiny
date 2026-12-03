@@ -32,8 +32,8 @@
   MPL-2.0, `psycopg` 3.2.10 → LGPL-3.0-only, khớp `THIRD_PARTY.md`. `coverage` (gói con của `pytest-cov`) chưa ghim
   trong `requirements.lock` → [#71](https://github.com/Dking2007/DXOS_Desktiny/issues/71).
 
-- **Đã kiểm 03/12, lần 2 (tag `v0.8.2` `c270bb3`, clone mới, Mai1174 chạy):** `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho
-  sạch, 645 tệp; `reuse lint` trên `git archive`: **638/638** tệp, đạt REUSE 3.3.
+- **Đã kiểm 04/12, lần 2 (tag `v0.8.3` `672e73f`, clone mới, Mai1174 chạy):** `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho
+  sạch, 649 tệp; `reuse lint` trên `git archive`: **642/642** tệp, đạt REUSE 3.3.
 
 ## 2. Thành phần bên ngoài
 
@@ -63,8 +63,8 @@ trong CI. Điểm cần chú ý:
   trong compose: PostgreSQL `17.5`, Valkey `8.1.1`, Mosquitto `2.0.20`, ClamAV `1.4.3`, Keycloak `26.2.5` nằm trong dải
   ảnh hưởng của CVE mới, đều đã có bản vá trên registry ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74)); ONLYOFFICE `10.0.0.1` đã vá; Nginx, RustFS chưa
   thấy CVE ảnh hưởng.
-- **Đã kiểm 03/12, lần 2 (`v0.8.2`, Mai1174 chạy):** `gen_third_party.mjs`: `THIRD_PARTY.md` không khác; `pip-licenses`: gói
-  copyleft duy nhất là `psycopg` (LGPL-3.0, đã khai báo); `npm audit` 0 lỗ hổng. **Chưa kiểm** lượt này: tra lại NVD cho image trong compose.
+- **Đã kiểm 04/12, lần 2 (`v0.8.3`, Mai1174 chạy):** `gen_third_party.mjs`: `THIRD_PARTY.md` không khác; `pip-licenses`: gói
+  copyleft duy nhất là `psycopg` (LGPL-3.0, đã khai báo); `npm audit` 0 lỗ hổng. **Chưa kiểm** lượt này: tra NVD. Đã quét image bằng Trivy 03/12 ([#129](https://github.com/Dking2007/DXOS_Desktiny/issues/129)).
 - Không có `vendor/`, `node_modules/` hay tệp nhị phân của bên khác trong Git (`audit_repo.mjs`).
 - Plugin `plugins/vn-document-format` là mã của nhóm, đã được ONLYOFFICE nhận vào kho của họ (mục 6). Ngày 29/11 so
   từng tệp (hash Git) với bản đã merge: 25/26 khớp, chép về tệp còn thiếu `translations/langs.json`.
@@ -123,12 +123,12 @@ trong CI. Điểm cần chú ý:
   cách B từ gói nguồn. `v0.8.0`: `make test` 457 đạt, 5 bỏ qua (không có PostgreSQL), vitest 212 đạt; tìm ra lệnh `uvicorn`,
   `alembic` trong `$PREFIX/bin` hỏng khi xóa mã nguồn. Sửa ở 0.8.1, kiểm lại: cài ra `/opt/desktiny`, dời thư mục nguồn, hai
   lệnh chạy, không còn đường dẫn nguồn.
-- **Đã kiểm 03/12, lần 2 (Core, tag `v0.8.2` `c270bb3`, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, clone mới):**
-  `ruff check packages services scripts tests examples infra` sạch; `pytest -q` với PostgreSQL 17.12 **469 đạt**, 0 bỏ qua;
-  `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác; `check_version.py`: 0.8.2 khớp 20 chỗ.
-- **Đã kiểm 03/12, lần 2 (Workspace, cùng bản clone, Node 22.23.5, Mai1174 chạy):** `npm run lint`, `typecheck`, `build` đạt; vitest
+- **Đã kiểm 04/12, lần 2 (Core, tag `v0.8.3` `672e73f`, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, clone mới):**
+  `ruff check packages services scripts tests examples infra` sạch; `pytest -q` với PostgreSQL 17.12 **471 đạt**, 0 bỏ qua;
+  `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác; `check_version.py`: 0.8.3 khớp 20 chỗ.
+- **Đã kiểm 04/12, lần 2 (Workspace, cùng bản clone, Node 22.23.5, Mai1174 chạy):** `npm run lint`, `typecheck`, `build` đạt; vitest
   **212/212**. Luồng hồ sơ qua trình duyệt, sao lưu và khôi phục, tự phục hồi trên tệp phát hành: [nghiem-thu.md](docs/nghiem-thu.md).
-  **Chưa kiểm** lượt này: `npm run test:e2e`, rà tay trên điện thoại 390 px.
+  `npm run test:e2e` **3/3** khi đã cài gói; kịch bản hồ sơ ở màn giả lập 390 px 14/14. **Chưa kiểm** lượt này: rà tay trên điện thoại thật.
 - **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -209,8 +209,8 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
   Trên stack mới tinh, chạy `demo-lake` trước `demo-ot` thì hồ dữ liệu trống (Core chưa có lịch sử) và `demo-audit`
   bỏ qua bước so với hồ dữ liệu; khi trình diễn chạy `demo-ot` trước.
 
-- **Đã kiểm 03/12, lần 2 (tệp phát hành `v0.8.2`, Mai1174):** `demo-ot`, `demo-lake`, `demo-lineage`, `demo-audit`, `demo-clamav`,
-  `demo-trace`, `demo-bench` đạt 7/7 ([log tóm tắt](docs/nghiem-thu/v0.8.2/tom-tat.txt)).
+- **Đã kiểm 04/12, lần 2 (tệp phát hành `v0.8.3`, Mai1174):** `demo-ot`, `demo-lake`, `demo-lineage`, `demo-audit`, `demo-clamav`,
+  `demo-trace`, `demo-bench` đạt 7/7 ([log tóm tắt](docs/nghiem-thu/v0.8.3/tom-tat.txt)).
 
 Đối chiếu đầy đủ: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
@@ -242,6 +242,6 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 |---|---|---|---|
 | Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | ________ |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | ________ |
-| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 03/12/2026 (`v0.8.2`) |
+| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 04/12/2026 (`v0.8.3`) |
 
 Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.

@@ -1,0 +1,18 @@
+dxos-0.8.0.tar.gz: OK
+== 0.8.0
+  API báo 0.8.0
+  luồng hồ sơ qua trình duyệt: 14 bước đạt, 0 bước lỗi
+  sao lưu: 0
+== nâng lên 0.8.3
+  up: 0
+  39 s
+  API báo 0.8.3
+nginx version: nginx/1.30.8
+  dữ liệu khớp (11 bảng, nội dung hồ sơ cùng mã băm)
+  E2E: 3 đạt
+  luồng hồ sơ qua trình duyệt: 14 bước đạt, 0 bước lỗi
+== lùi về 0.8.0
+  up: 0
+  API báo 0.8.0
+  dữ liệu khớp
+  luồng hồ sơ qua trình duyệt: 14 bước đạt, 0 bước lỗi

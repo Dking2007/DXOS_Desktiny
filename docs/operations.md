@@ -92,6 +92,13 @@ make doctor                                   # migrate xong, mọi dịch vụ 
 nén cạnh bản đang chạy, chép `.env` và `infra/identity/generated/` của bản cũ sang, rồi chạy lệnh `up` như trên **cùng tên
 project** (`COMPOSE_PROJECT_NAME` hoặc mặc định `dx-workspace`) để dùng lại volume.
 
+Đổi thư mục thì Compose tạo lại PostgreSQL nhưng giữ Keycloak, và Keycloak còn giữ kết nối cũ: vài lần đăng nhập đầu báo "Unexpected error when
+handling authentication request". Ngay sau lệnh `up`, chạy thêm (nâng hay lùi bản đều vậy):
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace restart identity
+```
+
 **Lùi bản:** `git checkout <tag cũ>` (hoặc thư mục giải nén cũ) rồi cùng lệnh `up --build -d`. `reconcile.py` tự làm việc
 này khi bản mới không khỏe. Chỉ khôi phục bản sao lưu khi bản mới đã sửa dữ liệu theo cách bản cũ không đọc được; CHANGELOG
 ghi rõ ở mục **Changed** khi có trường hợp đó.

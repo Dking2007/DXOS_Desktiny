@@ -1,6 +1,37 @@
 # Biên bản nghiệm thu
 
-Mới nhất ở trên. Cặp nộp bài là Core v0.8.3 + Expansion Pack v1.1.4; lượt trên tệp phát hành v0.8.3 ghi ở bản `main` của trang này sau khi gắn tag. Lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v0.8.3 + Expansion Pack v1.1.4; lượt cũ giữ nguyên để đối chiếu.
+
+## Lượt 04/12/2026 (00:30 giờ Việt Nam): Core v0.8.3 + Expansion Pack v1.1.4, cả hai từ tệp phát hành
+
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.3/tom-tat.txt)). Tệp tải từ trang Release, thư mục mới, cơ sở dữ liệu trống, `scripts/chay_that.sh` của chính bản
+đó, cùng máy với các lượt trước, do thành viên nhóm chạy (chưa phải người ngoài nhóm, #96). Giờ trong tóm tắt là UTC.
+
+| | |
+|---|---|
+| Core | tag `v0.8.3`, commit `672e73f595de04ee7e701446e303e59266469325`, [Release](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.3) |
+| Tệp Core | `dxos-0.8.3.tar.gz`, SHA-256 `68aaa0907775835a56050053c1f8959eb0ceb48f8fad57970659f86bd0462a9e`: khớp `SHA256SUMS`; chữ ký Sigstore hợp lệ (`cosign verify-blob`: Verified OK); GitHub có chứng nhận nguồn gốc cho đúng mã băm này; nội dung giống hệt `git archive v0.8.3` |
+| Expansion Pack | tag `v1.1.4`, commit `6107d55c19abb2ed67936cc4a36d00e0ab5b5ab3`; tệp có SHA-256 `6bea935719ff9de250ceb81d47af3f2eae64419f593310edbae56827500a3710` |
+
+| Mục | Kết quả |
+|---|---|
+| Bốn nguyên lý, truy ngược chỉ số, số đo | 7/7 lệnh `demo-*` |
+| Luồng hồ sơ qua trình duyệt, cài gói và plugin | 14/14 bước ở màn máy tính; 14/14 ở màn 390 px, 24 trang không tràn ngang |
+| ClamAV: sạch, EICAR, dịch vụ quét dừng, bật lại | 201, 422, 503, 201 |
+| Thử vượt rào | 15/15 kịch bản bị chặn |
+| Khả năng truy cập WCAG 2.1 A/AA | 22 màn hình, 0 lỗi nghiêm trọng hoặc cao |
+| Tự phục hồi | Khỏe lại sau 23 giây |
+| Sao lưu, khôi phục vào project tạm | 13 bảng (294 dòng) và 16 tệp khớp |
+| Đổi gói Một cửa → Nhân sự → Một cửa, mỗi lần một hồ sơ trọn vòng | Đạt cả hai chiều, container giữ nguyên |
+| `npm run test:e2e` khi đã cài gói | 3/3 |
+| Trivy trên image web vừa dựng (CRITICAL/HIGH đã có bản vá) | 0 |
+| `demo-bench` | 1.261 ms và 37 ms; 135 ms và 10 ms |
+
+**Nâng cấp 0.8.0 → 0.8.3 rồi lùi về 0.8.0** ([log](nghiem-thu/v0.8.3/nang-cap.txt)), làm theo [operations.md](operations.md) từ hai tệp phát hành, cùng một project có dữ liệu: sau khi nâng và sau khi lùi,
+số dòng của 11 bảng và mã băm nội dung hồ sơ, phiên bản bản ghi, tệp lưu trữ đều khớp; luồng hồ sơ đạt 14/14 ở cả ba chặng. Lượt thử đầu phát hiện vài lần đăng nhập
+ngay sau khi nâng bị Keycloak báo lỗi vì PostgreSQL bị tạo lại còn Keycloak giữ kết nối cũ; tài liệu nay thêm bước khởi động lại `identity`.
+
+---
 
 ## Lượt 03/12/2026, 15:11 UTC: Core v0.8.2 + Expansion Pack v1.1.4, cả hai từ tệp phát hành
 
