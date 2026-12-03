@@ -2,17 +2,18 @@
 
 Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.1 + Expansion Pack v1.1.3; lượt cũ giữ nguyên để đối chiếu.
 
-## Lượt 03/12/2026: Core v0.8.1 từ tệp phát hành + mã của Expansion Pack v1.1.3
+## Lượt 03/12/2026: Core v0.8.1 + Expansion Pack v1.1.3, cả hai từ tệp phát hành
 
-**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.1/tom-tat.txt)). Tệp Core tải từ trang Release, kiểm rồi giải nén ra thư mục mới; dựng
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.1/tom-tat.txt)). Hai tệp tải từ trang Release, kiểm rồi giải nén ra thư mục mới; dựng
 trên project Compose riêng với cơ sở dữ liệu trống, chạy `scripts/chay_that.sh` của chính bản đó.
 
 | | |
 |---|---|
 | Core | tag `v0.8.1`, commit `4a8848b3f25b7e938c95fee09435ab121de9760f`, [Release](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.1) |
 | Tệp Core | `dxos-0.8.1.tar.gz`, SHA-256 `5effadbc687d0841cd40723252db94cdcb8f6427b6dcdf03af31ba2a1a2e68cc`: khớp `SHA256SUMS`; `SHA256SUMS` có chữ ký Sigstore hợp lệ (`cosign verify-blob`: Verified OK); GitHub lưu chứng nhận nguồn gốc bản dựng cho đúng mã băm này, ghi `release.yml` ở `refs/tags/v0.8.1`; nội dung giải nén giống hệt `git archive v0.8.1` |
-| Expansion Pack | `a650bf9` (PR [#34](https://github.com/Dking2007/Desktiny_expansion_pack/pull/34), commit cuối trước tag `v1.1.3`), `scripts/dong_goi.py` ra 19 tệp `.zip`. Chạy trước khi có Release của Pack nên chưa kiểm mã băm tệp Pack |
-| Máy, thời gian | Cùng máy với lượt 30/11; 09:32–09:38 UTC, image nền đã có sẵn; do thành viên nhóm chạy |
+| Expansion Pack | tag `v1.1.3`, commit `9f02acb2031165ea7538816708c8a5412a4aac1f`, [Release](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3) |
+| Tệp Pack | `desktiny-expansion-pack-1.1.3.tar.gz`, SHA-256 `0a93c5a8101af2c3ada7140571154e59ccfed5df3969c78b8cd4a2ce28973e17`: khớp `SHA256SUMS` (Release của Pack không ký Sigstore); nội dung giống hệt `git archive v1.1.3`; `scripts/dong_goi.py` ra 19 tệp `.zip` |
+| Máy, thời gian | Cùng máy với lượt 30/11; 10:34–10:40 UTC, image nền đã có sẵn; do thành viên nhóm chạy, chưa phải người ngoài nhóm (#96) |
 
 | Mục | Kết quả |
 |---|---|
@@ -24,7 +25,40 @@ trên project Compose riêng với cơ sở dữ liệu trống, chạy `scripts
 | Tự phục hồi | Khỏe lại sau 23 giây |
 | Sao lưu, khôi phục vào project tạm | 13 bảng (294 dòng) và 16 tệp khớp |
 
-Hai lượt trước đó cũng đạt hết: 02/12 trên `6cddf73`, và 03/12 trên mã gộp PR #119 với #120 trước khi gắn tag. Những lần dừng giữa chừng và cách xử lý, mỗi lần đều gỡ stack
+### Đổi nghiệp vụ trên cùng Core
+
+Ngay trên stack vừa kiểm, `scripts/thu_doi_goi.sh` gỡ gói đang dùng, cài gói khác qua trình duyệt rồi chạy trọn một hồ sơ của gói mới
+(tạo, đính tệp, trình, trả lại, trình lại, duyệt hai bước). Chạy hai chiều, đều đạt ([log](nghiem-thu/v0.8.1/doi-goi.txt),
+[ảnh hồ sơ của gói Nhân sự](nghiem-thu/v0.8.1/goi-nhan-su-duyet-xong.png)):
+
+| Chiều | Sau khi gỡ | Sau khi cài gói mới |
+|---|---|---|
+| Nhân sự doanh nghiệp → Một cửa cấp xã (cài lại gói đã gỡ) | Giao diện mặc định; 0 quy trình của gói cũ; hồ sơ cũ vẫn mở được | 14/14 bước; hồ sơ theo biểu mẫu *Đề nghị chứng thực bản sao* |
+| Một cửa cấp xã → Nhân sự doanh nghiệp | Như trên | 14/14 bước; hồ sơ theo biểu mẫu *Đề xuất gia hạn* |
+
+Cả 14 container giữ nguyên ID, image và lúc khởi động trong mỗi lần đổi: không sửa, không dựng lại, không khởi động lại Core. Script này
+viết sau tag nên nằm trên `main`, không có trong `dxos-0.8.1.tar.gz`; nó chỉ bấm giao diện và đọc API của bản đã phát hành.
+
+Lỗi thấy trong lượt này: với Pack 1.1.3, khung *Hạn giải quyết* của hồ sơ đã kết thúc hiện thừa chữ “null” (thấy trong ảnh trên); không ảnh hưởng
+dữ liệu hay luồng duyệt. Bản sửa: [Pack #35](https://github.com/Dking2007/Desktiny_expansion_pack/pull/35).
+
+### Số đo
+
+`make demo-bench`, 1.000.000 dòng tổng hợp, năm lượt trên Core v0.8.1, mỗi lượt lấy trung vị 3 lần truy vấn; bảng ghi nhỏ nhất–lớn nhất của
+năm lượt ([log](nghiem-thu/v0.8.1/demo-bench.txt)). Máy: Intel Xeon E5-2620 v3, 16 CPU, 28 GB RAM, có dịch vụ khác cùng chạy.
+
+| Truy vấn | PostgreSQL | DuckDB trên Parquet |
+|---|---|---|
+| Đếm theo hành động và tháng | 1.227–1.368 ms | 35–41 ms |
+| Đếm một hành động trong một năm | 107–142 ms | 8–11 ms |
+| Dung lượng | 76,6 MB | 10,4 MB |
+
+Số phụ thuộc máy; khi trích dẫn chỉ nên nói thứ tự độ lớn (truy vấn tổng hợp nhanh hơn khoảng 30 lần). Tự phục hồi: hai lượt trên v0.8.1 đều 23 giây,
+tính từ lúc chạy `reconcile.py` tới khi API trả lời.
+
+### Các lượt trước
+
+Ba lượt trước đó cũng đạt hết: 02/12 trên `6cddf73`, 03/12 trên mã gộp PR #119 với #120 trước khi gắn tag, và 03/12 09:32 UTC trên tệp Core v0.8.1 với mã Pack `a650bf9`. Những lần dừng giữa chừng và cách xử lý, mỗi lần đều gỡ stack
 rồi chạy lại từ đầu:
 
 - 02/12: kịch bản ghi cứng tên `plugin-tinh-han-1.1.1.zip`, còn Pack 1.1.3 đóng ra bản 1.1.2. Nay tìm tệp theo tên gói.
