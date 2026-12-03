@@ -14,13 +14,13 @@ from dx_platform.errors import AppError
 from dx_workspace.config import Settings
 from dx_workspace.core_client import CoreClient
 from dx_workspace.main import create_app
-from dx_workspace.models import Base, Outbox, User
+from dx_workspace.models import Base, Outbox, Submission, User
 from dx_workspace.office import allowed_save_url, callback_claims, save_source_url
 from dx_workspace.schemas import condition_matches
 from dx_workspace.seed import seed
 from dx_workspace.worker import process_once
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 
@@ -251,8 +251,16 @@ def test_idempotency_namespace_and_content_privacy(world):
         assert client.get("/workspace/v1/cases").json()["items"] == []
 
 
-def test_return_revise_and_resubmit_keeps_snapshot(world):
+def test_return_revise_and_resubmit_keeps_snapshot(world, request):
     client, app, engine, _, _, actors, current, _, _ = world
+    # Submission ids are random; give the second round the smaller one, the order that used to come out wrong.
+    ids = ["00000000-0000-4000-8000-000000000001", "ffffffff-ffff-4fff-8fff-ffffffffffff"]
+
+    def choose_id(_target, _args, kwargs):
+        kwargs["id"] = ids.pop()
+
+    event.listen(Submission, "init", choose_id)
+    request.addfinalizer(lambda: event.remove(Submission, "init", choose_id))
     form = make_form(world)
     case = make_case(world, form)
     assert (
@@ -306,6 +314,10 @@ def test_return_revise_and_resubmit_keeps_snapshot(world):
     drain(world)
     detail = client.get(f"/workspace/v1/cases/{case['id']}").json()
     assert [x["payload_snapshot"]["amount"] for x in detail["submissions"]] == [100, 200]
+    first, second = (x["id"] for x in detail["submissions"])
+    rounds = [x["submission_id"] for x in detail["approval_tasks"]]
+    assert rounds == sorted(rounds, key=[first, second].index) and set(rounds) == {first, second}
+    assert detail["approval_tasks"][0]["decision"] == "return"
 
 
 def test_file_sharing_bytes_and_revocation(world):
