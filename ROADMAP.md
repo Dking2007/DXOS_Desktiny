@@ -49,6 +49,34 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 - Người ngoài nhóm cài thử trên Windows ([#96](https://github.com/Dking2007/DXOS_Desktiny/issues/96)); video có lời dẫn
   ([#97](https://github.com/Dking2007/DXOS_Desktiny/issues/97)).
 
+## Đường tới 1.0.0
+
+1.0.0 là lời cam kết: API và định dạng gói không vỡ trong suốt dãy 1.x, và một cơ quan nhỏ có thể tự vận hành. Chỉ gắn
+tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu ô nào thì tiếp tục ở dãy 0.x.
+
+**0.9.0: vận hành được**
+- [ ] Cấu hình chạy thật tách khỏi cấu hình dùng thử: Keycloak `start` thay `start-dev`, HTTPS, ClamAV bật sẵn, không có tài khoản demo.
+- [ ] Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; API vẫn kiểm lại như hiện nay.
+- [ ] Chia mạng nội bộ của Compose theo vai trò; ghim digest của image.
+- [ ] Trivy và `pip-audit` chặn CI với lỗi CRITICAL/HIGH đã có bản vá; ngoại lệ ghi lý do và hạn.
+- [ ] Giám sát và cảnh báo tập trung (tùy chọn khi dựng).
+- [ ] CI nâng cấp từ bản phát hành trước lên mã mới trên dữ liệu có sẵn, đối chiếu dữ liệu, thử lùi bản.
+- [ ] Gói `.zip` của Expansion Pack có chữ ký ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
+
+**0.10.0: mở và đo được**
+- [ ] Nhập, xuất quy trình theo BPMN 2.0 cho tập node đang có; phần không hỗ trợ phải báo rõ.
+- [ ] Bước duyệt có hạn và nhắc hạn nằm trong workflow của Core, không phụ thuộc Workspace.
+- [ ] Phả hệ cho mọi báo cáo, không chỉ chỉ số sự cố.
+- [ ] Bộ phát sự kiện ra ngoài cho outbox ([#27](https://github.com/Dking2007/DXOS_Desktiny/issues/27)).
+- [ ] Số đo nhiều người dùng đồng thời, có kịch bản chạy lại được và cấu hình máy.
+
+**1.0.0-rc: người khác xác nhận**
+- [ ] Đóng băng `/core/v1`, `desktiny-pack/1`, `desktiny-plugin/2`; CI báo đỏ khi hợp đồng đổi theo cách không tương thích; có chính sách ngừng hỗ trợ.
+- [ ] Người ngoài nhóm cài từ tệp phát hành trên Windows ([#96](https://github.com/Dking2007/DXOS_Desktiny/issues/96)) và trên Linux, chỉ theo tài liệu.
+- [ ] Người ngoài nhóm rà soát bảo mật; không còn lỗi mức cao chưa xử lý.
+- [ ] Từ 0.9.0, mọi PR có người khác đọc và ghi điều đã kiểm trước khi gộp.
+- [ ] Một đơn vị dùng thử ít nhất bốn tuần; lỗi gặp phải có issue.
+
 ## Dự kiến
 
 - OPC UA và CSDL chuỗi thời gian cho IT/OT (MQTT và bản sao số đã có ở Core).
