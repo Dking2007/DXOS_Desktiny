@@ -15,11 +15,14 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 | Core + Workspace (Tầng 1, 2) | <https://github.com/Dking2007/DXOS_Desktiny> | **`v0.8.1`** | `dxos-0.8.1.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM CycloneDX và SPDX |
 | Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.1.3`** | `desktiny-expansion-pack-1.1.3.tar.gz`, `SHA256SUMS` |
 
-Commit và SHA-256: xem trang Release của từng tag ([Core v0.8.1](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.1),
-[Pack v1.1.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3)) và tệp `SHA256SUMS` đính kèm. Trang này nằm
-trong chính gói nguồn nên không tự ghi được mã băm của gói.
+| Release | Commit | SHA-256 của tệp `.tar.gz` |
+|---|---|---|
+| [Core v0.8.1](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.1) | `4a8848b3f25b7e938c95fee09435ab121de9760f` | `5effadbc687d0841cd40723252db94cdcb8f6427b6dcdf03af31ba2a1a2e68cc` |
+| [Pack v1.1.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.3) | `9f02acb2031165ea7538816708c8a5412a4aac1f` | `0a93c5a8101af2c3ada7140571154e59ccfed5df3969c78b8cd4a2ce28973e17` |
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 03/12/2026 trên tệp phát hành Core v0.8.1 có chữ ký và mã của Pack v1.1.3, tất cả đạt; ngày 30/11/2026 trên
+Bảng này ghi sau khi gắn tag nên chỉ có trên `main`; bản của trang này trong gói nguồn không tự ghi được mã băm của chính gói.
+
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 03/12/2026 trên tệp phát hành của đúng cặp này, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
 tệp phát hành có chữ ký của cặp liền trước (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.1 chỉ có sửa lỗi, không đổi đường dẫn
 hay schema API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
@@ -65,7 +68,7 @@ duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, 
 | [nghiem-thu.md](nghiem-thu.md) | Biên bản nghiệm thu từng cặp phiên bản, ghi rõ chạy trên mã hay trên tệp phát hành; log và ảnh trong `docs/nghiem-thu/` |
 | [doi-chieu-de-thi.md](doi-chieu-de-thi.md) | Đối chiếu từng yêu cầu của đề: dịch vụ bắt buộc, 7 cụm, H-P-D-I, 4 nguyên lý, PoF, câu hỏi hội đồng |
 | [../SELF_REVIEW.md](../SELF_REVIEW.md) | Tự rà soát theo phiếu chấm PoF |
-| [demo.md](demo.md) | Kịch bản trình diễn 15 phút, checklist trước giờ diễn |
+| [demo.md](demo.md) | Kịch bản trình diễn 15 phút, bản rút gọn 10 phút, checklist trước giờ diễn |
 | [operations.md](operations.md) | Vận hành: doctor, nâng cấp và lùi bản, sao lưu và khôi phục có số đo, GitOps |
 | [security.md](security.md) | Mô hình bảo mật: SSO, quyền theo tài nguyên, ClamAV, ký số đo thiết bị, ký gói, container khóa quyền |
 | [Lượt CI](https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml?query=branch%3Amain) | Mỗi lần đẩy mã: unit, tích hợp, Core chạy một mình từ gói nguồn, chạy thật trên stack; kết quả lưu 30 ngày |

@@ -600,6 +600,7 @@ npm run dev --workspace apps/workspace-web
 | `npm run lint && npm run typecheck && npm run test && npm run build` | ESLint, vue-tsc, Vitest, build | `npm ci` |
 | `npm run test:e2e` | Playwright E2E có đăng nhập | Stack đang chạy và đã seed |
 | `scripts/chay_that.sh` | Dựng stack rồi chạy thật: `make demo-*`, luồng hồ sơ qua trình duyệt, ClamAV, thử vượt rào (`vuot-rao.mjs`), khả năng truy cập, tự phục hồi, sao lưu → khôi phục vào project tạm (CI chạy ở mỗi lần đẩy mã) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
+| `scripts/thu_doi_goi.sh` | Gỡ gói đang dùng, cài gói khác, chạy trọn một hồ sơ của gói mới; container và image phải giữ nguyên | Stack vừa chạy xong `chay_that.sh`; `dist/` của Pack |
 | `scripts/chay_chi_core.sh` | Core chạy một mình (`--profile core`): Workspace và trang web vắng mặt, ứng dụng ngoài `examples/core-client` và 5 lệnh demo chạy được; CI dựng từ chính gói nguồn phát hành | Docker, Python 3.13 |
 | `node tests/acceptance/tiep-can.mjs` | Khả năng truy cập WCAG 2.1 A/AA của 22 màn hình: 11 trang chính, trang chi tiết hồ sơ và công việc, hộp thoại, 5 tab console (axe-core); lỗi mức cao làm lệnh thất bại | Stack đang chạy, tệp credential; axe-core cài riêng: `npm install --prefix /tmp/axe axe-core@4.14.0`, rồi `AXE_SOURCE=/tmp/axe/node_modules/axe-core/axe.min.js` (công cụ đo, không vào lockfile) |
 | `make doctor` | Tự chẩn đoán máy, `.env` (khóa thiếu, giá trị mẫu, cookie Secure) và stack đang chạy, kèm cách sửa; chỉ đọc | Python 3 |

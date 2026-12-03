@@ -118,6 +118,21 @@ GitOps: nói thêm `make reconcile` (theo tag phát hành, tự quay về khi l�
 - Giới hạn nói thẳng: Ký số là mô phỏng, IT/OT dùng thiết bị giả lập, hồ dữ liệu chưa Iceberg, AI cần dịch vụ ngoài và
   mặc định tắt; lỗi còn mở có issue công khai.
 
+## Bản rút gọn 10 phút
+
+Dùng khi ban tổ chức cho ít thời gian hơn. Cùng máy, cùng dữ liệu, cùng phần Chuẩn bị; bỏ ONLYOFFICE, trình thiết kế quy trình và
+các plugin chạy riêng (Sổ văn bản, Ký số).
+
+| Phút | Phần | Làm gì | Câu cần nói |
+|---|---|---|---|
+| 0–1 | Bài toán, ranh giới | Sơ đồ kiến trúc trong README | Core chỉ có API; Workspace là một client; nghiệp vụ nằm trong gói `.zip` |
+| 1–5 | Một hồ sơ trọn vòng | Gói *Một cửa cấp xã*: `staff` tạo, đính tệp, trình; `manager` trả lại có lý do; `staff` bổ sung, trình lại; duyệt tới hết; mở lịch sử | Ai làm, lúc nào, bản tệp nào được chốt ở mỗi lần trình |
+| 5–7 | Nghiệp vụ thứ hai, cùng Core | `director` cài `nhan-su/goi-nhan-su-1.2.1.zip` (đã đóng sẵn): màu, tên, từ ngữ đổi; `staff` thấy *Đơn nghỉ phép* trong danh sách quy trình | Không sửa mã, không khởi động lại dịch vụ nào; `scripts/thu_doi_goi.sh` kiểm đúng điều này |
+| 7–9 | Bằng chứng kỹ thuật | `make demo-ot`, rồi `make demo-audit` | Số đo giả mạo bị từ chối; sửa nhật ký bị phát hiện kể cả khi tính lại cả chuỗi |
+| 9–10 | Bản nộp, giới hạn | Trang Release, [nghiem-thu.md](nghiem-thu.md); đọc mục *Giới hạn nói trước* của [nop-bai.md](nop-bai.md) | Đã chạy hai nghiệp vụ cụ thể, không nói là đã triển khai cho mọi cơ quan |
+
+Nếu trễ ở phút 5, bỏ `demo-ot`; không bỏ phần nghiệp vụ thứ hai.
+
 ## Câu hỏi hay gặp
 
 | Câu hỏi | Trả lời ngắn, có bằng chứng |
