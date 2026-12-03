@@ -20,8 +20,8 @@ pháp lý hoặc xác nhận đã hoàn tất license/security audit**.
 | Keycloak | 26.8.2 | Service SSO | [Apache-2.0](https://github.com/keycloak/keycloak/blob/main/LICENSE.txt) | Exact distribution/notice, CVEs |
 | Valkey | 8.1.12-alpine | Optional broker provision | [BSD-3-Clause](https://github.com/valkey-io/valkey/blob/unstable/COPYING) | Not used as history/runtime source |
 | RustFS | 1.0.7 | S3-compatible object storage | [Apache-2.0](https://github.com/rustfs/rustfs#license) | S3 API compatibility, image provenance |
-| Nginx | 1.28.3-alpine | Gateway/static host | [BSD-like](https://nginx.org/LICENSE) | OS dependencies and notices |
-| Alpine | 3.21.3 | One-shot realm file permissions helper | [Alpine package licenses](https://www.alpinelinux.org/about/) | Package inventory |
+| Nginx | 1.30.8-alpine | Gateway/static host | [BSD-like](https://nginx.org/LICENSE) | OS dependencies and notices |
+| Alpine | 3.21.10 | One-shot realm file permissions helper | [Alpine package licenses](https://www.alpinelinux.org/about/) | Package inventory |
 | ONLYOFFICE Docs | documentserver:10.0.0.1 | Optional separate Document Server | [License FAQ](https://www.onlyoffice.com/license-faq), [source license](https://github.com/ONLYOFFICE/DocumentServer/blob/master/LICENSE) | Community AGPL-3.0, logo/legal notices, edition/concurrency, fonts |
 
 Tags are pinned, not immutable digests. Before shipping, resolve and record image

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.2`). Commit ghi ở từng dòng "Đã kiểm" |
+| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.3`). Commit ghi ở từng dòng "Đã kiểm" |
 | Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |

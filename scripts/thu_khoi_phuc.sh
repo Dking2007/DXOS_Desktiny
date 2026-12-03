@@ -31,7 +31,7 @@ counts() {  # counts <project>: "<db>.<bảng>=<số dòng>" mỗi dòng
   done
 }
 objects() {  # số tệp dữ liệu trong volume kho đối tượng (bỏ tệp hệ thống .rustfs.sys và tệp khóa 0 byte)
-  docker run --rm -v "$1_object-data:/data:ro" alpine:3.21.3 sh -c \
+  docker run --rm -v "$1_object-data:/data:ro" alpine:3.21.10 sh -c \
     "find /data -type f -size +0 -not -path '*/.rustfs.sys/*' | wc -l"
 }
 

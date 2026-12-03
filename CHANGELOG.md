@@ -34,9 +34,20 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-04
+
+**PATCH**: một lỗi giao diện và image đã vá. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.2: thay mã, dựng lại image và khởi động lại.
+
 ### Fixed
 - Hộp thoại *Tạo hồ sơ* mở khi danh sách quy trình chưa về: mục vừa chọn biến mất và không tạo được bản nháp. Hộp thoại nay chờ đủ cả biểu mẫu lẫn quy trình.
 - `npm run test:e2e` chạy được cả khi đã cài gói giao diện (gói đổi chữ trên nút đăng nhập và menu).
+
+### Security
+- Image Nginx `1.28.3` → `1.30.8` (cổng và web), Alpine `3.21.3` → `3.21.10` ([#129](https://github.com/Dking2007/DXOS_Desktiny/issues/129)). Theo mô tả các CVE, cấu hình mặc định không
+  rơi vào điều kiện khai thác của Nginx; ai tự bật TLS hay HTTP/2 trên Nginx này nên nâng ngay.
+
+### Changed
+- CI chặn thư viện Python có giấy phép chưa duyệt và chạy phép thử đổi gói (#127) cùng E2E ở mỗi lần đẩy mã. Bảng công nghệ ở README khớp lockfile, có test giữ khớp.
 
 ## [0.8.2] - 2026-12-03
 
@@ -501,7 +512,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.7.0...v0.8.0

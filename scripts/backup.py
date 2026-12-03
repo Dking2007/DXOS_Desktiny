@@ -27,7 +27,7 @@ OBJECTS_FILE = "objects.tar.gz"
 CONFIG_FILE = "config.tar.gz"
 # What a restore on another machine needs besides the data: client secrets, encryption key, realm and demo accounts.
 CONFIG_PATHS = (".env", "infra/identity/generated")
-HELPER_IMAGE = "alpine:3.21.3"  # cùng ảnh với service identity-config trong compose.yaml
+HELPER_IMAGE = "alpine:3.21.10"  # cùng ảnh với service identity-config trong compose.yaml
 
 
 def compose_cmd(project: str, env_file: str, compose_file: Path) -> list[str]:

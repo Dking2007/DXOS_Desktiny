@@ -146,6 +146,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/chay_that.sh
+      - name: E2E trên stack vừa chạy, đã cài gói
+        run: |
+          pass="$(sed -nE 's/^staff[[:space:]]*[:=][[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' infra/identity/generated/demo-credentials.txt)"
+          test -n "$pass"   # thiếu mật khẩu thì test tự bỏ qua mà vẫn báo đạt
+          echo "::add-mask::$pass"
+          DX_E2E_STAFF_USERNAME=staff DX_E2E_PASSWORD="$pass" npm run test:e2e
       - name: Tóm tắt kết quả
         if: always()
         run: test -f test-results/chay-that/tom-tat.txt && { echo '```'; cat test-results/chay-that/tom-tat.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
