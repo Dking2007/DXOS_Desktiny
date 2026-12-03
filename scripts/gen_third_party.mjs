@@ -72,12 +72,12 @@ const services = [
   ['Valkey', '8.1.12-alpine', 'BSD-3-Clause', 'https://github.com/valkey-io/valkey', 'dịch vụ chạy riêng — thay Redis (không thuộc OSI ở bản 7.4+)'],
   ['RustFS', '1.0.7', 'Apache-2.0', 'https://github.com/rustfs/rustfs', 'dịch vụ chạy riêng — lưu trữ S3, thay MinIO (AGPL-3.0)'],
   ['Eclipse Mosquitto (tùy chọn)', '2.0.23', 'EPL-2.0 OR BSD-3-Clause', 'https://github.com/eclipse-mosquitto/mosquitto', 'dịch vụ chạy riêng (profile `ot`) — broker MQTT cho số đo thiết bị'],
-  ['Nginx', '1.28.3-alpine', 'BSD-2-Clause', 'https://nginx.org/LICENSE', 'dịch vụ chạy riêng — API gateway/static host'],
+  ['Nginx', '1.30.8-alpine', 'BSD-2-Clause', 'https://nginx.org/LICENSE', 'dịch vụ chạy riêng — API gateway/static host'],
   ['ONLYOFFICE Docs (tùy chọn)', '10.0.0.1', 'AGPL-3.0-only', 'https://github.com/ONLYOFFICE/DocumentServer', 'dịch vụ chạy riêng, mặc định TẮT; giao tiếp qua HTTP/JWT, không liên kết vào mã Desktiny'],
   ['ClamAV (tùy chọn)', '1.4.7', 'GPL-2.0-only', 'https://github.com/Cisco-Talos/clamav', 'dịch vụ chạy riêng (image `clamav/clamav`), mặc định TẮT; Core chỉ nói chuyện qua socket TCP (INSTREAM), không liên kết vào mã Desktiny'],
   ['Python (base image)', '3.13.18-slim-bookworm', 'PSF-2.0', 'https://docs.python.org/3/license.html', 'runtime của container API'],
   ['Node.js (build image)', '22.17.1-alpine', 'MIT', 'https://github.com/nodejs/node', 'chỉ dùng khi build frontend'],
-  ['Alpine Linux', '3.21.3', 'MIT (+ gói riêng)', 'https://www.alpinelinux.org/', 'helper một lần cấp quyền tệp realm'],
+  ['Alpine Linux', '3.21.10', 'MIT (+ gói riêng)', 'https://www.alpinelinux.org/', 'helper một lần cấp quyền tệp realm'],
 ]
 
 const out = []

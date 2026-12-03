@@ -6,10 +6,10 @@
 release phải ghi commit/source snapshot, dependency lock, image digest, cấu hình,
 lệnh, ngày chạy và kết quả. Không suy ra test đạt chỉ vì đã có endpoint hoặc UI.
 
-### Cập nhật 03/12/2026: cặp nộp bài và kiểm tự động
+### Cập nhật 04/12/2026: cặp nộp bài và kiểm tự động
 
-Cặp nộp bài là Core `v0.8.2` + Pack `v1.1.4` ([nop-bai.md](nop-bai.md)): nghiệm thu 03/12 trên tệp phát hành của đúng cặp này, cùng ngày trên `v0.8.1` + `v1.1.4`, và
-30/11 trên tệp phát hành của cặp liền trước `v0.8.0` + `v1.1.2`, tất cả đạt ([nghiem-thu.md](nghiem-thu.md)). Kết quả 29/11 bên dưới là trên cặp **cũ** v0.6.0 + v1.1.0. Từ
+Cặp nộp bài là Core `v0.8.3` + Pack `v1.1.4` ([nop-bai.md](nop-bai.md)): nghiệm thu 04/12 trên mã của cặp này trước khi gắn tag, 03/12 trên tệp phát hành `v0.8.2` + `v1.1.4`, và
+30/11 trên tệp phát hành `v0.8.0` + `v1.1.2`, tất cả đạt ([nghiem-thu.md](nghiem-thu.md)). Kết quả 29/11 bên dưới là trên cặp **cũ** v0.6.0 + v1.1.0. Từ
 30/11 CI chạy `scripts/chay_that.sh` trên `main` ở mỗi lần đẩy mã (bốn nguyên lý, luồng hồ sơ 14 bước, ClamAV, thử vượt
 rào, khả năng truy cập 22 màn hình, tự phục hồi, sao lưu → khôi phục) và `scripts/chay_chi_core.sh` dựng Core một mình
 từ gói nguồn phát hành. CI chưa thay hai mục: cài trên máy sạch do người ngoài nhóm (#96) và chạy trên Windows.

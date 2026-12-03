@@ -43,6 +43,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.2**
 - Bước duyệt của hồ sơ trình lại hiện đúng thứ tự.
 
+**0.8.3**
+- Hộp thoại *Tạo hồ sơ* chờ đủ danh sách quy trình; nâng image Nginx và Alpine đã có bản vá bảo mật.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
