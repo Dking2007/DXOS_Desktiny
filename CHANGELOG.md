@@ -36,13 +36,16 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [0.8.1] - 2026-12-03
 
-**PATCH**: sửa lỗi tìm ra khi dùng thử trọn vòng trên bản phát hành 0.8.0 và khi dựng lại trên máy sạch. API không đổi, không có
-migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại.
+**PATCH**: sửa lỗi tìm ra khi dùng thử trọn vòng trên bản phát hành 0.8.0 và khi dựng lại trên máy sạch. Không đổi đường dẫn
+hay schema API, không có migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại. Ai đọc tự động hai thứ sau cần chỉnh lại: tệp
+CSV của `/workspace/v1/reports` đổi tên cột, nhãn trạng thái và giờ; `GET /core/v1/audit-logs` và `/core/v1/workflow-runs` trả mục mới nhất
+trước.
 
 ### Fixed
 - Gỡ gói giao diện (hoặc nâng gói làm đổi biểu mẫu) mà biểu mẫu cũ đã có hồ sơ: biểu mẫu vẫn hiện ở mục “chưa có quy trình”, tạo
   hồ sơ theo nó thì **bỏ qua các bước duyệt của quy trình**. Nay biểu mẫu đó chuyển sang lưu trữ: hồ sơ cũ vẫn đọc được, không
-  tạo được hồ sơ mới.
+  tạo được hồ sơ mới. Áp dụng cả khi gói nâng cấp cài ở dạng nháp rồi quản trị viên phát hành sau. Biểu mẫu đã bị bỏ lại từ trước
+  0.8.1 được lưu trữ khi phát hành lại quy trình của gói đó.
 - Hồ sơ bị trả lại: người lập thấy ngay ai trả và lý do. Trang hồ sơ cập nhật trong vài giây sau thao tác (trước: khoảng 10 giây);
   chuông báo làm mới mỗi 20 giây (trước: 60).
 - Tạo hồ sơ: tải tệp lên ngay trong hộp thoại và chọn tệp ở mọi thư mục (trước chỉ thấy tệp ở thư mục gốc); rời trang khi đang
@@ -59,8 +62,19 @@ migration; nâng từ 0.8.0 chỉ cần thay mã và khởi động lại.
   OFL của phông chữ web ở `share/doc/desktiny/`.
 - `make dist` chạy trong thư mục giải nén báo rõ là cần bản clone Git.
 - `scripts/chay_that.sh` chạy được với mọi bản Expansion Pack (trước ghi cứng số phiên bản của một plugin, lỗi với Pack 1.1.3).
+- Sửa bản nháp, hồ sơ bị trả lại: tải tệp lên, chọn tệp ở mọi thư mục và bỏ từng tệp như lúc tạo (trước chỉ thấy tệp ở thư mục
+  gốc, không bỏ được tệp nằm trong thư mục).
+- Hộp thoại có ô tải tệp không còn đòi đóng khi bấm Hủy ở cửa sổ chọn tệp. Tệp đang tải của một hồ sơ đã bỏ không còn rơi vào
+  hồ sơ tạo sau đó. Một tệp tải lỗi không làm dừng các tệp còn lại.
+- Chọn tệp từ kho qua nhiều lần tìm: giữ đủ các tệp đã chọn.
+- Lý do trả lại trên trang hồ sơ là của lần trình gần nhất.
+- Danh sách công việc không nháy trắng khi đang gõ ô tìm.
+- `make install` từ thư mục có dấu cách trong đường dẫn: các lệnh trong `$PREFIX/bin` cũng được sửa.
 
 ### Security
+- Kiểm nhật ký (`GET /core/v1/audit-logs/verify`) so với **mọi** đầu chuỗi đã chép ra hồ dữ liệu, đọc phiên bản gốc của từng
+  manifest. Trước đây chỉ so với lần xuất gần nhất (mỗi giờ một lần), nên sửa nhật ký rồi tính lại cả chuỗi sẽ không còn bị phát
+  hiện sau lần xuất kế tiếp.
 - Tệp CSV: ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu nháy để Excel không chạy thành công thức.
 - `cross-spawn` 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m): công cụ lúc dựng giao diện, không vào bản chạy.
 
@@ -469,7 +483,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.5.1...v0.6.0

@@ -84,7 +84,7 @@ def test_lake_is_for_admins_only(setup):
 
 
 def test_anchor_in_the_lake_catches_a_rewritten_chain(setup):
-    client, engine, settings, _, _ = setup
+    client, engine, settings, _, root = setup
     make_history(client)
     client.post("/core/v1/lake/exports")
     assert client.get("/core/v1/audit-logs/verify").json()["anchor"]["ok"] is True
@@ -100,6 +100,39 @@ def test_anchor_in_the_lake_catches_a_rewritten_chain(setup):
         db.commit()
     result = client.get("/core/v1/audit-logs/verify").json()
     assert result["broken"] is None and result["anchor"]["ok"] is False and result["ok"] is False
+
+    # The next export copies the forged head too, so "latest" agrees again; the earlier manifest still does not.
+    client.post("/core/v1/lake/exports")
+    latest = root / settings.s3_lake_bucket / "_manifests/latest.json"
+    assert json.loads(latest.read_text())["audit_heads"]["workspace"]["entry_hash"] == prev
+    result = client.get("/core/v1/audit-logs/verify").json()
+    assert result["broken"] is None and result["anchor"]["ok"] is False and result["anchor"]["checked"] == 2
+
+
+def test_the_anchor_is_the_first_version_of_each_manifest():
+    import io
+    from types import SimpleNamespace
+
+    from dx_core import lake
+
+    bodies = {("_manifests/a.json", "goc"): {"run_id": "a", "created_at": "2026-01-01"},
+              ("_manifests/a.json", "gia"): {"run_id": "gia", "created_at": "2026-01-01"},
+              ("_manifests/b.json", "goc"): {"run_id": "b", "created_at": "2026-01-02"}}
+
+    class Client:
+        def get_paginator(self, name):
+            assert name == "list_object_versions"
+            listed = [("_manifests/a.json", "gia"), ("_manifests/a.json", "goc"), ("_manifests/b.json", "goc"),
+                      ("_manifests/latest.json", "x")]
+            # Versions of one key may be split between pages.
+            pages = [{"Versions": [{"Key": k, "VersionId": v} for k, v in part]} for part in (listed[:1], listed[1:])]
+            return SimpleNamespace(paginate=lambda **_: pages)
+
+        def get_object(self, Bucket, Key, VersionId):
+            return {"Body": io.BytesIO(json.dumps(bodies[Key, VersionId]).encode())}
+
+    settings = SimpleNamespace(storage_backend="s3", s3_lake_bucket="dx-lake")
+    assert [item["run_id"] for item in lake.anchors(SimpleNamespace(client=Client()), settings)] == ["a", "b"]
 
 
 def test_readings_keep_a_versioned_twin_and_an_alert_starts_the_incident_workflow(setup):

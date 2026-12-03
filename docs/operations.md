@@ -106,6 +106,9 @@ ghi rõ ở mục **Changed** khi có trường hợp đó.
   `LAKE_LOCK_MODE`, `LAKE_LOCK_DAYS`, `LAKE_LOCK_DAYS=0` để bỏ qua). Từ đó tệp Parquet và manifest **không xóa được**
   trước hạn, kể cả bằng khóa kho lưu trữ; chỉ `docker compose down -v` (xóa cả volume) mới xóa. Muốn thử trước, đặt
   `LAKE_LOCK_MODE=GOVERNANCE`.
+- Khôi phục CSDL về bản sao lưu cũ mà giữ nguyên bucket `dx-lake`: các dòng nhật ký sau bản sao lưu không còn, nên
+  `GET /core/v1/audit-logs/verify` báo `anchor.ok=false` và nêu manifest lệch đầu tiên. Đó là kết quả đúng; ghi lại lần khôi phục
+  trong biên bản vận hành.
 - Container dựng từ mã chạy chỉ đọc (`read_only`), bỏ mọi capability, `no-new-privileges`; thư mục tạm là `/tmp` trong
   bộ nhớ (512 MB). Plugin hay tích hợp tự thêm ghi tệp ra ổ đĩa của container sẽ cần một volume riêng.
 

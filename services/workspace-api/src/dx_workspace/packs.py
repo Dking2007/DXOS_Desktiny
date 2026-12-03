@@ -811,6 +811,8 @@ class Installer:
         elif kind == "forms":
             form = db.get(m.Form, object_id)
             if form and not retire_form(db, form.id):
+                if form.state == "published":
+                    return f"Giữ lại biểu mẫu “{form.name}”: một quy trình khác của cơ quan đang dùng."
                 return f"Giữ lại biểu mẫu “{form.name}” cho các hồ sơ đã có, không dùng để tạo hồ sơ mới."
         elif kind == "knowledge":
             article = db.get(m.AssistantArticle, object_id)

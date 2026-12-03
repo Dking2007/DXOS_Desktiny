@@ -51,8 +51,10 @@ for (const file of files) {
     comment(`${TAG}-FileCopyrightText: ${COPYRIGHT}`),
   ].join(eol)
   let out
-  if (raw.startsWith('#!') || /^<!doctype/i.test(raw)) {
-    const nl = raw.indexOf('\n')
+  // These must stay first in the file; an XML declaration or a doctype may span several lines.
+  const opening = /^<\?xml|^<!doctype/i.test(raw)
+  if (raw.startsWith('#!') || opening) {
+    const nl = raw.indexOf('\n', opening ? raw.indexOf('>') : 0)
     out = raw.slice(0, nl + 1) + header + eol + raw.slice(nl + 1)
   } else {
     out = header + eol + raw

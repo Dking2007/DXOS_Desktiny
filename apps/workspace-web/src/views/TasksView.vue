@@ -126,6 +126,7 @@ const tasks = useQuery({
         limit: 200,
       })}`,
     ),
+  placeholderData: (previous) => previous,
 })
 const items = computed(() => tasks.data.value?.items ?? [])
 const DONE = new Set(['completed', 'cancelled']) // as the server's FINAL

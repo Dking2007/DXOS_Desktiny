@@ -69,6 +69,8 @@ import PluginFrames from '../components/plugins/PluginFrames.vue'
 import PluginActions from '../components/plugins/PluginActions.vue'
 import type { PluginSlotItem } from '../components/plugins/PluginFrames.vue'
 import StepAnswerDialog from '../components/StepAnswerDialog.vue'
+import CaseFilesField from '../components/CaseFilesField.vue'
+import type { AttachedFile } from '../components/attachments'
 import { toast } from '../ui/toast'
 import { isOfficeFile, previewKind } from '../ui/preview'
 import { initialsOf } from '../ui/people'
@@ -208,21 +210,20 @@ const users = useQuery({
   queryKey: ['users'],
   queryFn: () => api.request<Page<User>>('/users'),
 })
-const files = useQuery({
-  queryKey: ['drive', 'case-picker'],
-  queryFn: () => api.request<Page<DriveFile>>('/drive/files'),
-})
 const editing = ref(false)
 const editTitle = ref('')
 const payload = ref<Record<string, unknown>>({})
-const fileIds = ref<string[]>([])
+const attached = ref<AttachedFile[]>([])
+const uploading = ref(false)
+const fileIds = computed(() => attached.value.map((file) => file.id))
 const errors = ref<Record<string, string>>({})
 const error = ref<unknown>(null)
 const busy = ref(false)
 const dirty = computed(
   () =>
     editing.value &&
-    (editTitle.value !== detail.data.value?.title ||
+    (uploading.value ||
+      editTitle.value !== detail.data.value?.title ||
       JSON.stringify(payload.value) !==
         JSON.stringify(detail.data.value?.payload) ||
       JSON.stringify(fileIds.value) !==
@@ -314,9 +315,11 @@ async function stepAnswered() {
 const returned = computed(() => {
   const value = detail.data.value
   if (value?.status !== 'needs_revision') return null
+  // Submissions come in order. An earlier round's reason was answered by submitting again.
+  const round = value.submissions.at(-1)?.id
   return (
     value.approval_tasks
-      .filter((task) => task.decision === 'return')
+      .filter((task) => task.decision === 'return' && task.submission_id === round)
       .sort((a, b) => (b.decided_at ?? '').localeCompare(a.decided_at ?? ''))[0] ?? null
   )
 })
@@ -534,7 +537,11 @@ function startEdit() {
   if (!detail.data.value) return
   editTitle.value = detail.data.value.title
   payload.value = JSON.parse(JSON.stringify(detail.data.value.payload))
-  fileIds.value = [...(detail.data.value.file_ids ?? [])]
+  // By id: a file that is no longer readable still belongs to the dossier until someone takes it off.
+  attached.value = (detail.data.value.file_ids ?? []).map(
+    (fileId) => detail.data.value!.files?.find((file) => file.id === fileId) ?? { id: fileId, name: 'Tệp không còn xem được' },
+  )
+  uploading.value = false
   errors.value = {}
   error.value = null
   editing.value = true
@@ -553,7 +560,7 @@ async function refresh() {
   await inbox.refetch()
 }
 const saveBlocked = computed(() =>
-  !editTitle.value.trim() ? 'Nhập tên hồ sơ trước.' : !dirty.value ? 'Chưa có thay đổi nào để lưu.' : '',
+  !editTitle.value.trim() ? 'Nhập tên hồ sơ trước.' : uploading.value ? 'Đang tải tệp lên.' : !dirty.value ? 'Chưa có thay đổi nào để lưu.' : '',
 )
 async function save() {
   if (!detail.data.value || busy.value || saveBlocked.value) return
@@ -885,6 +892,11 @@ function moveTab(step: number) {
         }}</span
       >
     </div>
+    <div v-else-if="detail.data.value.status === 'needs_revision'" class="notice warning error-inline">
+      <RotateCcw :size="18" /><span
+        >Quy trình yêu cầu bổ sung hồ sơ. Nội dung cần bổ sung nằm trong thông báo gửi cho người lập.</span
+      >
+    </div>
     <section class="card case-progress">
       <header class="progress-head">
         <strong>Tiến trình xử lý</strong>
@@ -1017,65 +1029,57 @@ function moveTab(step: number) {
             />
           </div>
         </section>
+        <!-- Kept mounted while editing: an upload goes on when the person looks at another tab. -->
+        <section v-if="editing" v-show="tab === 'files'" class="card">
+          <header class="card-header">
+            <h2>Tài liệu đính kèm</h2>
+            <Paperclip :size="18" class="muted" />
+          </header>
+          <div class="card-body">
+            <CaseFilesField v-model="attached" v-model:uploading="uploading" :disabled="busy" />
+          </div>
+        </section>
         <template v-if="tab === 'files'">
-          <section class="card">
+          <section v-if="!editing" class="card">
             <header class="card-header">
               <h2>Tài liệu đính kèm</h2>
               <Paperclip :size="18" class="muted" />
             </header>
-            <div v-if="editing" class="card-body">
-              <div class="case-document-list">
-                <label
-                  v-for="file in files.data.value?.items"
-                  :key="file.id"
-                  class="case-selection"
-                  ><input
-                    v-model="fileIds"
-                    type="checkbox"
-                    :value="file.id"
-                  /><span>{{ file.name }}</span></label
-                >
+            <div
+              v-for="file in detail.data.value.files || []"
+              :key="file.id"
+              class="list-row"
+            >
+              <span class="file-icon"><FileText :size="19" /></span>
+              <div class="grow">
+                <strong class="ellipsis" :title="file.name">{{ file.name }}</strong
+                ><small>Bản mới nhất trong kho · được chốt lại khi trình</small>
               </div>
-              <p v-if="!files.data.value?.items.length" class="muted">
-                Chưa có tệp. Tải tài liệu lên kho trước khi đính kèm.
-              </p>
-            </div>
-            <template v-else
-              ><div
-                v-for="file in detail.data.value.files || []"
-                :key="file.id"
-                class="list-row"
+              <button
+                v-if="previewKind(file.name)"
+                class="icon-button"
+                :aria-label="`Xem ${file.name}`"
+                title="Xem"
+                @click="preview = { fileId: file.id, name: file.name }"
               >
-                <span class="file-icon"><FileText :size="19" /></span>
-                <div class="grow">
-                  <strong class="ellipsis" :title="file.name">{{ file.name }}</strong
-                  ><small>Bản mới nhất trong kho · được chốt lại khi trình</small>
-                </div>
-                <button
-                  v-if="previewKind(file.name)"
-                  class="icon-button"
-                  :aria-label="`Xem ${file.name}`"
-                  title="Xem"
-                  @click="preview = { fileId: file.id, name: file.name }"
-                >
-                  <Eye :size="17" />
-                </button>
-                <button
-                  class="icon-button"
-                  :aria-label="`Tải ${file.name}`"
-                  title="Tải về"
-                  @click="download(file)"
-                >
-                  <Download :size="17" />
-                </button>
-              </div>
-              <StatePanel
-                v-if="!detail.data.value.files?.length"
-                empty
-                compact
-                title="Chưa đính kèm tài liệu"
-                description="Gắn tài liệu từ kho khi chỉnh sửa bản nháp. Khi trình, bản đang có sẽ được chốt lại."
-            /></template>
+                <Eye :size="17" />
+              </button>
+              <button
+                class="icon-button"
+                :aria-label="`Tải ${file.name}`"
+                title="Tải về"
+                @click="download(file)"
+              >
+                <Download :size="17" />
+              </button>
+            </div>
+            <StatePanel
+              v-if="!detail.data.value.files?.length"
+              empty
+              compact
+              title="Chưa đính kèm tài liệu"
+              description="Gắn tài liệu từ kho khi chỉnh sửa bản nháp. Khi trình, bản đang có sẽ được chốt lại."
+            />
           </section>
           <section class="card">
             <header class="card-header"><div><span class="eyebrow">KIỂM TRA SỐ LIỆU</span><h2>Đối chiếu với tài liệu gốc</h2></div

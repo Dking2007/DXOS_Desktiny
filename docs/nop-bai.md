@@ -20,8 +20,8 @@ Commit và SHA-256: xem trang Release của từng tag ([Core v0.8.1](https://gi
 trong chính gói nguồn nên không tự ghi được mã băm của gói.
 
 Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 02/12/2026 trên mã của đúng cặp này trước khi gắn tag, tất cả đạt; ngày 30/11/2026 trên
-tệp phát hành có chữ ký của cặp liền trước (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.1 chỉ có sửa lỗi, API không đổi, không có
-migration ([CHANGELOG](../CHANGELOG.md)).
+tệp phát hành có chữ ký của cặp liền trước (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.1 chỉ có sửa lỗi, không đổi đường dẫn
+hay schema API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
 plugin) là sản phẩm của bước `make dist` từ mã nguồn đó, không phải tệp đính kèm Release. Mỗi `.zip` tự mang `LICENSE`,
@@ -62,7 +62,7 @@ duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [nghiem-thu.md](nghiem-thu.md) | Biên bản nghiệm thu trên cặp tag, từ tệp phát hành, kèm log và ảnh trong `docs/nghiem-thu/` |
+| [nghiem-thu.md](nghiem-thu.md) | Biên bản nghiệm thu từng cặp phiên bản, ghi rõ chạy trên mã hay trên tệp phát hành; log và ảnh trong `docs/nghiem-thu/` |
 | [doi-chieu-de-thi.md](doi-chieu-de-thi.md) | Đối chiếu từng yêu cầu của đề: dịch vụ bắt buộc, 7 cụm, H-P-D-I, 4 nguyên lý, PoF, câu hỏi hội đồng |
 | [../SELF_REVIEW.md](../SELF_REVIEW.md) | Tự rà soát theo phiếu chấm PoF |
 | [demo.md](demo.md) | Kịch bản trình diễn 15 phút, checklist trước giờ diễn |

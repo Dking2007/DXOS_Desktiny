@@ -1,4 +1,4 @@
-Một phần 28/10: E2E tạo hồ sơ nháp và tải lại; luồng gửi/trả lại/duyệt mới kiểm bằng pytest |||
+# Checklist nghiệm thu
 
 ## Trạng thái tại thời điểm tạo bộ cài
 

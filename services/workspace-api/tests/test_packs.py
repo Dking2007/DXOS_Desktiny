@@ -231,6 +231,36 @@ def test_an_upgrade_that_changes_the_form_archives_the_one_dossiers_were_filed_o
     drain(world)
 
 
+def test_an_upgrade_published_later_by_hand_also_archives_the_old_form(world):  # noqa: F811
+    _, _, engine, _, _, _, _, _, _ = world
+    name, path = "Giáo viên xin nghỉ phép", "processes/xin-nghi-phep-giao-vien.json"
+    install(as_(world, "director"), school())
+    staff = as_(world, "staff")
+    old = next(i for i in staff.get(API + "/processes/available").json()["items"] if i["name"] == name)
+    payload = {"ly_do": "Việc gia đình", "tu_ngay": "2026-11-20", "den_ngay": "2026-11-21", "so_ngay": 2}
+    body = {"title": "Nghỉ", "form_id": old["form_id"], "process_id": old["id"], "payload": payload}
+    assert staff.post(API + "/cases", json=body, headers={"Idempotency-Key": "before"}).status_code == 201
+    newer = school(version="0.3.0")
+    process = json.loads(newer[path])
+    process["form"]["fields"][0]["label"] += " (mới)"
+    process["publish"] = False
+    newer[path] = json.dumps(process, ensure_ascii=False).encode()
+    install(as_(world, "director"), newer)
+    with Session(engine) as db:  # the old version is still in force, on the old form
+        assert db.get(Form, old["form_id"]).state == "published"
+        revision = db.get(AutomationRule, old["id"]).revision
+    published = as_(world, "director").post(
+        f"{API}/processes/{old['id']}/publish", json={"expected_revision": revision}
+    )
+    assert published.status_code == 200, published.text
+    staff = as_(world, "staff")
+    assert old["form_id"] not in [form["id"] for form in staff.get(API + "/forms?limit=200").json()["items"]]
+    without = {"title": "Lách", "form_id": old["form_id"], "payload": payload}
+    again = staff.post(API + "/cases", json=without, headers={"Idempotency-Key": "after"})
+    assert again.status_code == 422 and again.json()["code"] == "form_invalid"
+    drain(world)
+
+
 def test_the_organisation_builds_its_own_pack_exports_it_and_it_installs_elsewhere(world):  # noqa: F811
     director = as_(world, "director")
     install(director, school())

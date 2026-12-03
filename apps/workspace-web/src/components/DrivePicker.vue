@@ -23,17 +23,12 @@ const files = useQuery({
       `/drive/files?limit=50${query.value ? `&q=${encodeURIComponent(query.value)}` : ''}`,
     ),
 })
-const chosen = ref<string[]>([])
+// Whole files, not ids: a file ticked in one search stays chosen when the next search no longer lists it.
+const chosen = ref<DriveFile[]>([])
+const isChosen = (id: string) => chosen.value.some((file) => file.id === id)
 const items = computed(() => (files.data.value?.items ?? []).filter((f) => !props.exclude?.includes(f.id)))
-function toggle(id: string) {
-  chosen.value = chosen.value.includes(id) ? chosen.value.filter((x) => x !== id) : [...chosen.value, id]
-}
-function pick() {
-  const all = files.data.value?.items ?? []
-  emit(
-    'picked',
-    chosen.value.map((id) => all.find((f) => f.id === id)!).filter(Boolean),
-  )
+function toggle(file: DriveFile) {
+  chosen.value = isChosen(file.id) ? chosen.value.filter((x) => x.id !== file.id) : [...chosen.value, file]
 }
 </script>
 <template>
@@ -57,7 +52,7 @@ function pick() {
     />
     <div v-if="items.length" class="picker-list">
       <label v-for="file in items" :key="file.id" class="list-row picker-row">
-        <input type="checkbox" :checked="chosen.includes(file.id)" @change="toggle(file.id)" />
+        <input type="checkbox" :checked="isChosen(file.id)" @change="toggle(file)" />
         <FileText :size="16" aria-hidden="true" class="picker-icon" />
         <span class="grow"
           ><span class="picker-name" :title="file.name">{{ file.name }}</span
@@ -72,7 +67,7 @@ function pick() {
         class="button"
         :disabled="!chosen.length"
         :title="chosen.length ? '' : 'Chọn ít nhất một tệp.'"
-        @click="pick"
+        @click="emit('picked', chosen)"
       >
         {{ chosen.length ? `Đính kèm ${chosen.length} tệp` : 'Đính kèm tệp' }}
       </button>

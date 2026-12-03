@@ -243,7 +243,9 @@ def demo_audit(db, store, settings):
     if anchor is None:
         print("      (chưa có bản xuất hồ dữ liệu nào giữ đầu chuỗi; chạy demo lake trước để thấy bước này)")
     else:
-        ok(f"so với đầu chuỗi đã chép ra hồ dữ liệu (manifest {anchor['manifest'][:8]}…): khớp={anchor['ok']}")
+        if anchor["ok"]:
+            fail("chuỗi tính lại vẫn khớp mọi đầu chuỗi trong hồ dữ liệu")
+        ok(f"so với {anchor['checked']} đầu chuỗi đã chép ra hồ dữ liệu: lệch ở manifest {anchor['manifest'][:8]}…, khớp=False")
         if (lake.lock_status(store, settings) or {}).get("enabled"):
             answer = lake.try_erase_manifest(store, settings, anchor["manifest"])
             if answer != "refused":

@@ -21,7 +21,7 @@ liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh**
 | # | Kiểm | Lệnh hay cách làm | Đạt khi |
 |---|---|---|---|
 | 1 | Dịch vụ khỏe, cấu hình đúng | `make doctor` | 0 lỗi; ClamAV `healthy` |
-| 2 | Dữ liệu mẫu sạch | Đặt lại *chỉ project demo*: `docker compose -p dxdemo --env-file .env -f infra/compose/compose.yaml --profile workspace --profile ot --profile security down -v`, rồi dựng lại như mục Chuẩn bị | Trang chủ có đúng dữ liệu mẫu, không còn hồ sơ của lần dượt trước |
+| 2 | Dữ liệu mẫu sạch | Đặt lại *chỉ project demo*: `docker compose -p dxdemo --env-file .env -f infra/compose/compose.yaml --profile workspace --profile ot --profile security --profile office down -v`, rồi dựng lại như mục Chuẩn bị | Trang chủ có đúng dữ liệu mẫu, không còn hồ sơ của lần dượt trước |
 | 3 | Tài khoản | Đăng nhập lần lượt `staff`, `manager`, `director`, `technical-admin` (mật khẩu trong tệp credential, không chiếu lên màn hình) | Cả bốn vào được; đã bấm hết phần giới thiệu 6 bước của lần đăng nhập đầu |
 | 4 | Gói mở rộng | Quản trị › Gói giao diện: gói *Một cửa cấp xã* đã cài; Plugin: Tính hạn, Sổ văn bản, Ký số đã duyệt quyền | Xem trước gói báo đúng nhà phát hành (hoặc "chưa ký" nếu Pack chưa ký) |
 | 5 | Lệnh bốn nguyên lý chạy trước một lượt | `make demo` (ot → lake → lineage → audit), `make demo-clamav`, `make demo-trace` | Mọi dòng có ✓, không dòng ✗ |
@@ -92,8 +92,8 @@ liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh**
 ### 9–13: Bốn nguyên lý (terminal)
 
 Kể thành **một sự cố**: cảm biến báo máy quá nhiệt (`demo-ot`), số đo vào hồ dữ liệu (`demo-lake`), biết nó đi từ đâu
-tới đâu (`demo-lineage`), không ai sửa được dấu vết (`demo-audit`), và chỉ số của lãnh đạo truy ngược về đúng số đo đó
-(`demo-trace`). Hết giờ thì bỏ `demo-clamav`, rồi `demo-lineage`.
+tới đâu (`demo-lineage`), không ai sửa được dấu vết (`demo-audit`), và chỉ số của lãnh đạo truy ngược về số đo nguồn
+(`demo-trace`; lệnh này tạo một sự cố mới với thiết bị `may-bom-<giờ>` nên mã trên màn hình khác lượt `demo-ot`). Hết giờ thì bỏ `demo-clamav`, rồi `demo-lineage`.
 
 Mỗi lệnh in từng bước đã kiểm: `demo-ot`, `demo-trace` khoảng 12 giây, các lệnh khác khoảng 3 giây (đo 02/12). Đọc dòng có dấu ✓. Chạy `demo-ot` trước: trên máy mới, số đo
 nó tạo ra là dữ liệu để `demo-lake` có cái xuất ra hồ dữ liệu (`make demo` đã chạy đúng thứ tự này).

@@ -15,7 +15,6 @@ import {
   FilePlus2,
   Files,
   Flame,
-  FolderOpen,
   Grid2X2,
   List,
   Paperclip,
@@ -23,7 +22,6 @@ import {
   Search,
   Send,
   SlidersHorizontal,
-  Upload,
   X,
 } from 'lucide-vue-next'
 import { api } from '../api'
@@ -46,8 +44,8 @@ import { useDebounced } from '../ui/debounced'
 import { confirmDiscard, useUnsavedGuard } from '../ui/unsaved'
 import StatusBadge from '@dx/web-shared/components/StatusBadge.vue'
 import SchemaForm from '@dx/web-shared/components/SchemaForm.vue'
-import DrivePicker from '../components/DrivePicker.vue'
-import { uploadToDrive } from '../components/attachments'
+import CaseFilesField from '../components/CaseFilesField.vue'
+import type { AttachedFile } from '../components/attachments'
 import { initialsOf } from '../ui/people'
 import { caseTone } from '../ui/caseFolder'
 const route = useRoute()
@@ -348,31 +346,8 @@ const title = ref('')
 const formId = ref('')
 const processId = ref('')
 const payload = ref<Record<string, unknown>>({})
-const attached = ref<{ id: string; name: string | null }[]>([])
-const fileIds = computed(() => attached.value.map((file) => file.id))
-const picking = ref(false)
+const attached = ref<AttachedFile[]>([])
 const uploading = ref(false)
-const uploadInput = ref<HTMLInputElement>()
-function attach(files: { id: string; name: string | null }[]) {
-  const known = new Set(fileIds.value)
-  attached.value = [
-    ...attached.value,
-    ...files.filter((file) => !known.has(file.id)),
-  ]
-}
-async function uploadPicked(event: Event) {
-  const input = event.target as HTMLInputElement
-  const chosen = [...(input.files ?? [])]
-  input.value = ''
-  uploading.value = true
-  try {
-    for (const file of chosen) attach([await uploadToDrive(file)])
-  } catch (cause) {
-    toast.error(cause)
-  } finally {
-    uploading.value = false
-  }
-}
 const priority = ref<'low' | 'normal' | 'high' | 'urgent'>('normal')
 const errors = ref<Record<string, string>>({})
 const error = ref<unknown>(null)
@@ -588,6 +563,7 @@ function openCreate() {
   processId.value = ''
   formId.value = ''
   attached.value = []
+  uploading.value = false
   errors.value = {}
   showCreate.value = true
   error.value = null
@@ -599,7 +575,8 @@ const createDirty = computed(
     !!title.value.trim() ||
     !!formId.value ||
     priority.value !== 'normal' ||
-    fileIds.value.length > 0 ||
+    attached.value.length > 0 ||
+    uploading.value ||
     JSON.stringify(payload.value) !==
       JSON.stringify(initialPayload(selectedForm.value?.fields ?? [])),
 )
@@ -639,7 +616,7 @@ async function create() {
         form_id: formId.value,
         process_id: processId.value || null,
         payload: payload.value,
-        file_ids: fileIds.value,
+        file_ids: attached.value.map((file) => file.id),
         priority: priority.value,
       } satisfies components['schemas']['CaseCreate']),
     })
@@ -1243,57 +1220,11 @@ async function create() {
           </div>
           <div>
             <span class="eyebrow">TÀI LIỆU ĐÍNH KÈM</span>
-            <div class="inline-actions case-attach">
-              <button
-                type="button"
-                class="button secondary small"
-                :disabled="busy || uploading"
-                @click="uploadInput?.click()"
-              >
-                <Upload :size="14" />{{
-                  uploading ? 'Đang tải lên…' : 'Tải tệp lên'
-                }}</button
-              ><button
-                type="button"
-                class="button secondary small"
-                :disabled="busy || uploading"
-                @click="picking = true"
-              >
-                <FolderOpen :size="14" />Chọn từ kho
-              </button>
-              <input
-                ref="uploadInput"
-                type="file"
-                multiple
-                hidden
-                @change="uploadPicked"
-              />
-            </div>
-            <p v-if="!attached.length" class="muted">
-              Chưa đính kèm tệp nào. Có thể bổ sung sau, trước khi chuyển duyệt.
-            </p>
-            <div class="case-document-list">
-              <div
-                v-for="file in attached"
-                :key="file.id"
-                class="case-selection"
-              >
-                <Paperclip :size="15" aria-hidden="true" /><span
-                  class="case-file-name grow"
-                  :title="file.name ?? ''"
-                  >{{ file.name }}</span
-                ><button
-                  type="button"
-                  class="icon-button"
-                  :aria-label="`Bỏ ${file.name}`"
-                  title="Bỏ khỏi hồ sơ"
-                  :disabled="busy"
-                  @click="attached = attached.filter((f) => f.id !== file.id)"
-                >
-                  <X :size="15" />
-                </button>
-              </div>
-            </div>
+            <CaseFilesField
+              v-model="attached"
+              v-model:uploading="uploading"
+              :disabled="busy"
+            />
           </div>
           <div class="notice">
             <Files :size="19" /><span
@@ -1321,22 +1252,8 @@ async function create() {
       </div>
     </form></ModalDialog
   >
-  <DrivePicker
-    v-if="picking"
-    :exclude="fileIds"
-    @close="picking = false"
-    @picked="
-      (files) => {
-        attach(files)
-        picking = false
-      }
-    "
-  />
 </template>
 <style scoped>
-.case-attach {
-  margin: 8px 0 10px;
-}
 /* A long list is read as a table: one line per dossier, columns that line up, a sticky header, totals in view. */
 .tab-count {
   margin-left: 6px;
@@ -2071,11 +1988,5 @@ async function create() {
 }
 .case-divider {
   margin: 0;
-}
-.case-file-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>
