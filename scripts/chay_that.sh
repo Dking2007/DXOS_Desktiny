@@ -162,4 +162,10 @@ step "Sao lưu rồi khôi phục vào project tạm"
 result=$(PYTHON="$PYTHON" OUT="$OUT/khoi-phuc" scripts/thu_khoi_phuc.sh 2>&1) || { echo "$result"; bad "sao lưu → khôi phục"; }
 ok "$(echo "$result" | tail -1)"
 
+step "Đổi nghiệp vụ: gỡ gói đang dùng, cài gói khác, Core giữ nguyên"
+PACK_DIR="$PACK_DIR" CREDS="$CREDS" BASE_URL="$BASE_URL" NODE="$NODE" PYTHON="$PYTHON" OUT="$OUT/doi-goi" scripts/thu_doi_goi.sh \
+  > "$OUT/doi-goi.txt" 2>&1 || { cat "$OUT/doi-goi.txt"; bad "đổi gói"; }
+ok "$(tail -2 "$OUT/doi-goi.txt" | head -1 | sed 's/^ĐẠT *//')"
+ok "$(tail -1 "$OUT/doi-goi.txt" | sed 's/^ĐẠT *//')"
+
 printf '\nTất cả đạt. Chi tiết trong %s/\n' "$OUT" | tee -a "$SUMMARY"

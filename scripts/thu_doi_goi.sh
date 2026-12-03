@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 #
 # Đổi nghiệp vụ trên một stack đang chạy mà không sửa Core: gỡ gói đang dùng, cài gói khác (mặc định: Nhân sự doanh nghiệp),
-# chạy trọn một hồ sơ của gói mới, rồi so container và image trước với sau. Chạy sau scripts/chay_that.sh (không đặt DOWN=1):
+# chạy trọn một hồ sơ của gói mới, rồi so container và image trước với sau. scripts/chay_that.sh gọi script này ở bước cuối; chạy riêng:
 #
 #   BASE_URL=http://localhost:8080 COMPOSE_PROJECT_NAME=dxchaythat PACK_DIR=<kho Pack>/dist scripts/thu_doi_goi.sh
 set -Eeuo pipefail
