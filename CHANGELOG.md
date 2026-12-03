@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Fixed
+- Hộp thoại *Tạo hồ sơ* mở khi danh sách quy trình chưa về: mục vừa chọn biến mất và không tạo được bản nháp. Hộp thoại nay chờ đủ cả biểu mẫu lẫn quy trình.
+- `npm run test:e2e` chạy được cả khi đã cài gói giao diện (gói đổi chữ trên nút đăng nhập và menu).
+
 ## [0.8.2] - 2026-12-03
 
 **PATCH**: một lỗi hiển thị. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.1 chỉ cần thay mã và khởi động lại.
