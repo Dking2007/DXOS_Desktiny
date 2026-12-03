@@ -33,3 +33,10 @@
   ✓ đếm theo hành động và tháng: PostgreSQL 1227.0 ms, DuckDB trên Parquet 35.1 ms (nhanh hơn 35 lần), cùng kết quả
   ✓ đếm một hành động trong một năm: PostgreSQL 113.8 ms, DuckDB trên Parquet 9.9 ms (nhanh hơn 11 lần), cùng kết quả
       trung vị 3 lần chạy; số đo phụ thuộc máy, ý nghĩa ở thứ tự độ lớn
+== Lượt 6
+(i) Cùng một truy vấn phân tích trên CSDL giao dịch và trên hồ dữ liệu (1.000.000 dòng tổng hợp)
+  ✓ PostgreSQL (bảng tạm, không chạm bảng thật): 76,6 MB, nạp 1.86 s
+  ✓ Parquet (tệp tạm, DuckDB): 10,4 MB, ghi 0.62 s
+  ✓ đếm theo hành động và tháng: PostgreSQL 1230.1 ms, DuckDB trên Parquet 32.7 ms (nhanh hơn 38 lần), cùng kết quả
+  ✓ đếm một hành động trong một năm: PostgreSQL 114.9 ms, DuckDB trên Parquet 10.1 ms (nhanh hơn 11 lần), cùng kết quả
+      trung vị 3 lần chạy; số đo phụ thuộc máy, ý nghĩa ở thứ tự độ lớn
