@@ -1,8 +1,35 @@
 # Biên bản nghiệm thu
 
-Hai lượt, mới nhất ở trên. Lượt trên **cặp nộp bài** là lượt có hiệu lực; lượt cũ giữ nguyên để đối chiếu.
+Ba lượt, mới nhất ở trên. Cặp nộp bài là Core v0.8.1 + Expansion Pack v1.1.3; lượt cũ giữ nguyên để đối chiếu.
 
-## Lượt 30/11/2026: cặp nộp bài Core v0.8.0 + Expansion Pack v1.1.2
+## Lượt 02/12/2026: mã của cặp nộp Core v0.8.1 + Expansion Pack v1.1.3, trước khi gắn tag
+
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.1/tom-tat.txt)). Hai gói nguồn tạo bằng `git archive`, giải nén ra thư mục mới, dựng
+trên project Compose riêng với cơ sở dữ liệu trống, chạy `scripts/chay_that.sh`. Chạy trước khi có Release nên **chưa** kiểm chữ ký và
+mã băm của tệp phát hành; hai việc đó làm theo mục “Kiểm tệp tải về” của [nop-bai.md](nop-bai.md).
+
+| | |
+|---|---|
+| Core | `6cddf73` (nhánh 0.8.1) cùng bản sửa `tests/acceptance/nghiem-thu.mjs` nói bên dưới; sau đó chỉ đổi tài liệu |
+| Expansion Pack | `e7b0aec` (nhánh 1.1.3), `scripts/dong_goi.py` ra 19 tệp `.zip`; sau đó chỉ đổi tài liệu |
+| Máy, thời gian | Cùng máy với lượt 30/11; 15:37–15:43 UTC, image nền đã có sẵn; do thành viên nhóm chạy |
+
+| Mục | Kết quả |
+|---|---|
+| Bốn nguyên lý, truy ngược chỉ số | 7/7 lệnh `demo-*`; số đo giả mạo bị từ chối, hồ dữ liệu không xóa được |
+| Luồng hồ sơ qua trình duyệt, cài gói và plugin từ Pack 1.1.3 | 14/14 bước |
+| Kiểm dịch ClamAV: sạch, EICAR, dịch vụ quét dừng, bật lại | 201, 422, 503, 201 |
+| Thử vượt rào | 15/15 kịch bản bị chặn |
+| Khả năng truy cập WCAG 2.1 A/AA | 22 màn hình, 0 lỗi nghiêm trọng hoặc cao |
+| Tự phục hồi | Khỏe lại sau 28 giây |
+| Sao lưu, khôi phục vào project tạm | 13 bảng (294 dòng) và 16 tệp khớp |
+
+Lần chạy đầu dừng ở bước cài plugin: kịch bản ghi cứng tên `plugin-tinh-han-1.1.1.zip`, còn Pack 1.1.3 đóng ra bản 1.1.2. Đã sửa để
+tìm tệp theo tên gói, rồi gỡ stack và chạy lại cả lượt từ đầu.
+
+---
+
+## Lượt 30/11/2026: cặp liền trước Core v0.8.0 + Expansion Pack v1.1.2
 
 **Kết quả: tất cả đạt.** Dựng từ hai tệp phát hành tải về, theo hướng dẫn công khai, chạy `scripts/chay_that.sh` của chính
 bản phát hành (cùng bộ kiểm CI chạy ở mỗi lần đẩy mã). Bằng chứng: [`nghiem-thu/v0.8.0/`](nghiem-thu/v0.8.0/).

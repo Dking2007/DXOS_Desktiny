@@ -39,7 +39,7 @@ const notifications = useQuery({
   queryKey: ['notifications'],
   queryFn: () => api.request<Page<Notification>>('/notifications'),
   enabled: computed(() => !!session.user),
-  refetchInterval: 60_000,
+  refetchInterval: 20_000,
 })
 const items = computed(() => notifications.data.value?.items ?? [])
 const unreadCount = computed(() => items.value.filter((item) => !item.read_at).length)

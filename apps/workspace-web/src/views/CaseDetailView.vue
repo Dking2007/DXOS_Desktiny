@@ -82,6 +82,8 @@ const router = useRouter()
 const queryClient = useQueryClient()
 const session = useSession()
 const id = String(route.params.id)
+// Core moves the dossier on just after an action is accepted: look again often for a short while.
+let quickUntil = 0
 const detail = useQuery({
   queryKey: ['case', id],
   queryFn: () => api.request<CaseDetail>(`/cases/${id}`),
@@ -89,7 +91,9 @@ const detail = useQuery({
     ['pending_workflow_start', 'submitted', 'processing'].includes(
       query.state.data?.status ?? '',
     )
-      ? 10_000
+      ? Date.now() < quickUntil
+        ? 1_500
+        : 10_000
       : false,
 })
 interface CaseExplanation {
@@ -306,6 +310,16 @@ async function stepAnswered() {
   stepDialog.value = null
   await refresh()
 }
+/** Who sent the dossier back last, and why: what its owner needs first. */
+const returned = computed(() => {
+  const value = detail.data.value
+  if (value?.status !== 'needs_revision') return null
+  return (
+    value.approval_tasks
+      .filter((task) => task.decision === 'return')
+      .sort((a, b) => (b.decided_at ?? '').localeCompare(a.decided_at ?? ''))[0] ?? null
+  )
+})
 const canWithdraw = computed(
   () =>
     detail.data.value?.owner_id === session.user?.id &&
@@ -530,6 +544,7 @@ async function stopEdit() {
   if (await confirmDiscard()) editing.value = false
 }
 async function refresh() {
+  quickUntil = Date.now() + 20_000
   await queryClient.invalidateQueries({ queryKey: ['case', id] })
   await queryClient.invalidateQueries({ queryKey: ['case-explanation', id] })
   await queryClient.invalidateQueries({ queryKey: ['cases'] })
@@ -860,6 +875,14 @@ function moveTab(step: number) {
       <History :size="18" /><span
         >Hồ sơ đã được tiếp nhận và đang chờ chuyển đến người duyệt. Hệ thống tự
         thử lại nếu chưa kết nối được; bạn không cần gửi thêm lần nữa.</span
+      >
+    </div>
+    <div v-if="returned" class="notice warning error-inline">
+      <RotateCcw :size="18" /><span
+        ><strong>{{ returned.decided_by_name || returned.assignee_name || userName(returned.assignee_id) }}</strong>
+        trả lại hồ sơ{{ returned.decided_at ? ` ngày ${formatDate(returned.decided_at)}` : '' }}{{
+          returned.reason ? `: ${returned.reason}` : ', không ghi lý do.'
+        }}</span
       >
     </div>
     <section class="card case-progress">

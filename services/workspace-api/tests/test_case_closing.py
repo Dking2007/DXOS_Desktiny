@@ -107,6 +107,6 @@ def test_reports_split_by_department_and_export_dossiers(world):  # noqa: F811
     exported = act(world, "director").get(API + "/reports/cases.csv")
     assert exported.status_code == 200 and exported.headers["content-type"].startswith("text/csv")
     lines = exported.text.lstrip("\ufeff").splitlines()
-    assert lines[0].startswith("ma_ho_so,ten_ho_so") and f"HS-{case['number']:06d}" in lines[1]
+    assert lines[0].startswith("Mã hồ sơ,Tên hồ sơ") and f"HS-{case['number']:06d}" in lines[1]
     # The export only lists dossiers the person may see.
     assert len(act(world, "outsider").get(API + "/reports/cases.csv").text.lstrip("\ufeff").splitlines()) == 1

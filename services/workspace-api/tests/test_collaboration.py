@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import httpx
+from dx_workspace.discovery import local_time, plain_cells
 from dx_workspace.models import AutomationRun, Outbox
 from dx_workspace.worker import process_once
 from sqlalchemy import select
@@ -258,6 +259,13 @@ def test_search_and_reports_only_count_what_the_user_may_see(world):  # noqa: F8
     assert as_(world, "outsider").get(API + "/reports/overview").json()["tasks"]["total"] == 0
     csv = as_(world, "manager").get(API + "/reports/tasks.csv")
     assert csv.status_code == 200 and "Kiểm kê thiết bị" in csv.text
+    assert "Trạng thái" in csv.text and "Đã giao" in csv.text and "assigned" not in csv.text
+
+
+def test_exported_cells_read_like_the_screens_and_never_run_as_formulas():
+    assert local_time(datetime(2026, 12, 2, 18, 30)) == "03/12/2026 01:30"
+    assert local_time(None) == ""
+    assert plain_cells(["=1+1", "@x", "Việc -1", ""]) == ["'=1+1", "'@x", "Việc -1", ""]
 
 
 def test_delegate_decides_on_behalf_and_loses_access_after_revoke(world):  # noqa: F811
