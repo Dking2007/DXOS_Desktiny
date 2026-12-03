@@ -34,6 +34,9 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Fixed
+- Hồ sơ bị trả lại rồi trình lại có thể hiện bước duyệt lần 2 trước bước trả lại lần 1 trên *Tiến trình xử lý*: các bước nay xếp theo lần trình.
+
 ## [0.8.1] - 2026-12-03
 
 **PATCH**: sửa lỗi tìm ra khi dùng thử trọn vòng trên bản phát hành 0.8.0 và khi dựng lại trên máy sạch. Không đổi đường dẫn
