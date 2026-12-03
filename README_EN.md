@@ -424,7 +424,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Layer | Component | Version | Licence (SPDX) | Role in Desktiny | How it is used |
 |---|---|---|---|---|---|
 | Identity | Keycloak | 26.8.2 | Apache-2.0 | SSO, OIDC + PKCE, TOTP | separate service |
-| Identity | PyJWT · cryptography | 2.10.1 · 46.0.2 | MIT · Apache-2.0 OR BSD-3-Clause | Token checks, encryption of stored keys | pip library |
+| Identity | PyJWT · cryptography | 2.15.1 · 50.0.2 | MIT · Apache-2.0 OR BSD-3-Clause | Token checks, encryption of stored keys | pip library |
 | Gateway | Nginx | 1.28.3 | BSD-2-Clause | Routing, rate limits, CSP | separate service |
 | Data | PostgreSQL | 17.12 | PostgreSQL | Databases for Core, Workspace, Keycloak | separate service |
 | Data | RustFS | 1.0.7 | Apache-2.0 | File bytes over the S3 protocol | separate service |
@@ -433,7 +433,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Data | psycopg | 3.2.10 | LGPL-3.0-only | PostgreSQL driver | pip library, dynamically linked, unmodified |
 | Data | boto3 | 1.40.44 | Apache-2.0 | Core access to S3 storage | pip library |
 | Services | Python | 3.13.18 | PSF-2.0 | API runtime | base image |
-| Services | FastAPI · Starlette · Uvicorn | 0.118.0 · 0.48.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | pip library |
+| Services | FastAPI · Starlette · Uvicorn | 0.165.0 · 1.10.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | pip library |
 | Workflow | dx-flowkit (this project) | 0.2.0 | Apache-2.0 | Validates and runs process graphs | package in this repo |
 | Workflow | jsonschema | 4.25.1 | MIT | Form data validation | pip library |
 | Interface | Vue · Vue Router · Pinia | 3.5.46 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | npm library |
@@ -441,14 +441,14 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Interface | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | PDF viewer; icons | npm library |
 | Interface | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Self-hosted fonts | npm library |
 | Documents | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | Office file editing | optional, off by default, separate service |
-| Documents | pypdf | 6.20.1 | BSD-3-Clause | PDF text extraction | pip library |
+| Documents | pypdf | 6.21.4 | BSD-3-Clause | PDF text extraction | pip library |
 | Security | ClamAV | 1.4.7 | GPL-2.0-only | Malware scan of uploads | optional, off by default, separate service |
 | Security | dx-piivn (this project) | 0.1.0 | Apache-2.0 | Finds and masks personal data in files | package in this repo |
 | Intelligence | anthropic · httpx | 2.3.0 · 0.28.1 | Apache-2.0 · BSD-3-Clause | Calls the AI service configured by the admin | pip library, features off by default |
 | Extension | desktiny-plugin (this project) | 0.4.0 | Apache-2.0 | SDK and CLI to check, package and sign plugins and packs | package in this repo |
 | Operations | Node.js | 22.17.1 | MIT | Frontend build | build time only |
 | Tools (not shipped) | Vite · TypeScript · Vitest · Playwright · ESLint | 6.4.6 · 5.7.3 · 4.1.12 · 1.64.1 · 9.39.5 | MIT · Apache-2.0 · MIT · Apache-2.0 · MIT | Build, type checks, tests, E2E, lint | npm library |
-| Tools (not shipped) | pytest · ruff | 8.4.2 · 0.13.3 | MIT | Python tests and lint | pip library |
+| Tools (not shipped) | pytest · ruff | 9.2.0 · 0.13.3 | MIT | Python tests and lint | pip library |
 
 Every component uses an OSI-approved licence; no third-party code is copied into the repository. Copyleft components
 are isolated: ONLYOFFICE (AGPL-3.0) and ClamAV (GPL-2.0) run in their own containers, off by default, and talk only
