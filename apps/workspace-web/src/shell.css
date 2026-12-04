@@ -151,7 +151,7 @@ kbd {
   border-radius: 999px;
   border: 2px solid var(--surface);
   background: var(--red);
-  color: #fff;
+  color: var(--on-red);
   font-size: 0.75rem;
   font-weight: 700;
   font-style: normal;
@@ -650,7 +650,7 @@ kbd {
     font-size: 0.75rem;
     padding: 0 4px;
     background: var(--red);
-    color: #fff;
+    color: var(--on-red);
   }
   .workspace-main {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
@@ -840,6 +840,9 @@ main:focus {
   --violet-soft: #251f42;
   --violet-line: #463c7c;
   --focus: #93c5fd;
+  --on-teal: #0b1220;
+  --on-navy: #0b1220;
+  --on-red: #0b1220;
   --shadow-sm: 0 1px 2px #00000040;
   --shadow-md: 0 2px 4px #00000033, 0 8px 24px #00000059;
   --shadow-lg: 0 12px 40px #00000080;
@@ -883,6 +886,9 @@ main:focus {
     --violet-soft: #251f42;
     --violet-line: #463c7c;
     --focus: #93c5fd;
+    --on-teal: #0b1220;
+    --on-navy: #0b1220;
+  --on-red: #0b1220;
     --shadow-sm: 0 1px 2px #00000040;
     --shadow-md: 0 2px 4px #00000033, 0 8px 24px #00000059;
     --shadow-lg: 0 12px 40px #00000080;
@@ -892,9 +898,6 @@ main:focus {
    because :is() inside a media query cannot share the data-theme guard. */
 [data-theme='dark'] body {
   background: var(--canvas);
-}
-[data-theme='dark'] .button:not(.secondary):not(.ghost):not(.danger) {
-  color: #0b1220;
 }
 [data-theme='dark'] ::selection {
   background: #2d4a70;
@@ -914,9 +917,6 @@ main:focus {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) body {
     background: var(--canvas);
-  }
-  :root:not([data-theme='light']) .button:not(.secondary):not(.ghost):not(.danger) {
-    color: #0b1220;
   }
   :root:not([data-theme='light']) ::selection {
     background: #2d4a70;

@@ -129,13 +129,12 @@ export const router = createRouter({
     {
       path: '/plugins/:pluginId/admin/:index',
       component: () => import('./views/PluginPageView.vue'),
-      props: { place: 'admin.page' },
-      meta: { title: 'Quản trị plugin', capability: 'organization.manage' },
+      meta: { title: 'Quản trị plugin', capability: 'organization.manage', plugin: 'admin.page' },
     },
     {
       path: '/apps/:pluginId/:index',
       component: () => import('./views/PluginPageView.vue'),
-      meta: { title: 'Ứng dụng' },
+      meta: { title: 'Ứng dụng', plugin: 'page' },
     },
     {
       path: '/packs',

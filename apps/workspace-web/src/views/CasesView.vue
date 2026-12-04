@@ -1475,7 +1475,7 @@ async function create() {
   border: 1px solid var(--teal-ink);
   border-radius: 6px;
   background: var(--teal-ink);
-  color: #fff;
+  color: var(--on-teal);
   font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
@@ -1625,7 +1625,7 @@ async function create() {
 .cabinet-option.active {
   border-color: var(--navy);
   background: var(--navy);
-  color: #fff;
+  color: var(--on-navy);
 }
 .cabinet-option:focus-visible {
   outline: none;

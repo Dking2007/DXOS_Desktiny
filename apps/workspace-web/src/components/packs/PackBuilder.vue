@@ -1092,7 +1092,7 @@ legend {
   height: 24px;
   overflow: hidden;
   border-radius: 7px;
-  color: #fff;
+  color: var(--on-teal);
   background: var(--teal);
   font-weight: 700;
 }
