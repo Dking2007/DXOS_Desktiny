@@ -1013,6 +1013,17 @@ def build_router(app):
         filled.sort(key=lambda v: (key(v), v.number), reverse=sort.startswith("-"))
         return filled + empty
 
+    def bucket_of(value, db, user_id) -> str:
+        """The "Theo dõi" shelf a dossier sits on (CasesView's TRACK, same order): late, mine, moving, draft, ended."""
+        ended = value.status in {"approved", "rejected", "cancelled", "withdrawn"} or value.archived_at
+        if not ended and is_overdue(value, db):
+            return "late"
+        if value.status in {"draft", "needs_revision"} and value.owner_id == user_id:
+            return "mine"
+        if value.status in {"processing", "pending_workflow_start", "submitted"}:
+            return "moving"
+        return "ended" if ended else "draft"
+
     @router.get("/cases", tags=["cases"])
     def cases(
         status: str | None = None,
@@ -1024,6 +1035,7 @@ def build_router(app):
         department_id: str | None = Query(None, max_length=36),
         priority: Literal["low", "normal", "high", "urgent"] | None = None,
         overdue: bool = False,
+        bucket: Literal["late", "mine", "moving", "draft", "ended"] | None = None,
         sort: Literal[
             "updated", "-updated", "created", "-created", "number", "-number",
             "title", "-title", "due", "-due", "priority", "-priority",
@@ -1048,6 +1060,8 @@ def build_router(app):
             values = [v for v in values if matches(q, v.title, f"HS-{v.number:06d}")]
         if overdue:
             values = [v for v in values if is_overdue(v, db)]
+        if bucket:
+            values = [v for v in values if bucket_of(v, db, user.id) == bucket]
         values = by_sort(values, sort)
         return {
             **page(

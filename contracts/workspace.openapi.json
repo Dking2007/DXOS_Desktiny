@@ -1728,6 +1728,29 @@
             }
           },
           {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "late",
+                    "mine",
+                    "moving",
+                    "draft",
+                    "ended"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bucket"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
