@@ -1,6 +1,22 @@
 # Biên bản nghiệm thu
 
-Mới nhất ở trên. Cặp nộp bài là Core v0.8.6 + Expansion Pack v1.3.1; lượt trên tệp phát hành của cặp này ghi ở bản `main` của trang này sau khi gắn tag. Lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v0.8.6 + Expansion Pack v1.3.1. Lượt cũ giữ nguyên để đối chiếu.
+
+## Lượt 04/12/2026, 17:48 UTC: Core v0.8.6 + Expansion Pack v1.3.1 (cặp nộp bài), cả hai từ tệp phát hành
+
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.6/tom-tat.txt)). Tải tệp từ trang Release, `sha256sum -c` đạt, nội dung giải nén trùng `git archive` của tag; gói mở rộng đóng
+từ mã nguồn trong tệp phát hành bằng Python 3.13. Cơ sở dữ liệu trống, cùng máy với các lượt trước, do thành viên nhóm chạy (chưa phải người ngoài nhóm, #96).
+
+| Tệp | Commit | SHA-256 |
+|---|---|---|
+| `dxos-0.8.6.tar.gz` | `81a5ceb293bb4987ef77c59a019579fc19d290af` | `dd0db5e9a4a16afdf1e0ba4844ecd0074691f492115d7ff63505267c113d4d5c` |
+| `desktiny-expansion-pack-1.3.1.tar.gz` | `e0abc2d12b96027bb2536653b591a0b9e07551e1` | `ac45c23d5fbbf25b749b2e35a26a8648532ba8281c6e87f78a95aa3d16cd64e2` |
+
+Bốn nguyên lý 7/7 lệnh; luồng hồ sơ 14/14 bước, trang của plugin đóng gói tải đủ 15 tệp; ClamAV 201, 422, 503, 201; vượt rào 18/18 bị chặn; 32 màn hình (mười màn hình ở chế độ
+tối) không có lỗi truy cập nghiêm trọng hoặc cao; tự phục hồi sau 23 giây; sao lưu rồi khôi phục khớp 13 bảng và 16 tệp; đổi gói cả hai chiều, container giữ nguyên;
+`npm run test:e2e` 3/3.
+
+---
 
 ## Lượt 04/12/2026, 17:05 UTC: mã Core 0.8.6 + mã Expansion Pack 1.3.1, trước khi gắn tag
 

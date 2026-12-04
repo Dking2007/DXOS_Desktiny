@@ -152,6 +152,14 @@ trong CI. Điểm cần chú ý:
   lượt đầu trên Windows + Docker Desktop, với Keycloak chạy `start` (chế độ production) của #135.
 - **Đã kiểm 04/12, lần 2 (Dking2007, Release `v0.8.4`):** tag `v0.8.4` trỏ `2e9f9c0`, đúng commit đã rà ở các dòng trên. Tải
   `dxos-0.8.4.tar.gz` và ba SBOM, `sha256sum -c SHA256SUMS` đạt 4/4; giải nén tarball so với `git archive v0.8.4`: không khác tệp nào.
+- **Đã kiểm 05/12, lần 2 (Dking2007, `main` mang mã 0.8.6 + Pack 1.3.1; Windows 11 + Docker Desktop):** `scripts/chay_that.sh` đạt toàn bộ: luồng
+  hồ sơ 14/14, ClamAV 4/4, vượt rào 18/18, axe 32 trang (sáng và tối), tự phục hồi 18 s, sao lưu rồi khôi phục 13 bảng và 16 tệp, đổi gói giữ 14
+  container, E2E 3/3 (ghi ở [#141](https://github.com/Dking2007/DXOS_Desktiny/pull/141)).
+- **Đã kiểm 05/12, lần 2 (Release `v0.8.6`, Mai1174):** tag `v0.8.6` trỏ `81a5ceb`, CI `main` trên commit đó xanh 10/10. Tải `dxos-0.8.6.tar.gz` và ba
+  SBOM, `sha256sum -c SHA256SUMS` đạt 4/4; giải nén so với `git archive v0.8.6`: không khác tệp nào. Nghiệm thu trên chính tệp này: [nghiem-thu.md](docs/nghiem-thu.md).
+- **Đã kiểm 05/12, lần 2 (Core và Workspace, tag `v0.8.6` `81a5ceb`, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, Node 22, clone mới):** `ruff check`
+  sạch; `pytest -q` với PostgreSQL 17.12 **476 đạt**, 0 bỏ qua; `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác;
+  `check_version.py`: 0.8.6 khớp 20 chỗ; `npm ci` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227**.
 - **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -236,6 +244,7 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
 
 - **Đã kiểm 04/12, lần 2 (tệp phát hành `v0.8.3`, Mai1174):** `demo-ot`, `demo-lake`, `demo-lineage`, `demo-audit`, `demo-clamav`,
   `demo-trace`, `demo-bench` đạt 7/7 ([log tóm tắt](docs/nghiem-thu/v0.8.3/tom-tat.txt)).
+- **Đã kiểm 05/12, lần 2 (tệp phát hành `v0.8.6`, Mai1174):** bảy lệnh trên đạt 7/7 ([log tóm tắt](docs/nghiem-thu/v0.8.6/tom-tat.txt)).
 
 Đối chiếu đầy đủ: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 
@@ -267,8 +276,8 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 
 | Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
-| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 04/12/2026 (`v0.8.4`) |
+| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 05/12/2026 (`v0.8.6`) |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | ________ |
-| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 04/12/2026 (`v0.8.3`) |
+| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 05/12/2026 (`v0.8.6`) |
 
 Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.

@@ -17,12 +17,12 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
-| [Core v0.8.6](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.6) | xem trang Release | xem `SHA256SUMS` của Release |
-| [Pack v1.3.1](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.1) | xem trang Release | xem `SHA256SUMS` của Release |
+| [Core v0.8.6](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.6) | `81a5ceb293bb4987ef77c59a019579fc19d290af` | `dd0db5e9a4a16afdf1e0ba4844ecd0074691f492115d7ff63505267c113d4d5c` |
+| [Pack v1.3.1](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.1) | `e0abc2d12b96027bb2536653b591a0b9e07551e1` | `ac45c23d5fbbf25b749b2e35a26a8648532ba8281c6e87f78a95aa3d16cd64e2` |
 
-Trang này nằm trong chính gói nguồn nên không tự ghi được mã băm; bản trên `main` ghi đủ cả hai kho sau khi gắn tag.
+Trang này nằm trong chính gói nguồn nên bản trong tag không tự ghi được mã băm; bản trên `main` (trang bạn đang đọc) ghi đủ cả hai kho.
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 04/12/2026 trên mã của cặp này trước khi gắn tag và trên tệp phát hành của cặp v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 04/12/2026 trên **tệp phát hành của chính cặp này** và, trước đó, của cặp v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
 tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
