@@ -160,7 +160,10 @@ trong CI. Điểm cần chú ý:
 - **Đã kiểm 05/12, lần 2 (Core và Workspace, tag `v0.8.6` `81a5ceb`, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, Node 22, clone mới):** `ruff check`
   sạch; `pytest -q` với PostgreSQL 17.12 **476 đạt**, 0 bỏ qua; `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác;
   `check_version.py`: 0.8.6 khớp 20 chỗ; `npm ci` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227**.
-- **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
+- **Đã kiểm 05/12 (bản trực tuyến, từ bên ngoài, không đăng nhập, Mai1174):** <https://desktiny.cloud/> báo Core và Workspace **0.8.6**; `/`, `/console/`, `/health`,
+  OpenID của Keycloak trả 200; `/core/v1/records`, `/workspace/v1/cases` không token và token giả trả 401; `/identity/admin/` trả 403; HTTP chuyển sang HTTPS; trang
+  đăng nhập mở được ở 1440 px và 390 px. **Chưa kiểm** lượt này: luồng hồ sơ sau đăng nhập trên máy chủ này.
+- **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Khi đó bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
 
@@ -176,7 +179,7 @@ trong CI. Điểm cần chú ý:
 | `npm audit` (02/12): 0 cảnh báo sau khi nâng `cross-spawn` lên 7.1.2 (trước đó 1 cảnh báo nghiêm trọng, chỉ ở công cụ dựng) | Đã xử lý | Kiểm lại trước khi nộp | Raphael-Fug | xong |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 | 8 CVE mức trung bình của Keycloak công bố 25/11–03/12, chưa có bản vá (mới nhất `26.8.2`, đang dùng) | Trung bình | Theo dõi bản Keycloak mới ([#136](https://github.com/Dking2007/DXOS_Desktiny/issues/136)); có bản vá thì nâng và chạy lại luồng đăng nhập. CI Trivy chỉ quét image tự dựng, không quét image Keycloak | Dking2007 | khi có bản vá |
-| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.6) | Thấp | Nâng bản trực tuyến lên tag nộp trước 06/12 | Dking2007 | 05/12 |
+| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.6) | Đã xử lý | <https://desktiny.cloud/> chạy 0.8.6 từ 05/12, đúng tag nộp; CI *Bản trực tuyến khớp bản phát hành* xanh | Dking2007 | xong |
 
 ## 5. Đối chiếu yêu cầu đề thi
 
