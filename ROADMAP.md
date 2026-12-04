@@ -49,6 +49,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.4**
 - Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; CI diễn tập nâng cấp và lùi bản.
 
+**0.8.5**
+- Trang của plugin đóng gói tải lại được sau khi cổng kiểm phiên (lỗi của 0.8.4).
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
