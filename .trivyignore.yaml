@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Desktiny contributors
+# Ngoại lệ của bước quét image trong CI. Mỗi dòng có phiên bản cụ thể, lý do và hạn; quá hạn thì CI đỏ lại.
+# Năm mục dưới đây đều là thư viện nằm trong gói pip 26.2.2 của image nền Python (pip/_vendor). pip chỉ chạy lúc dựng image;
+# ứng dụng dùng urllib3 2.8.0 trong requirements.lock. Bỏ các dòng này khi image nền có pip mới hơn.
+vulnerabilities:
+  - id: CVE-2026-114613
+    purls: ["pkg:pypi/msgpack@1.1.2"]
+    statement: Trong pip, không chạy khi vận hành
+    expired_at: 2027-02-01
+  - id: GHSA-6v7p-g79w-8964
+    purls: ["pkg:pypi/msgpack@1.1.2"]
+    statement: Trong pip, không chạy khi vận hành
+    expired_at: 2027-02-01
+  - id: CVE-2025-47273
+    purls: ["pkg:pypi/setuptools@70.3.0"]
+    statement: Trong pip, không chạy khi vận hành
+    expired_at: 2027-02-01
+  - id: CVE-2026-97687
+    purls: ["pkg:pypi/urllib3@2.7.0"]
+    statement: Trong pip, không chạy khi vận hành
+    expired_at: 2027-02-01
+  - id: CVE-2026-97689
+    purls: ["pkg:pypi/urllib3@2.7.0"]
+    statement: Trong pip, không chạy khi vận hành
+    expired_at: 2027-02-01

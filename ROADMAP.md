@@ -60,10 +60,11 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 **0.9.0: vận hành được**
 - [ ] Cấu hình chạy thật tách khỏi cấu hình dùng thử: Keycloak `start` thay `start-dev`, HTTPS, ClamAV bật sẵn, không có tài khoản demo.
 - [ ] Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; API vẫn kiểm lại như hiện nay.
-- [ ] Chia mạng nội bộ của Compose theo vai trò; ghim digest của image.
-- [ ] Trivy và `pip-audit` chặn CI với lỗi CRITICAL/HIGH đã có bản vá; ngoại lệ ghi lý do và hạn.
+- [x] Ghim digest của image trong Compose.
+- [ ] Chia mạng nội bộ của Compose theo vai trò.
+- [x] Trivy (image tự dựng) và `pip-audit` chặn CI với lỗi CRITICAL/HIGH đã có bản vá; ngoại lệ ghi lý do và hạn.
 - [ ] Giám sát và cảnh báo tập trung (tùy chọn khi dựng).
-- [ ] CI nâng cấp từ bản phát hành trước lên mã mới trên dữ liệu có sẵn, đối chiếu dữ liệu, thử lùi bản.
+- [x] CI nâng cấp từ bản phát hành trước lên mã mới trên dữ liệu có sẵn, đối chiếu dữ liệu, thử lùi bản.
 - [ ] Gói `.zip` của Expansion Pack có chữ ký ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
 
 **0.10.0: mở và đo được**
