@@ -12,7 +12,8 @@ auto-formatter: it never changes the document.
 *(Tiếng Việt: plugin ONLYOFFICE kiểm tra thể thức văn bản hành chính theo Nghị định
 30/2020/NĐ-CP, Phụ lục I. Plugin chỉ báo lỗi, không tự sửa tài liệu.)*
 
-**Status: version 0.1.0, not yet submitted to any marketplace. Run once in a real
+**Status: version 0.1.0, merged into the ONLYOFFICE plugin repository on 7 November 2026
+([PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730)). Run once in a real
 ONLYOFFICE Document Server 8.3.3 (Docker) on two sample documents.** See "What has and has
 not been verified".
 

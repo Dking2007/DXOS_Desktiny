@@ -609,13 +609,14 @@ npm run dev --workspace apps/workspace-web
 | `npm run lint && npm run typecheck && npm run test && npm run build` | ESLint, vue-tsc, Vitest, build | `npm ci` |
 | `npm run test:e2e` | Playwright E2E with sign-in | Running, seeded stack |
 | `scripts/chay_that.sh` | Builds the stack and runs it for real: `make demo-*`, the case flow in a browser, ClamAV, attack scenarios (`vuot-rao.mjs`), accessibility, self-healing, backup → restore into a scratch project (CI runs it on every push) | Docker, Python 3.13, Node.js 22, Playwright Chromium |
+| `scripts/thu_nang_cap.sh` | Builds the latest release from its `.tar.gz`, loads data, upgrades to the current code, then rolls back; row counts and content of 13 tables must not change, and a full dossier runs at each stage | Same as `chay_that.sh`, plus a signed-in `gh` |
 | `scripts/chay_chi_core.sh` | Core alone (`--profile core`): no Workspace and no web page, while the external `examples/core-client` and 5 demos work; CI builds it from the release source archive | Docker, Python 3.13 |
 | `node tests/acceptance/tiep-can.mjs` | WCAG 2.1 A/AA accessibility of 22 views: 11 main pages, case and task details, dialogs, 5 console tabs (axe-core); serious findings fail the command | Running stack, credential file; axe-core installed apart: `npm install --prefix /tmp/axe axe-core@4.14.0`, then `AXE_SOURCE=/tmp/axe/node_modules/axe-core/axe.min.js` (a measuring tool, kept out of the lockfile) |
 | `make doctor` | Read-only self-check of the host, `.env` (missing keys, sample values, Secure cookie) and the running stack, with fixes | Python 3 |
 | `node scripts/add_spdx_headers.mjs --check` · `reuse lint` | SPDX headers, REUSE compliance | Node.js; the `reuse` tool |
 | `node scripts/gen_third_party.mjs && git diff --exit-code THIRD_PARTY.md` | `THIRD_PARTY.md` matches the lockfiles | `npm ci` |
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) runs the steps above (except E2E) on every push and pull request; [`codeql.yml`](.github/workflows/codeql.yml) runs static analysis of Python and TypeScript and [`scorecard.yml`](.github/workflows/scorecard.yml) the OpenSSF Scorecard. Every action is pinned to a commit SHA; dependabot proposes updates weekly. Test
+CI ([`ci.yml`](.github/workflows/ci.yml)) runs the steps above, including E2E on a live stack and an upgrade rehearsal, on every push and pull request; [`codeql.yml`](.github/workflows/codeql.yml) runs static analysis of Python and TypeScript and [`scorecard.yml`](.github/workflows/scorecard.yml) the OpenSSF Scorecard. Every action is pinned to a commit SHA; dependabot proposes updates weekly. Test
 doubles check the logic but do not replace acceptance with real PostgreSQL, SSO, Office or a clean install:
 [docs/acceptance.md](docs/acceptance.md).
 

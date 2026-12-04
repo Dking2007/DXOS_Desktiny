@@ -13,8 +13,8 @@
 
 ## 1. Giấy phép dự án
 
-- Giấy phép: **Apache-2.0** ([LICENSE](LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)); ảnh và tài
-  liệu thiết kế theo CC-BY-4.0 ([LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt)). Lý do chọn: README, mục Giấy phép.
+- Giấy phép: **Apache-2.0** ([LICENSE](LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)), gồm cả
+  ảnh và tài liệu; riêng Bộ quy tắc ứng xử theo CC-BY-4.0 ([LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt)). Lý do chọn: README, mục Giấy phép.
 - Đã kiểm 26/10: `node scripts/add_spdx_headers.mjs --check`, mọi tệp mã và cấu hình có header SPDX (180 tệp được
   thêm ở 0.1.1).
 - Đã kiểm 15/11 (0.3.0): `reuse lint` trên bản clone trong container: 434/434 tệp, đạt REUSE 3.3.
@@ -46,7 +46,7 @@ trong CI. Điểm cần chú ý:
 | ONLYOFFICE Docs | 10.0.0.1 | AGPL-3.0-only | image chính thức | dịch vụ chạy riêng, profile `office`, mặc định tắt (0.5.0 dùng 8.3.3 có CVE, xem mục 4) |
 | ClamAV | 1.4.7 | GPL-2.0-only | image chính thức | dịch vụ chạy riêng, profile `security`, gọi qua mạng |
 | Eclipse Mosquitto | 2.0.23 | EPL-2.0 OR BSD-3-Clause | image chính thức | broker MQTT, profile `ot` |
-| DuckDB | 1.4.1 | MIT | PyPI | đọc Parquet trong hồ dữ liệu |
+| DuckDB | 1.4.5 | MIT | PyPI | đọc Parquet trong hồ dữ liệu |
 | paho-mqtt | 2.1.0 | EPL-2.0 OR BSD-3-Clause | PyPI | cầu nối MQTT trong `core-worker` |
 | RustFS | 1.0.7 | Apache-2.0 | image chính thức | dịch vụ S3 chạy riêng (thay MinIO) |
 | Valkey | 8.1.12 | BSD-3-Clause | image chính thức | dịch vụ chạy riêng (thay Redis) |
