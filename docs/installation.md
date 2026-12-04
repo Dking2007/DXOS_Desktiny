@@ -17,7 +17,7 @@ Hướng dẫn hai đường: **Docker Compose** (chạy được toàn bộ n�
 | Python | **3.13** (bootstrap chỉ dùng stdlib; môi trường ảo dùng 3.13) |
 | Node.js | **22 LTS** + npm 10 |
 | Dung lượng | ≥ 8 GB trống (PostgreSQL, Keycloak, RustFS, ONLYOFFICE nếu bật) |
-| RAM | ≥ 6 GB; ONLYOFFICE nên có ≥ 8 GB |
+| RAM | ≥ 6 GB; ONLYOFFICE nên có ≥ 8 GB. Số đo từng profile: [README, mục Dùng thử nhanh](../README.md#dùng-thử-nhanh) |
 | Cổng | `8080` trống (đổi được bằng `--base-url`) |
 
 Image được dùng cố định phiên bản, không dùng `latest`: PostgreSQL `17.12-alpine`,
