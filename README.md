@@ -102,7 +102,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | Bảo vệ ở biên | Gateway giới hạn tần suất, CSP `default-src 'self'`, `/internal/` trả 404; tệp tải lên kiểm định dạng và chữ ký nội dung, quét ClamAV khi bật; cảnh báo dữ liệu cá nhân trong tệp |
 | AI không tự quyết | 19 tính năng bật riêng từng cái, mặc định tắt; dùng được máy chủ AI tự cài (Ollama, vLLM) |
 | Chỉ phần mềm nguồn mở | Giấy phép OSI, header SPDX trên từng tệp, kiểm bằng `reuse lint` trong CI |
-| Đóng góp ngược | Đã gửi PR cho Keycloak và ONLYOFFICE ([chi tiết](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)) |
+| Đóng góp ngược | ONLYOFFICE đã merge plugin kiểm tra thể thức văn bản của nhóm ([PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730)); PR cho Keycloak đang chờ xét ([chi tiết](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)) |
 
 ## Tính năng chính
 
