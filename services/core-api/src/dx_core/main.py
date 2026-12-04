@@ -229,6 +229,7 @@ def create_app(settings: Settings | None = None, engine=None):
         allow_headers=["Content-Type", "Authorization", "X-CSRF-Token", "Idempotency-Key", "X-Request-ID"],
     )
     app.include_router(auth.router())
+    app.include_router(auth.gate_router())
     db_dep = session_dependency(engine)
     DB = Annotated[Session, Depends(db_dep)]
     User = Annotated[Actor, Depends(auth.actor)]

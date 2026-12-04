@@ -174,3 +174,45 @@ def test_bearer_token_application_and_service_subject(context):
         client.post("/identity", headers={"Authorization": "Bearer " + encode(key, claims)}).status_code
         == 403
     )
+
+
+def test_gateway_question_answers_for_tokens_sessions_and_preflights_only(context):
+    auth, engine, key, claims = context
+    app = FastAPI()
+    install_handlers(app)
+    app.include_router(auth.gate_router())
+    client = TestClient(app)
+
+    def ask(**headers):
+        return client.get("/internal/gate", headers={k.replace("_", "-"): v for k, v in headers.items()})
+
+    assert ask().json()["code"] == "authentication_required"
+    assert ask(Authorization="Basic abc").status_code == 401
+    assert ask(X_Original_Method="OPTIONS").status_code == 204
+    good = ask(Authorization="Bearer " + encode(key, claims))
+    assert good.status_code == 204 and not good.content
+    foreign = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    for token in (
+        encode(key, {**claims, "exp": 1}),
+        encode(key, {**claims, "aud": "dx-workspace"}),
+        encode(foreign, claims),
+        "khong-phai-token",
+        "",
+    ):
+        assert ask(Authorization="Bearer " + token).json()["code"] == "invalid_token"
+
+    with Session(engine) as db:
+        for name, expires in (("live", time.time() + 300), ("old", time.time() - 1)):
+            row = BrowserSession(
+                id=token_hash(name), subject="alice", csrf="c", ciphertext="x", expires=expires
+            )
+            db.add(row)
+        db.commit()
+    client.cookies.set("dx_core_session", "live")
+    assert ask(X_Original_Method="POST").status_code == 204  # CSRF is the API's own check
+    # A bad token is refused even next to a live session, exactly as in `actor`.
+    assert ask(Authorization="Bearer sai").status_code == 401
+    client.cookies.set("dx_core_session", "old")
+    assert ask().json()["code"] == "session_expired"
+    client.cookies.set("dx_core_session", "unknown")
+    assert ask().json()["code"] == "session_expired"

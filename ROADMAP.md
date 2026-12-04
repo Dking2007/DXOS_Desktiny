@@ -46,6 +46,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.3**
 - Hộp thoại *Tạo hồ sơ* chờ đủ danh sách quy trình; nâng image Nginx và Alpine đã có bản vá bảo mật.
 
+**0.8.4**
+- Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; CI diễn tập nâng cấp và lùi bản.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
@@ -59,7 +62,7 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 
 **0.9.0: vận hành được**
 - [ ] Cấu hình chạy thật tách khỏi cấu hình dùng thử: Keycloak `start` thay `start-dev`, HTTPS, ClamAV bật sẵn, không có tài khoản demo.
-- [ ] Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; API vẫn kiểm lại như hiện nay.
+- [x] Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; API vẫn kiểm lại như hiện nay.
 - [x] Ghim digest của image trong Compose.
 - [ ] Chia mạng nội bộ của Compose theo vai trò.
 - [x] Trivy (image tự dựng) và `pip-audit` chặn CI với lỗi CRITICAL/HIGH đã có bản vá; ngoại lệ ghi lý do và hạn.

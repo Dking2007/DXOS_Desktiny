@@ -39,6 +39,7 @@ def create_app(settings=None, engine=None):
         allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "Idempotency-Key", "X-Request-ID"],
     )
     app.include_router(auth.router("/workspace/v1"))
+    app.include_router(auth.gate_router())
     from .ai import build_router as ai_router
     from .assistant import build_router as assistant_router
     from .automations import build_router as automations_router

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.3`). Commit ghi ở từng dòng "Đã kiểm" |
+| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.4`). Commit ghi ở từng dòng "Đã kiểm" |
 | Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
@@ -167,7 +167,7 @@ Nguồn đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/
 |---|---|---|
 | Core headless ở Tầng 1, không cung cấp giao diện | `services/core-api`, `core-worker`; chỉ có API `/core/v1/` | Có. `--profile core` không phục vụ trang nào (`/`, `/console/` trả 404). Core admin (`apps/core-admin`) là client riêng ở Tầng 2, chỉ chạy với profile `console` hoặc `workspace` |
 | Identity/SSO | Keycloak, OIDC code flow + PKCE | Có |
-| API Gateway | Nginx (`infra/gateway/nginx.conf`): định tuyến, giới hạn tần suất, CSP, chặn `/internal/` | Có |
+| API Gateway | Nginx (`infra/gateway/nginx.conf`): định tuyến, kiểm token và phiên (từ 0.8.4), giới hạn tần suất, CSP, chặn `/internal/` | Có |
 | Dữ liệu có cấu trúc và phi cấu trúc | Schema/record có phiên bản (PostgreSQL); tệp có phiên bản (RustFS, S3) | Có |
 | Workflow | Engine đồ thị (`packages/flowkit`), run, human task | Có |
 | Ít nhất một ứng dụng giao diện trong H-P-D-I | Workspace: H (giao việc, trao đổi), P (hồ sơ, phê duyệt, quy trình), D (báo cáo, một phần) | Có. I (Trí tuệ) ở mức tính năng hỗ trợ, giới hạn ghi ngay dưới bảng |

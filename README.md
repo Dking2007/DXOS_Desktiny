@@ -37,12 +37,12 @@ Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội 
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v0.8.3** (04/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.8.4** (04/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v0.8.3 + Expansion Pack v1.1.4.** Nghiệm thu 04/12/2026 trên tệp phát hành của đúng cặp này, và 03/12 trên tệp
-> phát hành của cặp liền trước (v0.8.2 + v1.1.4); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> Core v0.8.4 + Expansion Pack v1.1.4.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
+> phát hành của cặp liền trước (v0.8.3 + v1.1.4); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
@@ -99,7 +99,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | Đổi nghiệp vụ bằng một tệp `.zip` | Gói giao diện đổi từ ngữ, màu, quy trình, biểu mẫu, kiến thức trợ lý; plugin thêm trang, bước quy trình, sự kiện ([packs.md](docs/packs.md), [plugins.md](docs/plugins.md)) |
 | Quy trình không cần viết mã | Canvas kéo thả, chạy thử với dữ liệu mẫu, xem lại từng lượt chạy; hồ sơ ghim phiên bản quy trình đã phát hành |
 | Dấu vết không sửa lén được | Phiên bản tệp có SHA-256; nhật ký kiểm toán của Core nối chuỗi băm, kiểm bằng `GET /core/v1/audit-logs/verify` |
-| Bảo vệ ở biên | Gateway giới hạn tần suất, CSP `default-src 'self'`, `/internal/` trả 404; tệp tải lên kiểm định dạng và chữ ký nội dung, quét ClamAV khi bật; cảnh báo dữ liệu cá nhân trong tệp |
+| Bảo vệ ở biên | Gateway kiểm token và phiên trước khi chuyển lời gọi API, giới hạn tần suất, CSP `default-src 'self'`, `/internal/` trả 404; tệp tải lên kiểm định dạng và chữ ký nội dung, quét ClamAV khi bật; cảnh báo dữ liệu cá nhân trong tệp |
 | AI không tự quyết | 19 tính năng bật riêng từng cái, mặc định tắt; dùng được máy chủ AI tự cài (Ollama, vLLM) |
 | Chỉ phần mềm nguồn mở | Giấy phép OSI, header SPDX trên từng tệp, kiểm bằng `reuse lint` trong CI |
 | Đóng góp ngược | ONLYOFFICE đã merge plugin kiểm tra thể thức văn bản của nhóm ([PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730)); PR cho Keycloak đang chờ xét ([chi tiết](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)) |
@@ -186,7 +186,7 @@ từng tính năng: [docs/tinh-nang.md](docs/tinh-nang.md); tính năng AI: [doc
 ```mermaid
 flowchart TB
     U["Người dùng<br/>trình duyệt, điện thoại"]
-    GW["Cổng Nginx<br/>định tuyến, giới hạn tần suất, CSP<br/>/internal/ trả 404"]
+    GW["Cổng Nginx<br/>định tuyến, kiểm token, giới hạn tần suất, CSP<br/>/internal/ trả 404"]
 
     subgraph T2["Tầng 2 · ứng dụng"]
         WEB["Workspace web<br/>Vue 3 + TypeScript"]
@@ -417,7 +417,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 |---|---|---|---|---|---|
 | Định danh | Keycloak | 26.8.2 | Apache-2.0 | SSO, OIDC + PKCE, TOTP | dịch vụ riêng |
 | Định danh | PyJWT · cryptography | 2.15.1 · 50.0.2 | MIT · Apache-2.0 OR BSD-3-Clause | Kiểm token, mã hóa khóa lưu trữ | thư viện pip |
-| Cổng | Nginx | 1.30.8 | BSD-2-Clause | Định tuyến, giới hạn tần suất, CSP | dịch vụ riêng |
+| Cổng | Nginx | 1.30.8 | BSD-2-Clause | Định tuyến, kiểm token, giới hạn tần suất, CSP | dịch vụ riêng |
 | Dữ liệu | PostgreSQL | 17.12 | PostgreSQL | CSDL của Core, Workspace, Keycloak | dịch vụ riêng |
 | Dữ liệu | RustFS | 1.0.7 | Apache-2.0 | Lưu byte tệp, giao thức S3 | dịch vụ riêng |
 | Dữ liệu | Valkey | 8.1.12 | BSD-3-Clause | Cấp sẵn cho hàng đợi, cache; mã hiện chưa dùng | dịch vụ riêng |
