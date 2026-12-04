@@ -1,8 +1,8 @@
 # Biên bản nghiệm thu
 
-Mới nhất ở trên. Cặp nộp bài là Core v0.8.6 + Expansion Pack v1.3.1. Lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v1.0.0 + Expansion Pack v1.3.2 (cùng mã chạy với v0.8.6 + v1.3.1). Lượt cũ giữ nguyên để đối chiếu.
 
-## Lượt 04/12/2026, 17:48 UTC: Core v0.8.6 + Expansion Pack v1.3.1 (cặp nộp bài), cả hai từ tệp phát hành
+## Lượt 04/12/2026, 17:48 UTC: Core v0.8.6 + Expansion Pack v1.3.1, cả hai từ tệp phát hành
 
 **Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.6/tom-tat.txt)). Tải tệp từ trang Release, `sha256sum -c` đạt, nội dung giải nén trùng `git archive` của tag; gói mở rộng đóng
 từ mã nguồn trong tệp phát hành bằng Python 3.13. Cơ sở dữ liệu trống, cùng máy với các lượt trước, do thành viên nhóm chạy (chưa phải người ngoài nhóm, #96).

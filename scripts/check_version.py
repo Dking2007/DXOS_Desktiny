@@ -5,6 +5,7 @@
   python scripts/check_version.py                               mọi nơi khai cùng một số
   python scripts/check_version.py --tag v0.5.0                  + tag khớp, CHANGELOG có mục [0.5.0] - ngày
   python scripts/check_version.py --tag v0.5.0 --since v0.4.0   + loại tăng số đủ cho thay đổi API
+  python scripts/check_version.py --compat v1.0.0               + API không vỡ so với bản đó (trừ khi đã tăng MAJOR)
 
 API công khai là ba hợp đồng trong contracts/. Xóa thao tác, bỏ thuộc tính hoặc thêm trường bắt buộc mới
 là phá tương thích (MAJOR); thêm thao tác là tính năng (MINOR); còn lại là sửa lỗi (PATCH).
@@ -124,6 +125,14 @@ def check_bump(old: str, new: str, old_api: list[dict], new_api: list[dict]) -> 
     return []
 
 
+def check_compat(released: str, current: str, old_api: list[dict], new_api: list[dict]) -> list[str]:
+    """Between releases the number may stand still, but from 1.0.0 the API may not break without a new MAJOR."""
+    need, reasons = required_bump(old_api, new_api)
+    if need != "major" or parse(released)[0] < 1 or parse(current)[0] > parse(released)[0]:
+        return []
+    return [f"API không còn tương thích với v{released}: {'; '.join(reasons[:5])}"]
+
+
 def contracts_at(ref: str) -> list[dict]:
     out = []
     for rel in CONTRACTS:
@@ -138,6 +147,7 @@ def main() -> int:
     )
     parser.add_argument("--tag", help="tag sắp phát hành, ví dụ v0.5.0")
     parser.add_argument("--since", help="tag phát hành trước đó để so API, ví dụ v0.4.0")
+    parser.add_argument("--compat", help="bản đã phát hành mà API hiện tại phải còn tương thích, ví dụ v1.0.0")
     args = parser.parse_args()
 
     found = declared()
@@ -164,6 +174,9 @@ def main() -> int:
             contracts_at(args.since),
             [json.loads((ROOT / rel).read_text(encoding="utf-8")) for rel in CONTRACTS],
         )
+    if args.compat:
+        current = [json.loads((ROOT / rel).read_text(encoding="utf-8")) for rel in CONTRACTS]
+        problems += check_compat(args.compat.lstrip("v"), version, contracts_at(args.compat), current)
     for problem in problems:
         print(f"LỖI: {problem}", file=sys.stderr)
     if not problems:

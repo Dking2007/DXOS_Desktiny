@@ -74,3 +74,12 @@ def test_check_blocks_breaking_change_without_major():
     problems = cv.check_bump("3.1.0", "3.2.0", [BASE], [api({"/cases": {"get": {}}})])
     assert any("MAJOR" in p for p in problems)
     assert cv.check_bump("3.1.0", "4.0.0", [BASE], [api({"/cases": {"get": {}}})]) == []
+
+
+def test_compat_blocks_a_broken_api_within_the_same_major():
+    broken = [api({"/cases": {"get": {}}})]
+    assert "v1.0.0" in cv.check_compat("1.0.0", "1.0.0", [BASE], broken)[0]
+    assert cv.check_compat("1.0.0", "1.1.0", [BASE], broken)
+    assert cv.check_compat("1.0.0", "2.0.0", [BASE], broken) == []
+    assert cv.check_compat("0.8.6", "0.8.6", [BASE], broken) == []
+    assert cv.check_compat("1.0.0", "1.0.0", [BASE], [BASE]) == []

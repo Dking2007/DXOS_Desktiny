@@ -14,8 +14,8 @@ Theo [SemVer](https://semver.org/lang/vi/), xét trên hợp đồng API (`contr
 | Tính năng hoặc thao tác API mới, migration chỉ thêm | MINOR `x.Y.0` | 0.4.0 → 0.5.0 |
 | Bỏ hoặc đổi API, migration xóa dữ liệu, đổi định dạng gói/plugin | MAJOR `X.0.0`; khi còn ở dãy 0.x thì MINOR | 0.2.0 → 0.3.0 |
 
-Desktiny còn là bản pilot nên ở dãy 0.x; `1.0.0` để dành cho lúc tuyên bố API ổn định. `scripts/check_version.py` chặn số
-lệch giữa các tệp và mức tăng thấp hơn thay đổi API (chạy trong workflow phát hành). Gói tách riêng (`dx-flowkit`,
+Từ `1.0.0` API và định dạng gói được giữ ổn định trong suốt dãy 1.x (cam kết ở [CONTRIBUTING](CONTRIBUTING.md#cam-kết-tương-thích-từ-100)). `scripts/check_version.py` chặn số
+lệch giữa các tệp, API vỡ mà chưa tăng MAJOR (chạy ở mỗi PR) và mức tăng thấp hơn thay đổi API (chạy khi phát hành). Gói tách riêng (`dx-flowkit`,
 `desktiny-plugin`, `dx-piivn`) có số riêng, cũng theo bảng trên.
 
 ### Đánh lại số ngày 28/11/2026
@@ -33,6 +33,20 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 | `v3.1.0` | `v0.4.0` | plugin đóng gói `.zip`, 1 migration chỉ thêm; API không đổi |
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-05
+
+**MAJOR**: bản đầu tiên cam kết API ổn định. Mã chạy **giống 0.8.6**, chỉ đổi số phiên bản: không bỏ hay đổi thao tác API, không có migration. Nâng từ
+0.8.x: thay mã rồi `up --build -d`.
+
+### Added
+- Cam kết tương thích cho dãy 1.x: `/core/v1`, `/workspace/v1`, API plugin, `desktiny-pack/1`, `desktiny-plugin/1` và `/2`
+  ([CONTRIBUTING](CONTRIBUTING.md#cam-kết-tương-thích-từ-100)).
+- CI so ba hợp đồng OpenAPI với bản phát hành mới nhất ở mỗi lần đẩy và PR, báo đỏ khi bỏ thao tác, bỏ thuộc tính hoặc thêm trường bắt buộc
+  mà chưa tăng MAJOR (`scripts/check_version.py --compat`).
+
+### Docs
+- `ROADMAP.md`: điều kiện gắn 1.0.0 thu về phạm vi ổn định API. Các mục vận hành và xác nhận từ bên ngoài chưa xong chuyển sang dãy 1.x, vẫn để trống.
 
 ## [0.8.6] - 2026-12-05
 
@@ -579,7 +593,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.6...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.6...v1.0.0
 [0.8.6]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...v0.8.4

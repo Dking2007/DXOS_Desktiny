@@ -14,7 +14,7 @@ theo [MAU.md](MAU.md).
 | Lượt | Khi nào | Rà trên |
 |---|---|---|
 | Lần 1 | trước 01/12/2026 | `main` mới nhất |
-| Lần 2 | 04/12/2026, trên tag phát hành cuối cùng trước khi nộp: Desktiny `v0.8.6`, Bản mở rộng `v1.3.1` | đúng tag đó, bản clone mới |
+| Lần 2 | 05/12/2026, trên tag phát hành cuối cùng trước khi nộp: Desktiny `v1.0.0`, Bản mở rộng `v1.3.2` | đúng tag đó, bản clone mới |
 | Trước khi nộp | 05/12/2026 | chỉ mục 0 và mục 5 dưới đây |
 
 ## Nguyên tắc
