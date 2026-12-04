@@ -34,6 +34,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Docs
+- `docs/adr/`: sáu bản ghi quyết định kiến trúc (Core headless, gói cài đặt, động cơ quy trình, cổng Nginx, RustFS, hồ dữ liệu
+  Parquet và DuckDB), mỗi bản có cái giá phải trả và bằng chứng chạy được.
+- README: mục *Chuẩn mở* (OpenAPI 3.1.0, OIDC, JSON Schema 2020-12, BPMN 2.0, S3, Parquet, OpenLineage, WCAG 2.1, SBOM…) và RAM đo
+  thật theo từng profile trên `v0.8.4`. Không đổi mã.
+
 ## [0.8.4] - 2026-12-04
 
 **PATCH**: cổng kiểm token, Keycloak chạy chế độ production, xuất sơ đồ BPMN 2.0. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.3: thay mã rồi
