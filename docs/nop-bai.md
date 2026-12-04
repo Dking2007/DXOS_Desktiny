@@ -22,8 +22,8 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 
 Trang này nằm trong chính gói nguồn nên bản trong tag không tự ghi được mã băm; bản trên `main` (trang bạn đang đọc) ghi đủ cả hai kho.
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 04/12/2026 trên tệp phát hành của cặp v0.8.6 + v1.3.1 (cùng mã chạy với cặp nộp) và, trước đó, của cặp v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
-tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Core 1.0.0 giống mã 0.8.6, chỉ đổi số phiên bản và cam kết API ổn định; Pack 1.3.2 chỉ sửa quyền tệp trong `.zip`. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 04/12/2026 trên tệp phát hành của cặp v0.8.6 + v1.3.1 (Core cùng mã chạy với bản nộp) và, trước đó, của cặp v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
+tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Core 1.0.0 giống mã 0.8.6, chỉ đổi số phiên bản và cam kết API ổn định; Pack 1.3.2 sửa lỗi của sáu plugin và quyền tệp trong `.zip`. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
 plugin) là sản phẩm của bước `make dist` từ mã nguồn đó, không phải tệp đính kèm Release. Mỗi `.zip` tự mang `LICENSE`,

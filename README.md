@@ -41,8 +41,8 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > 1.0.0 cam kết **API và định dạng gói ổn định**; về vận hành vẫn là bản thử nghiệm: Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v1.0.0 + Expansion Pack v1.3.2.** Nghiệm thu 04/12/2026 trên tệp phát hành của v0.8.6 + v1.3.1 (cùng mã chạy với cặp nộp;
-> Pack 1.3.2 chỉ sửa quyền tệp trong `.zip`) và của v0.8.5 + v1.3.0; cả hai lượt đạt hết các bước: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> Core v1.0.0 + Expansion Pack v1.3.2.** Nghiệm thu 04/12/2026 trên tệp phát hành của v0.8.6 + v1.3.1 (Core 1.0.0 cùng mã chạy với 0.8.6;
+> Pack 1.3.2 sửa lỗi của sáu plugin và quyền tệp trong `.zip`) và của v0.8.5 + v1.3.0; cả hai lượt đạt hết các bước: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
