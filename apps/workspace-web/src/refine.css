@@ -934,6 +934,10 @@ a.user-profile:focus-visible {
     --border-strong: #7189a3;
   }
 }
+/* Chips and quiet buttons get an edge, so they never rely on a faint tint alone. */
+:root[data-contrast='more'] :is(.chip, .button.ghost, .cabinet-option) {
+  border: 1px solid var(--border-strong);
+}
 /* Focus ring on every focus, also after a click, and a little thicker. */
 :root[data-focus='always']
   :is(button, a, input, select, textarea, summary, [tabindex]:not([tabindex='-1']), [contenteditable='true']):focus {

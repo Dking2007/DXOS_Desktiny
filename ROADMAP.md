@@ -96,6 +96,7 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 - Nhắn tin qua WebSocket; Gantt và lịch tháng cho công việc; node vòng lặp và connector OAuth2 trong luồng tự động.
 - Plugin đóng gói có mã máy chủ ([thiết kế](docs/design/Plugin_dong_goi_tu_chay.md)); ô biểu mẫu do plugin vẽ.
 - Nút của plugin chỉ hiện trên hồ sơ thuộc phạm vi plugin; hiện nút hiện trên mọi hồ sơ, plugin tự từ chối.
+- Trang chủ theo vai trò (người duyệt, người lập, quản trị thấy các khối khác nhau); hiện mỗi gói đặt một thứ tự khối chung.
 
 ## Không nằm trong kế hoạch
 
