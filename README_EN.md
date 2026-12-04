@@ -42,8 +42,8 @@ release: **v0.8.6** (5 Dec 2026); changes per release are in the [CHANGELOG](CHA
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v0.8.5 + Expansion Pack v1.3.0.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
-> the same day on the release files of the previous pair (v0.8.4 + v1.2.0); both runs passed every step (a 0.8.4 bug in packaged plugins' pages, found afterwards, is fixed in 0.8.5): the four
+> **Submission pair: Core v0.8.6 + Expansion Pack v1.3.1.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
+> the same day on the release files of the previous pair (v0.8.5 + v1.3.0); both runs passed every step: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).

@@ -8,7 +8,7 @@ lệnh, ngày chạy và kết quả. Không suy ra test đạt chỉ vì đã c
 
 ### Cập nhật 04/12/2026: cặp nộp bài và kiểm tự động
 
-Cặp nộp bài là Core `v0.8.5` + Pack `v1.3.0` ([nop-bai.md](nop-bai.md)): nghiệm thu 04/12 trên mã của cặp này trước khi gắn tag, cùng ngày trên tệp phát hành `v0.8.4` + `v1.2.0` và `v0.8.3` + `v1.1.4`, 03/12 trên tệp phát hành `v0.8.2` + `v1.1.4`, và
+Cặp nộp bài là Core `v0.8.6` + Pack `v1.3.1` ([nop-bai.md](nop-bai.md)): nghiệm thu 04/12 trên mã của cặp này trước khi gắn tag, cùng ngày trên tệp phát hành `v0.8.5` + `v1.3.0`, `v0.8.4` + `v1.2.0` và `v0.8.3` + `v1.1.4`, 03/12 trên tệp phát hành `v0.8.2` + `v1.1.4`, và
 30/11 trên tệp phát hành `v0.8.0` + `v1.1.2`, tất cả đạt ([nghiem-thu.md](nghiem-thu.md)). Kết quả 29/11 bên dưới là trên cặp **cũ** v0.6.0 + v1.1.0. Từ
 30/11 CI chạy `scripts/chay_that.sh` trên `main` ở mỗi lần đẩy mã (bốn nguyên lý, luồng hồ sơ 14 bước, ClamAV, thử vượt
 rào, khả năng truy cập 22 màn hình, tự phục hồi, sao lưu → khôi phục) và `scripts/chay_chi_core.sh` dựng Core một mình

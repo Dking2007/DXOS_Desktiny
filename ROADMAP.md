@@ -52,6 +52,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.5**
 - Trang của plugin đóng gói tải lại được sau khi cổng kiểm phiên (lỗi của 0.8.4).
 
+**0.8.6**
+- Rà soát giao diện: chế độ tối, danh sách hồ sơ dài, kéo thả khi dựng gói, trang plugin giữ nguyên khi quay lại.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
