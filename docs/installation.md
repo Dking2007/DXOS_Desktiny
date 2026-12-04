@@ -17,7 +17,7 @@ Hướng dẫn hai đường: **Docker Compose** (chạy được toàn bộ n�
 | Python | **3.13** (bootstrap chỉ dùng stdlib; môi trường ảo dùng 3.13) |
 | Node.js | **22 LTS** + npm 10 |
 | Dung lượng | ≥ 8 GB trống (PostgreSQL, Keycloak, RustFS, ONLYOFFICE nếu bật) |
-| RAM | ≥ 6 GB; ONLYOFFICE nên có ≥ 8 GB |
+| RAM | ≥ 6 GB; ONLYOFFICE nên có ≥ 8 GB. Số đo từng profile: [README, mục Dùng thử nhanh](../README.md#dùng-thử-nhanh) |
 | Cổng | `8080` trống (đổi được bằng `--base-url`) |
 
 Image được dùng cố định phiên bản, không dùng `latest`: PostgreSQL `17.12-alpine`,
@@ -289,7 +289,7 @@ deployment cần xóa.
 
 Trạng thái 04/12/2026. Đã có bằng chứng: dựng từ gói nguồn phát hành và chạy Core một mình (job CI `core`, mỗi lần
 đẩy mã); stack đầy đủ với luồng hồ sơ qua trình duyệt, ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi và sao lưu →
-khôi phục vào project tạm (`scripts/chay_that.sh`, job CI `stack`); nghiệm thu trên mã của cặp nộp v0.8.5 +
-Pack v1.3.0 và từ tệp phát hành của cặp liền trước v0.8.4 + v1.2.0 ([nghiem-thu.md](nghiem-thu.md)); diễn tập sao lưu và khôi phục có đăng nhập ([operations.md](operations.md)).
+khôi phục vào project tạm (`scripts/chay_that.sh`, job CI `stack`); nghiệm thu trên mã của cặp nộp v0.8.6 +
+Pack v1.3.1 và từ tệp phát hành của cặp liền trước v0.8.5 + v1.3.0 ([nghiem-thu.md](nghiem-thu.md)); diễn tập sao lưu và khôi phục có đăng nhập ([operations.md](operations.md)).
 **Vẫn chưa có bằng chứng**: cài trên máy sạch do người ngoài nhóm (#96), chạy trọn bộ trên Windows, ONLYOFFICE cộng tác
 hai người với Document Server thật, outbox fault injection. Chi tiết: [acceptance.md](acceptance.md).

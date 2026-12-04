@@ -42,8 +42,8 @@ release: **v0.8.6** (5 Dec 2026); changes per release are in the [CHANGELOG](CHA
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v0.8.5 + Expansion Pack v1.3.0.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
-> the same day on the release files of the previous pair (v0.8.4 + v1.2.0); both runs passed every step (a 0.8.4 bug in packaged plugins' pages, found afterwards, is fixed in 0.8.5): the four
+> **Submission pair: Core v0.8.6 + Expansion Pack v1.3.1.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
+> the same day on the release files of the previous pair (v0.8.5 + v1.3.0); both runs passed every step: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).
@@ -456,6 +456,26 @@ over HTTP/JWT and a TCP socket; psycopg (LGPL-3.0) is used as a dynamically link
 (67 Python packages, 67 npm packages shipped in the product, 244 npm packages for build and test only):
 [THIRD_PARTY.md](THIRD_PARTY.md), [NOTICE](NOTICE).
 
+### Open standards
+
+Desktiny talks to the outside world through open standards, so replacing a component with another product that speaks
+the same standard is a configuration change. Why each technology was chosen: [docs/adr/](docs/adr/README.md) (Vietnamese).
+
+| Area | Standard | Where in Desktiny |
+|---|---|---|
+| API | OpenAPI 3.1.0 | [`contracts/`](contracts/) (Core, Workspace, plugin); interactive docs at `/core/v1/docs` |
+| Sign-in | OpenID Connect, OAuth 2.0 + PKCE, TOTP (RFC 6238) | Keycloak; a third-party client registers an OIDC client and calls `/core/v1/` |
+| Forms | JSON Schema 2020-12 | Record schemas in Core, forms in interface packs |
+| Processes | BPMN 2.0 (diagram export) | Process designer, "Export BPMN 2.0" button |
+| Storage | S3 API, S3 Object Lock | Files and the data lake; point `S3_ENDPOINT` at another S3 service |
+| Analytics data | Apache Parquet | `dx-lake` data lake, read with DuckDB |
+| Data lineage | OpenLineage | `GET /core/v1/lineage`, *Lineage & quality* page |
+| Devices | MQTT, Ed25519 signatures | MQTT bridge verifies each reading's signature (`make demo-ot`) |
+| Administrative documents | Decree 30/2020/ND-CP formatting | ONLYOFFICE plugin `vn-document-format`, accepted by ONLYOFFICE |
+| Accessibility | WCAG 2.1 A and AA | Checked with axe-core on 22 pages in every full run |
+| Software supply chain | SPDX, REUSE 3.3, CycloneDX, Sigstore, SLSA provenance | Per-file headers; SBOM, signature and provenance attached to every Release |
+| Versioning | SemVer 2.0, Keep a Changelog 1.1 | [CHANGELOG.md](CHANGELOG.md), `scripts/check_version.py` |
+
 ## Quick start
 
 **Nothing to install:** the team runs a live instance at <https://desktiny.cloud/>; sign in with an account
@@ -473,9 +493,23 @@ python scripts/seed_demo.py --confirm-demo     # 4. (optional) sample cases, tas
 |---|---|
 | Docker Engine + Compose v2 | Required |
 | Python | 3.13 (bootstrap and seed use the standard library only) |
-| RAM | ≥ 6 GB; with ONLYOFFICE ≥ 8 GB recommended; ClamAV needs about 1–1.5 GB more |
+| RAM | ≥ 6 GB; with ONLYOFFICE ≥ 8 GB recommended; ClamAV needs about 1–1.5 GB more (measured per profile below) |
 | Free disk | ≥ 8 GB |
 | Port | `8080` (change with `--base-url` at bootstrap) |
+
+Memory measured on 04/12/2026 on `v0.8.4` (Windows 11 + Docker Desktop, 16 GB machine, 20 cores): total container memory
+once every service had been healthy for 90 seconds, averaged over 3 `docker stats` readings. Excludes the Docker VM's own
+memory.
+
+| Profile | Containers | RAM | Adds |
+|---|:--:|--:|---|
+| `core` (core only, no UI) | 7 | ~2.6 GB | Keycloak, gateway, Core API and worker, PostgreSQL, RustFS, Valkey |
+| `workspace` (default) | 11 | ~2.9 GB | Workspace API, worker, web and Core admin |
+| `workspace` + `ot` + `security` | 14 | ~4.0 GB | Mosquitto, MQTT bridge; ClamAV about 1 GB |
+| `workspace` + `ot` + `security` + `office` | 15 | ~5.3 GB | ONLYOFFICE about 1.5 GB |
+
+Keycloak alone takes 2.2–2.3 GB: it runs on the JVM and sizes its heap from the RAM the Docker VM has, so it takes less on
+smaller machines. Desktiny's own services (two APIs, two workers, web) add up to under 0.6 GB.
 
 Each account's password is in `infra/identity/generated/demo-credentials.txt` on your machine; the repository holds
 no fixed passwords. Seed data is labelled synthetic data.
@@ -652,7 +686,7 @@ Most documents are in Vietnamese.
 | [Installation](docs/installation.md) · [Build](BUILD.md) · [Operations, backup, restore](docs/operations.md) · [Security](docs/security.md) | System administrators |
 | [Features in detail](docs/tinh-nang.md) · [AI features](docs/ai-features.md) · [Demo script](docs/demo.md) | Users, reviewers |
 | [Business processes, test runs, tracing](docs/process-packages.md) · [Interface packs](docs/packs.md) · [Plugins](docs/plugins.md) | Pack and plugin authors |
-| [Architecture](docs/architecture.md) · [Original design](docs/design/Thiet_ke_DX_Workspace_FastAPI_Vue3.md) · [Third-party inventory](docs/third-party-inventory.md) | Developers |
+| [Architecture](docs/architecture.md) · [Architecture decisions (ADR)](docs/adr/README.md) · [Original design](docs/design/Thiet_ke_DX_Workspace_FastAPI_Vue3.md) · [Third-party inventory](docs/third-party-inventory.md) | Developers |
 | [Contest requirements map](docs/doi-chieu-de-thi.md) · [PoF self-review](SELF_REVIEW.md) · [Acceptance](docs/acceptance.md) | Judges |
 | [CHANGELOG](CHANGELOG.md) · [V3 vs V2](docs/V3_CHANGES.md) · [V2 vs V1](docs/V2_CHANGES.md) · [Roadmap](ROADMAP.md) | Everyone |
 

@@ -60,6 +60,13 @@ thêm hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số l�
 - Chế độ *Tương phản cao* thêm viền cho chip và nút nhẹ. Kiểm tra truy cập (`tests/acceptance/tiep-can.mjs`) đo thêm mười
   trang ở chế độ tối.
 
+### Docs
+- `docs/adr/`: sáu bản ghi quyết định kiến trúc (Core headless, gói cài đặt, động cơ quy trình, cổng Nginx, RustFS, hồ dữ liệu
+  Parquet và DuckDB), mỗi bản có cái giá phải trả và bằng chứng chạy được.
+- README: mục *Chuẩn mở* (OpenAPI 3.1.0, OIDC, JSON Schema 2020-12, BPMN 2.0, S3, Parquet, OpenLineage, WCAG 2.1, SBOM…) và RAM đo
+  thật theo từng profile trên `v0.8.4`. Không đổi mã.
+- Cặp nộp bài là Core 0.8.6 + Expansion Pack 1.3.1; thêm biên bản nghiệm thu v0.8.5 + v1.3.0 trên tệp phát hành.
+
 ## [0.8.5] - 2026-12-04
 
 **PATCH**: sửa lỗi do 0.8.4 gây ra. Không đổi API, không có migration; nâng từ 0.8.x: thay mã rồi `up --build -d`.
@@ -572,7 +579,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.6...HEAD
+[0.8.6]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...v0.8.3

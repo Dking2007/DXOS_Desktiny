@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.5`; khác `v0.8.4` ở cấu hình cổng cho trang plugin đóng gói, test và tài liệu). Commit ghi ở từng dòng "Đã kiểm" |
+| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.6`; khác `v0.8.4` ở cấu hình cổng cho trang plugin đóng gói, giao diện Workspace, một tham số lọc của `GET /cases`, test và tài liệu). Commit ghi ở từng dòng "Đã kiểm" |
 | Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
@@ -150,6 +150,8 @@ trong CI. Điểm cần chú ý:
   qua trình duyệt 14/14 bước; ClamAV 4/4 ca; vượt rào 18/18 bị chặn; WCAG 22 trang 0 lỗi nghiêm trọng/cao; tự phục hồi
   (API trở lại sau 18 s); sao lưu 15 s, khôi phục 6 s, 13 bảng và 16 tệp khớp; đổi gói, 14 container Core giữ nguyên. Đây là
   lượt đầu trên Windows + Docker Desktop, với Keycloak chạy `start` (chế độ production) của #135.
+- **Đã kiểm 04/12, lần 2 (Dking2007, Release `v0.8.4`):** tag `v0.8.4` trỏ `2e9f9c0`, đúng commit đã rà ở các dòng trên. Tải
+  `dxos-0.8.4.tar.gz` và ba SBOM, `sha256sum -c SHA256SUMS` đạt 4/4; giải nén tarball so với `git archive v0.8.4`: không khác tệp nào.
 - **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -166,7 +168,7 @@ trong CI. Điểm cần chú ý:
 | `npm audit` (02/12): 0 cảnh báo sau khi nâng `cross-spawn` lên 7.1.2 (trước đó 1 cảnh báo nghiêm trọng, chỉ ở công cụ dựng) | Đã xử lý | Kiểm lại trước khi nộp | Raphael-Fug | xong |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 | 8 CVE mức trung bình của Keycloak công bố 25/11–03/12, chưa có bản vá (mới nhất `26.8.2`, đang dùng) | Trung bình | Theo dõi bản Keycloak mới ([#136](https://github.com/Dking2007/DXOS_Desktiny/issues/136)); có bản vá thì nâng và chạy lại luồng đăng nhập. CI Trivy chỉ quét image tự dựng, không quét image Keycloak | Dking2007 | khi có bản vá |
-| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.5) | Thấp | Nâng bản trực tuyến lên tag nộp trước 06/12 | Dking2007 | 05/12 |
+| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.6) | Thấp | Nâng bản trực tuyến lên tag nộp trước 06/12 | Dking2007 | 05/12 |
 
 ## 5. Đối chiếu yêu cầu đề thi
 
@@ -265,7 +267,7 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 
 | Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
-| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | ________ |
+| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 04/12/2026 (`v0.8.4`) |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | ________ |
 | Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 04/12/2026 (`v0.8.3`) |
 

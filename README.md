@@ -41,8 +41,8 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v0.8.5 + Expansion Pack v1.3.0.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
-> phát hành của cặp liền trước (v0.8.4 + v1.2.0); cả hai lượt đạt hết các bước (lỗi trang plugin đóng gói của 0.8.4, phát hiện sau đó, đã sửa ở 0.8.5): bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> Core v0.8.6 + Expansion Pack v1.3.1.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
+> phát hành của cặp liền trước (v0.8.5 + v1.3.0); cả hai lượt đạt hết các bước: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
@@ -448,6 +448,26 @@ HTTP/JWT và socket TCP; psycopg (LGPL-3.0) dùng như thư viện liên kết �
 Python, 67 gói npm chạy trong sản phẩm, 244 gói npm chỉ để build và test): [THIRD_PARTY.md](THIRD_PARTY.md),
 [NOTICE](NOTICE).
 
+### Chuẩn mở
+
+Desktiny nói chuyện với bên ngoài bằng chuẩn mở, nên đổi một thành phần sang sản phẩm khác cùng chuẩn chỉ là việc cấu
+hình. Lý do chọn từng công nghệ: [docs/adr/](docs/adr/README.md).
+
+| Lĩnh vực | Chuẩn | Ở đâu trong Desktiny |
+|---|---|---|
+| API | OpenAPI 3.1.0 | [`contracts/`](contracts/) (Core, Workspace, plugin); tài liệu tương tác `/core/v1/docs` |
+| Đăng nhập | OpenID Connect, OAuth 2.0 + PKCE, TOTP (RFC 6238) | Keycloak; client của bên thứ ba khai một client OIDC rồi gọi `/core/v1/` |
+| Biểu mẫu | JSON Schema 2020-12 | Schema bản ghi trong Core, biểu mẫu trong gói giao diện |
+| Quy trình | BPMN 2.0 (xuất sơ đồ) | Màn vẽ quy trình, nút "Xuất BPMN 2.0" |
+| Lưu trữ | S3 API, S3 Object Lock | Tệp và hồ dữ liệu; đổi sang dịch vụ S3 khác bằng `S3_ENDPOINT` |
+| Dữ liệu phân tích | Apache Parquet | Hồ dữ liệu `dx-lake`, đọc bằng DuckDB |
+| Phả hệ dữ liệu | OpenLineage | `GET /core/v1/lineage`, trang *Phả hệ & chất lượng* |
+| Thiết bị | MQTT, chữ ký Ed25519 | Cầu nối MQTT kiểm chữ ký từng số đo (`make demo-ot`) |
+| Văn bản hành chính | Thể thức Nghị định 30/2020/NĐ-CP | Plugin ONLYOFFICE `vn-document-format`, đã được ONLYOFFICE nhận |
+| Tiếp cận | WCAG 2.1 mức A và AA | Đo bằng axe-core trên 22 trang trong mỗi lần chạy thật |
+| Chuỗi cung ứng phần mềm | SPDX, REUSE 3.3, CycloneDX, Sigstore, SLSA provenance | Header từng tệp; SBOM, chữ ký và chứng nhận nguồn gốc kèm mỗi Release |
+| Phiên bản | SemVer 2.0, Keep a Changelog 1.1 | [CHANGELOG.md](CHANGELOG.md), `scripts/check_version.py` |
+
 ## Dùng thử nhanh
 
 **Không cần cài:** nhóm đã triển khai một bản chạy sẵn tại <https://desktiny.cloud/>, đăng nhập bằng tài khoản
@@ -465,9 +485,22 @@ python scripts/seed_demo.py --confirm-demo     # 4. (tùy chọn) hồ sơ, vi�
 |---|---|
 | Docker Engine + Compose v2 | Bắt buộc |
 | Python | 3.13 (bootstrap và seed chỉ dùng thư viện chuẩn) |
-| RAM | ≥ 6 GB; bật ONLYOFFICE nên ≥ 8 GB; ClamAV cần thêm khoảng 1–1,5 GB |
+| RAM | ≥ 6 GB; bật ONLYOFFICE nên ≥ 8 GB; ClamAV cần thêm khoảng 1–1,5 GB (số đo từng profile ngay dưới) |
 | Đĩa trống | ≥ 8 GB |
 | Cổng | `8080` (đổi bằng `--base-url` khi bootstrap) |
+
+Bộ nhớ đo thật ngày 04/12/2026 trên mã `v0.8.4` (Windows 11 + Docker Desktop, máy 16 GB, 20 nhân): tổng bộ nhớ các
+container sau khi mọi dịch vụ khỏe 90 giây, trung bình 3 lần đọc `docker stats`. Không tính bộ nhớ riêng của máy ảo Docker.
+
+| Profile | Container | RAM | Thêm gì |
+|---|:--:|--:|---|
+| `core` (chỉ lõi, không giao diện) | 7 | ~2,6 GB | Keycloak, cổng, Core API và worker, PostgreSQL, RustFS, Valkey |
+| `workspace` (mặc định) | 11 | ~2,9 GB | Workspace API, worker, web và Core admin |
+| `workspace` + `ot` + `security` | 14 | ~4,0 GB | Mosquitto, cầu MQTT; ClamAV khoảng 1 GB |
+| `workspace` + `ot` + `security` + `office` | 15 | ~5,3 GB | ONLYOFFICE khoảng 1,5 GB |
+
+Riêng Keycloak chiếm 2,2–2,3 GB. Keycloak chạy trên JVM và tự lấy heap theo tỉ lệ RAM mà máy ảo Docker có, nên trên máy
+ít RAM hơn con số này nhỏ hơn. Các dịch vụ của Desktiny (hai API, hai worker, web) cộng lại dưới 0,6 GB.
 
 Mật khẩu từng tài khoản nằm trong `infra/identity/generated/demo-credentials.txt` trên máy bạn; kho không chứa mật
 khẩu cố định. Dữ liệu seed là dữ liệu giả có ghi nhãn.
@@ -643,7 +676,7 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 | [Cài đặt](docs/installation.md) · [Biên dịch](BUILD.md) · [Vận hành, sao lưu, khôi phục](docs/operations.md) · [Bảo mật](docs/security.md) | Quản trị hệ thống |
 | [Tính năng chi tiết](docs/tinh-nang.md) · [Tính năng AI](docs/ai-features.md) · [Kịch bản demo](docs/demo.md) | Người dùng, người đánh giá |
 | [Quy trình nghiệp vụ, chạy thử, truy vết](docs/process-packages.md) · [Gói giao diện](docs/packs.md) · [Plugin](docs/plugins.md) | Người viết gói, plugin |
-| [Kiến trúc](docs/architecture.md) · [Thiết kế gốc](docs/design/Thiet_ke_DX_Workspace_FastAPI_Vue3.md) · [Inventory bên thứ ba](docs/third-party-inventory.md) | Nhà phát triển |
+| [Kiến trúc](docs/architecture.md) · [Quyết định kiến trúc (ADR)](docs/adr/README.md) · [Thiết kế gốc](docs/design/Thiet_ke_DX_Workspace_FastAPI_Vue3.md) · [Inventory bên thứ ba](docs/third-party-inventory.md) | Nhà phát triển |
 | [**Chỉ mục nộp bài**](docs/nop-bai.md) · [Đối chiếu đề thi](docs/doi-chieu-de-thi.md) · [Biên bản nghiệm thu](docs/nghiem-thu.md) · [Tự rà soát PoF](SELF_REVIEW.md) · [Lịch sử nghiệm thu](docs/acceptance.md) | Giám khảo |
 | [CHANGELOG](CHANGELOG.md) · [V3 khác V2](docs/V3_CHANGES.md) · [V2 khác V1](docs/V2_CHANGES.md) · [Lộ trình](ROADMAP.md) | Mọi người |
 

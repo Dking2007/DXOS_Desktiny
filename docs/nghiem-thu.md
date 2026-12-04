@@ -1,6 +1,30 @@
 # Biên bản nghiệm thu
 
-Mới nhất ở trên. Cặp nộp bài là Core v0.8.5 + Expansion Pack v1.3.0; lượt trên tệp phát hành của cặp này ghi ở bản `main` của trang này sau khi gắn tag. Lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v0.8.6 + Expansion Pack v1.3.1; lượt trên tệp phát hành của cặp này ghi ở bản `main` của trang này sau khi gắn tag. Lượt cũ giữ nguyên để đối chiếu.
+
+## Lượt 04/12/2026, 17:05 UTC: mã Core 0.8.6 + mã Expansion Pack 1.3.1, trước khi gắn tag
+
+**Kết quả: tất cả đạt.** Mã Core ở commit `3a931b6`, mã Pack ở `f499216`; sau lượt này Core chỉ thêm tài liệu. Cơ sở dữ liệu trống, cùng máy với các lượt trước, do thành viên
+nhóm chạy (chưa phải người ngoài nhóm, #96). Bốn nguyên lý 7/7 lệnh; luồng hồ sơ 14/14 bước, trang của plugin đóng gói tải đủ 15 tệp; ClamAV 201, 422, 503, 201; vượt rào 18/18
+bị chặn; 32 màn hình (mười màn hình ở chế độ tối) không có lỗi truy cập nghiêm trọng hoặc cao; tự phục hồi sau 22 giây; sao lưu rồi khôi phục khớp 13 bảng và 16 tệp; đổi gói cả
+hai chiều, container giữ nguyên; `npm run test:e2e` 3/3.
+
+---
+
+## Lượt 04/12/2026, 16:57 UTC: Core v0.8.5 + Expansion Pack v1.3.0, cả hai từ tệp phát hành
+
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v0.8.5/tom-tat.txt)). Tải tệp từ trang Release, `sha256sum -c` đạt, nội dung giải nén trùng `git archive` của tag; gói mở rộng đóng
+từ mã nguồn trong tệp phát hành bằng Python 3.13. Cơ sở dữ liệu trống, cùng máy với các lượt trước, do thành viên nhóm chạy (chưa phải người ngoài nhóm, #96).
+
+| Tệp | Commit | SHA-256 |
+|---|---|---|
+| `dxos-0.8.5.tar.gz` | `1329d8c48bbff85deed1c40122afe0e92242a71b` | `f03e4b73f0f6d75b4b106af8de5328fce1c5115981a85a660374c1097eeacb6c` |
+| `desktiny-expansion-pack-1.3.0.tar.gz` | `2e1e40d37e139685e9729462a1cd7857db5b3cca` | `0e32f9961abcba337dafbf9f976f3c288e3b6b42ba4b9fc859782d646cbad96d` |
+
+Bốn nguyên lý 7/7 lệnh; luồng hồ sơ 14/14 bước, trang của plugin đóng gói tải đủ 15 tệp; ClamAV 201, 422, 503, 201; vượt rào 18/18 bị chặn; 22 màn hình không có lỗi truy cập
+nghiêm trọng hoặc cao; tự phục hồi sau 23 giây; sao lưu rồi khôi phục khớp 13 bảng và 16 tệp; đổi gói cả hai chiều, container giữ nguyên; `npm run test:e2e` 3/3.
+
+---
 
 ## Lượt 04/12/2026, 14:56 UTC: mã Core 0.8.5 + mã Expansion Pack 1.3.0, trước khi gắn tag
 
