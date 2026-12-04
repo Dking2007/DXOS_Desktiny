@@ -464,7 +464,7 @@ hình. Lý do chọn từng công nghệ: [docs/adr/](docs/adr/README.md).
 | Phả hệ dữ liệu | OpenLineage | `GET /core/v1/lineage`, trang *Phả hệ & chất lượng* |
 | Thiết bị | MQTT, chữ ký Ed25519 | Cầu nối MQTT kiểm chữ ký từng số đo (`make demo-ot`) |
 | Văn bản hành chính | Thể thức Nghị định 30/2020/NĐ-CP | Plugin ONLYOFFICE `vn-document-format`, đã được ONLYOFFICE nhận |
-| Tiếp cận | WCAG 2.1 mức A và AA | Đo bằng axe-core trên 22 trang trong mỗi lần chạy thật |
+| Tiếp cận | WCAG 2.1 mức A và AA | Đo bằng axe-core trên 32 trang (sáng và tối) trong mỗi lần chạy thật |
 | Chuỗi cung ứng phần mềm | SPDX, REUSE 3.3, CycloneDX, Sigstore, SLSA provenance | Header từng tệp; SBOM, chữ ký và chứng nhận nguồn gốc kèm mỗi Release |
 | Phiên bản | SemVer 2.0, Keep a Changelog 1.1 | [CHANGELOG.md](CHANGELOG.md), `scripts/check_version.py` |
 

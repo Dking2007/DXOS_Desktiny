@@ -472,7 +472,7 @@ the same standard is a configuration change. Why each technology was chosen: [do
 | Data lineage | OpenLineage | `GET /core/v1/lineage`, *Lineage & quality* page |
 | Devices | MQTT, Ed25519 signatures | MQTT bridge verifies each reading's signature (`make demo-ot`) |
 | Administrative documents | Decree 30/2020/ND-CP formatting | ONLYOFFICE plugin `vn-document-format`, accepted by ONLYOFFICE |
-| Accessibility | WCAG 2.1 A and AA | Checked with axe-core on 22 pages in every full run |
+| Accessibility | WCAG 2.1 A and AA | Checked with axe-core on 32 pages (light and dark) in every full run |
 | Software supply chain | SPDX, REUSE 3.3, CycloneDX, Sigstore, SLSA provenance | Per-file headers; SBOM, signature and provenance attached to every Release |
 | Versioning | SemVer 2.0, Keep a Changelog 1.1 | [CHANGELOG.md](CHANGELOG.md), `scripts/check_version.py` |
 
