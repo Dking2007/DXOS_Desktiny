@@ -61,7 +61,8 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu ô nào thì tiếp tục ở dãy 0.x.
 
 **0.9.0: vận hành được**
-- [ ] Cấu hình chạy thật tách khỏi cấu hình dùng thử: Keycloak `start` thay `start-dev`, HTTPS, ClamAV bật sẵn, không có tài khoản demo.
+- [x] Keycloak chạy `start` thay `start-dev`.
+- [ ] Cấu hình chạy thật tách khỏi cấu hình dùng thử: HTTPS, ClamAV bật sẵn, không có tài khoản demo.
 - [x] Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; API vẫn kiểm lại như hiện nay.
 - [x] Ghim digest của image trong Compose.
 - [ ] Chia mạng nội bộ của Compose theo vai trò.
@@ -71,7 +72,8 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 - [ ] Gói `.zip` của Expansion Pack có chữ ký ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
 
 **0.10.0: mở và đo được**
-- [ ] Nhập, xuất quy trình theo BPMN 2.0 cho tập node đang có; phần không hỗ trợ phải báo rõ.
+- [x] Xuất sơ đồ quy trình ra BPMN 2.0 để mở bằng công cụ khác.
+- [ ] Nhập quy trình từ BPMN 2.0 cho tập node đang có; phần không hỗ trợ phải báo rõ.
 - [ ] Bước duyệt có hạn và nhắc hạn nằm trong workflow của Core, không phụ thuộc Workspace.
 - [ ] Phả hệ cho mọi báo cáo, không chỉ chỉ số sự cố.
 - [ ] Bộ phát sự kiện ra ngoài cho outbox ([#27](https://github.com/Dking2007/DXOS_Desktiny/issues/27)).

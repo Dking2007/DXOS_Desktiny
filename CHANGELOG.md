@@ -36,7 +36,15 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [0.8.4] - 2026-12-04
 
-**PATCH**: cổng kiểm token. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.3: thay mã rồi `up --build -d`; lệnh này tạo lại cả cổng.
+**PATCH**: cổng kiểm token, Keycloak chạy chế độ production, xuất sơ đồ BPMN 2.0. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.3: thay mã rồi
+`up --build -d`; lệnh này tạo lại cả cổng và Keycloak.
+
+### Added
+- Màn vẽ quy trình có nút "Xuất BPMN 2.0": tải sơ đồ đang vẽ thành tệp `.bpmn` có cả hình, mở được bằng công cụ đọc BPMN. Nhánh chưa nối và hạn xử lý được vẽ rõ thành
+  điểm kết thúc và sự kiện hẹn giờ. Chỉ để xem và trao đổi (`isExecutable="false"`): người xử lý, biểu mẫu và điều kiện không chuyển thành lệnh chạy; chưa nhập BPMN.
+
+### Changed
+- Keycloak chạy `start` thay `start-dev`. Dữ liệu cũ dùng tiếp được, đổi qua lại hai chế độ không mất gì; lần khởi động đầu lâu hơn. HTTP và tài khoản demo của bản dùng thử giữ nguyên.
 
 ### Security
 - Cổng Nginx hỏi dịch vụ trước khi chuyển một lời gọi API (`auth_request` tới `/internal/gate`): token sai, phiên hết hạn hoặc không có thì bị từ chối ngay ở cổng, kể cả

@@ -20,8 +20,9 @@ The backend must validate the public issuer even while using
 `OIDC_INTERNAL_URL=http://identity:8080/identity` for server-side HTTP calls. Never
 turn off issuer/audience validation to make container networking work.
 
-`start-dev`, HTTP cookies and `sslRequired=none` are development choices. Production
-requires HTTPS, Keycloak production mode, hostname configuration, hardened
+Compose runs Keycloak in production mode (`start`) with a fixed hostname, behind the
+gateway. HTTP cookies, `sslRequired=none` and the demo accounts are still development
+choices. Production requires HTTPS, `sslRequired=external`, hardened
 administration/network policy and an explicit MFA/session/revocation policy.
 The realm import is only an initial import: restarting does not reconcile an
 existing realm or rotate credentials. Changing `.env` alone cannot rotate already
