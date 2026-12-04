@@ -36,10 +36,15 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [0.8.5] - 2026-12-05
 
-**PATCH**: rà soát giao diện (chế độ tối, nhiều dữ liệu, trình dựng gói, chuyển trang plugin). Không có migration, không thêm
+**PATCH**: trang plugin đóng gói chạy lại sau cổng kiểm token; rà soát giao diện (chế độ tối, nhiều dữ liệu, trình dựng gói,
+chuyển trang plugin). Không có migration, không thêm
 hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số lọc tùy chọn. Nâng từ 0.8.4: thay mã rồi `up --build -d`.
 
 ### Fixed
+- Trang của plugin đóng gói (ví dụ *Tính hạn*) không chạy script từ 0.8.4: cổng kiểm phiên trước khi chuyển lời gọi
+  `/workspace/v1/plugin-files/...`, nhưng trang plugin chạy sandbox không có origin nên trình duyệt không gửi cookie, cổng
+  trả 401. Đường này nay qua cổng như API vốn cho phép (tệp tĩnh của gói đã duyệt, luôn kèm CSP `sandbox`); test của cổng
+  kiểm cả đường không có trong OpenAPI để không sót lần nữa.
 - Chế độ tối: chữ trắng trên nền màu chính (chip *Xếp theo*, nút chính, huy hiệu đếm, bước tiến trình, nút gửi của trợ lý…)
   còn khoảng 2,5:1 vì màu nền đổi sang sáng. Thêm token `--on-teal`, `--on-navy`, `--on-red` (sáng: trắng, tối: `#0b1220`),
   thay ở 19 quy tắc; plugin nhận `on-teal` trong context và SDK của Expansion Pack dùng nó cho nút.

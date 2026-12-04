@@ -68,6 +68,17 @@ def test_gateway_opens_exactly_the_paths_without_a_session(service, monkeypatch,
     assert public.match(f"/{service}/v1/openapi.json") and public.match(f"/{service}/v1/docs")
 
 
+def test_routes_left_out_of_openapi_are_opened_too(monkeypatch, tmp_path):
+    """A packaged plugin's files have no schema entry; its sandboxed page has no origin, so no cookie goes with them."""
+    hidden = sum(p.read_text(encoding="utf-8").count("include_in_schema=False")
+                 for p in ROOT.glob("services/*-api/src/**/*.py"))  # fmt: skip
+    assert hidden == 1, "a new route hidden from OpenAPI: decide whether the gateway opens it, then test it here"
+    app = make_app("workspace", monkeypatch, tmp_path)
+    response = TestClient(app, raise_server_exceptions=False).get("/workspace/v1/plugin-files/x/x/ui/a.js")
+    assert response.status_code != 401  # the API serves it without a session (no tables here, hence no 404)
+    assert public_paths("workspace").match("/workspace/v1/plugin-files/x/x/ui/a.js")
+
+
 @pytest.mark.parametrize("service", ["core", "workspace"])
 def test_every_other_api_path_is_asked_about_and_fails_closed(service):
     block = re.search(rf"location /{service}/v1/ \{{(.*?)\n        \}}", CONF, re.S).group(1)
