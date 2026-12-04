@@ -9,8 +9,8 @@ Chính sách của nhóm: chỉ dòng phiên bản mới nhất nhận bản vá
 
 | Phiên bản | Nhận bản vá |
 |---|---|
-| 0.8.x (mới nhất: 0.8.4) | Có |
-| 0.7.x | Không; hãy nâng lên 0.8.4 (ký số đo thiết bị, hồ dữ liệu ghi một lần, container khóa quyền, #93) |
+| 0.8.x (mới nhất: 0.8.5) | Có |
+| 0.7.x | Không; hãy nâng lên 0.8.5 (ký số đo thiết bị, hồ dữ liệu ghi một lần, container khóa quyền, #93) |
 | 0.6.x | Không; hãy nâng cấp |
 | 0.5.x | Không; hãy nâng cấp |
 | 0.4.x | Không; hãy nâng cấp |

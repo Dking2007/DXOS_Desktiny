@@ -34,6 +34,18 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-04
+
+**PATCH**: sửa lỗi do 0.8.4 gây ra. Không đổi API, không có migration; nâng từ 0.8.x: thay mã rồi `up --build -d`.
+
+### Fixed
+- Trang của plugin **đóng gói** (ví dụ *Tính hạn giải quyết*, *Đọc giấy tờ*) trống hoặc mất giao diện trên 0.8.4: khung plugin chạy ở nguồn riêng nên trình duyệt
+  không gửi phiên, và cổng từ chối tệp trang của plugin. Cổng nay cho qua `/workspace/v1/plugin-files/` như trước 0.8.4; đường này chỉ trả tệp trang của plugin đang
+  bật, không có dữ liệu nghiệp vụ. Plugin kết nối không bị ảnh hưởng.
+
+### Changed
+- Test của cổng duyệt cả những đường không nằm trong OpenAPI; nghiệm thu mở trang của plugin đóng gói và kiểm nó tải đủ tệp, không chỉ kiểm trạng thái “đang bật”.
+
 ## [0.8.4] - 2026-12-04
 
 **PATCH**: cổng kiểm token, Keycloak chạy chế độ production, xuất sơ đồ BPMN 2.0. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.3: thay mã rồi
@@ -534,7 +546,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...HEAD
+[0.8.5]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...v0.8.2

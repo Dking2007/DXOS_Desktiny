@@ -6,12 +6,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dx-workspace"
-version = "0.8.4"
+version = "0.8.5"
 license = "Apache-2.0"
 description = "Desktiny e-Office application service"
 requires-python = ">=3.13"
 dependencies = [
-  "dx-platform-kit==0.8.4",
+  "dx-platform-kit==0.8.5",
   "dx-flowkit==0.2.0",
   "dx-piivn==0.1.0",
   "fastapi>=0.115,<1",

@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 """Cổng chỉ mở đúng những đường API không dùng phiên đăng nhập.
 
-Gọi từng đường trong OpenAPI khi chưa đăng nhập. Đường nào API tự đòi đăng nhập thì cổng phải kiểm trước; đường nào không
-đòi thì cổng phải cho qua. Thêm một đường công khai mà quên sửa infra/gateway/nginx.conf, hay mở nhầm một đường, đều làm
+Gọi từng đường khi chưa đăng nhập, kể cả đường không nằm trong OpenAPI (tệp trang của plugin đóng gói). Đường nào API tự
+đòi đăng nhập thì cổng phải kiểm trước; đường nào không đòi thì cổng phải cho qua. Thêm một đường công khai mà quên sửa infra/gateway/nginx.conf, hay mở nhầm một đường, đều làm
 test này đỏ.
 """
 
@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from cryptography.fernet import Fernet
 from dx_platform.database import make_engine
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,12 @@ def make_app(service: str, monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("service", ["core", "workspace"])
 def test_gateway_opens_exactly_the_paths_without_a_session(service, monkeypatch, tmp_path):
+    made = APIRoute.__init__
+
+    def listed(self, *args, **options):  # paths left out of the published contract are still served
+        made(self, *args, **{**options, "include_in_schema": True})
+
+    monkeypatch.setattr(APIRoute, "__init__", listed)
     app = make_app(service, monkeypatch, tmp_path)
     public = public_paths(service)
     client = TestClient(app, raise_server_exceptions=False, follow_redirects=False)
@@ -65,6 +72,7 @@ def test_gateway_opens_exactly_the_paths_without_a_session(service, monkeypatch,
             assert asks != bool(public.match(path)), f"{method.upper()} {template} → {response.status_code}"
             checked += 1
     assert checked > 40
+    assert service == "core" or public.match("/workspace/v1/plugin-files/vn.vi-du/0123456789abcdef/ui/trang.html")
     assert public.match(f"/{service}/v1/openapi.json") and public.match(f"/{service}/v1/docs")
 
 
