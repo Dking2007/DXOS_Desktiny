@@ -150,6 +150,8 @@ trong CI. Điểm cần chú ý:
   qua trình duyệt 14/14 bước; ClamAV 4/4 ca; vượt rào 18/18 bị chặn; WCAG 22 trang 0 lỗi nghiêm trọng/cao; tự phục hồi
   (API trở lại sau 18 s); sao lưu 15 s, khôi phục 6 s, 13 bảng và 16 tệp khớp; đổi gói, 14 container Core giữ nguyên. Đây là
   lượt đầu trên Windows + Docker Desktop, với Keycloak chạy `start` (chế độ production) của #135.
+- **Đã kiểm 04/12, lần 2 (Dking2007, Release `v0.8.4`):** tag `v0.8.4` trỏ `2e9f9c0`, đúng commit đã rà ở các dòng trên. Tải
+  `dxos-0.8.4.tar.gz` và ba SBOM, `sha256sum -c SHA256SUMS` đạt 4/4; giải nén tarball so với `git archive v0.8.4`: không khác tệp nào.
 - **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -265,7 +267,7 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 
 | Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
-| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | ________ |
+| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 04/12/2026 (`v0.8.4`) |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | ________ |
 | Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 04/12/2026 (`v0.8.3`) |
 
