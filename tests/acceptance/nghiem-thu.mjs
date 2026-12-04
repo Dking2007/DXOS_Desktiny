@@ -134,7 +134,18 @@ try {
       }
       const rows = (await api(director, '/plugins')).body.items
       if (!rows.some((r) => r.state === 'enabled')) throw new Error('không có plugin nào ở trạng thái enabled')
-      return rows.map((r) => `${r.name}=${r.state}`).join(', ')
+      // Switched on is not enough: the page must load its own scripts and styles, which the browser asks for without a cookie.
+      const page = (await api(director, '/plugin-slots?slot=page')).body.items.find((i) => i.url.includes('/plugin-files/'))
+      if (!page) throw new Error('plugin đóng gói không có trang nào')
+      const files = []
+      const note = (r) => r.url().includes('/plugin-files/') && files.push([r.status(), r.url().split('/').pop()])
+      director.on('response', note)
+      await director.goto(`${BASE}/apps/${page.plugin_id}/${page.index}`)
+      await director.waitForLoadState('networkidle')
+      director.off('response', note)
+      const refused = files.filter(([status]) => status >= 400)
+      if (refused.length || !files.some(([, name]) => name.endsWith('.js'))) throw new Error(`trang plugin không tải đủ tệp: ${JSON.stringify(files)}`)
+      return `${rows.map((r) => `${r.name}=${r.state}`).join(', ')}; trang plugin tải đủ ${files.length} tệp`
     })
   } else steps.push({ step: 'Cài Pack', ok: null, detail: 'bỏ qua: không đặt PACK_DIR' })
 

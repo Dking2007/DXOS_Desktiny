@@ -34,17 +34,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-## [0.8.5] - 2026-12-05
+## [0.8.6] - 2026-12-05
 
-**PATCH**: trang plugin đóng gói chạy lại sau cổng kiểm token; rà soát giao diện (chế độ tối, nhiều dữ liệu, trình dựng gói,
-chuyển trang plugin). Không có migration, không thêm
-hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số lọc tùy chọn. Nâng từ 0.8.4: thay mã rồi `up --build -d`.
+**PATCH**: rà soát giao diện (chế độ tối, nhiều dữ liệu, trình dựng gói, chuyển trang plugin). Không có migration, không
+thêm hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số lọc tùy chọn. Nâng từ 0.8.x: thay mã rồi `up --build -d`.
 
 ### Fixed
-- Trang của plugin đóng gói (ví dụ *Tính hạn*) không chạy script từ 0.8.4: cổng kiểm phiên trước khi chuyển lời gọi
-  `/workspace/v1/plugin-files/...`, nhưng trang plugin chạy sandbox không có origin nên trình duyệt không gửi cookie, cổng
-  trả 401. Đường này nay qua cổng như API vốn cho phép (tệp tĩnh của gói đã duyệt, luôn kèm CSP `sandbox`); test của cổng
-  kiểm cả đường không có trong OpenAPI để không sót lần nữa.
 - Chế độ tối: chữ trắng trên nền màu chính (chip *Xếp theo*, nút chính, huy hiệu đếm, bước tiến trình, nút gửi của trợ lý…)
   còn khoảng 2,5:1 vì màu nền đổi sang sáng. Thêm token `--on-teal`, `--on-navy`, `--on-red` (sáng: trắng, tối: `#0b1220`),
   thay ở 19 quy tắc; plugin nhận `on-teal` trong context và SDK của Expansion Pack dùng nó cho nút.
@@ -64,6 +59,18 @@ hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số lọc t�
 ### Changed
 - Chế độ *Tương phản cao* thêm viền cho chip và nút nhẹ. Kiểm tra truy cập (`tests/acceptance/tiep-can.mjs`) đo thêm mười
   trang ở chế độ tối.
+
+## [0.8.5] - 2026-12-04
+
+**PATCH**: sửa lỗi do 0.8.4 gây ra. Không đổi API, không có migration; nâng từ 0.8.x: thay mã rồi `up --build -d`.
+
+### Fixed
+- Trang của plugin **đóng gói** (ví dụ *Tính hạn giải quyết*, *Đọc giấy tờ*) trống hoặc mất giao diện trên 0.8.4: khung plugin chạy ở nguồn riêng nên trình duyệt
+  không gửi phiên, và cổng từ chối tệp trang của plugin. Cổng nay cho qua `/workspace/v1/plugin-files/` như trước 0.8.4; đường này chỉ trả tệp trang của plugin đang
+  bật, không có dữ liệu nghiệp vụ. Plugin kết nối không bị ảnh hưởng.
+
+### Changed
+- Test của cổng duyệt cả những đường không nằm trong OpenAPI; nghiệm thu mở trang của plugin đóng gói và kiểm nó tải đủ tệp, không chỉ kiểm trạng thái “đang bật”.
 
 ## [0.8.4] - 2026-12-04
 
@@ -565,7 +572,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...HEAD
+[0.8.5]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...v0.8.2
