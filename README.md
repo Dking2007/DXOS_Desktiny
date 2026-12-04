@@ -41,7 +41,7 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v0.8.4 + Expansion Pack v1.1.4.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
+> Core v0.8.4 + Expansion Pack v1.2.0.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
 > phát hành của cặp liền trước (v0.8.3 + v1.1.4); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
@@ -89,7 +89,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | Không gian H-P-D-I của đề | Trong Desktiny |
 |---|---|
 | H, cộng tác người | Giao việc, nhắn tin, bảng tin, tìm kiếm chung |
-| P, quy trình | Hồ sơ, phê duyệt nhiều bước, quy trình vẽ trên canvas, ủy quyền |
+| P, quy trình | Hồ sơ, phê duyệt nhiều bước, quy trình vẽ trên canvas (xuất được BPMN 2.0), ủy quyền |
 | D, dữ liệu | Kho tài liệu có phiên bản, báo cáo (một phần), soạn thảo ONLYOFFICE tùy chọn |
 | I, trí tuệ | Trợ lý và 19 tính năng AI, mặc định tắt, chỉ đề xuất |
 
@@ -615,8 +615,9 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
 ## Giới hạn
 
 - **Pilot:** Compose trong kho là cấu hình phát triển, không phải production; chưa cam kết hiệu năng, RPO/RTO khi chưa đo.
-  Bản trực tuyến cũng chạy cấu hình này sau một reverse proxy TLS: Keycloak vẫn `start-dev` (realm `dx` đặt
-  `sslRequired: external`), trang quản trị Keycloak bị chặn từ Internet, plugin Văn thư chạy ở cổng 8443 làm origin riêng.
+  Keycloak chạy chế độ production (`start`) nhưng sau cổng HTTP và có tài khoản demo. Bản trực tuyến cũng chạy cấu hình
+  này sau một reverse proxy TLS: realm `dx` đặt `sslRequired: external`, trang quản trị Keycloak bị chặn từ Internet,
+  plugin Văn thư chạy ở cổng 8443 làm origin riêng.
 - **Một tổ chức** mỗi bản triển khai; chưa có SaaS đa tổ chức, chưa hỗ trợ một người thuộc nhiều đơn vị.
 - **Chưa có chữ ký số có giá trị pháp lý.** Quyền phê duyệt và nhật ký kiểm toán không thay chữ ký số; plugin Ký số
   trong bản mở rộng Một cửa là mô phỏng.

@@ -42,7 +42,7 @@ release: **v0.8.4** (4 Dec 2026); changes per release are in the [CHANGELOG](CHA
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v0.8.4 + Expansion Pack v1.1.4.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
+> **Submission pair: Core v0.8.4 + Expansion Pack v1.2.0.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
 > the same day on the release files of the previous pair (v0.8.3 + v1.1.4); both runs passed in full: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
@@ -623,9 +623,9 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
 ## Limitations
 
 - **Pilot:** the Compose setup is a development configuration, not production; no performance or RPO/RTO commitment
-  until measured. The live instance runs this configuration behind a TLS reverse proxy: Keycloak is still
-  `start-dev` (realm `dx` set to `sslRequired: external`), the Keycloak admin console is blocked from the Internet,
-  and the records-office plugins run on port 8443 as a separate origin.
+  until measured. Keycloak runs in production mode (`start`) but behind an HTTP gateway and with demo accounts. The live
+  instance runs this configuration behind a TLS reverse proxy: realm `dx` is set to `sslRequired: external`, the Keycloak
+  admin console is blocked from the Internet, and the records-office plugins run on port 8443 as a separate origin.
 - **One organisation** per deployment; no multi-tenant SaaS, no support for one person in several units.
 - **No legally valid digital signature.** Approval rights and the audit log do not replace one; the Digital signature
   plugin in the One-stop pack is simulated.

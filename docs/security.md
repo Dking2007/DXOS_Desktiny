@@ -3,10 +3,11 @@
 ## Cấu hình dev không phải production
 
 Compose chỉ bind gateway vào `127.0.0.1`. Các service, DB, RustFS và broker không có
-host port; không mở chúng bằng cách thêm `ports` tùy tiện. Profile dev dùng HTTP,
-Keycloak `start-dev` và `COOKIE_SECURE=false`; chỉ dùng trên máy cá nhân/lab.
+host port; không mở chúng bằng cách thêm `ports` tùy tiện. Cấu hình này dùng HTTP,
+tài khoản demo và `COOKIE_SECURE=false`; chỉ dùng trên máy cá nhân/lab. Keycloak chạy `start`
+(chế độ production) sau cổng, nhưng realm mẫu chưa bắt buộc HTTPS và MFA.
 
-Trước pilot/prod: TLS và cookie Secure, Keycloak production mode/MFA, giới hạn console,
+Trước pilot/prod: TLS và cookie Secure, MFA, giới hạn console,
 credential riêng từng môi trường, network/egress policy, tài nguyên CPU/RAM, backup
 có mã hóa, kiểm tra dependency/image và threat model. Không đưa Compose dev lên
 Internet rồi coi là hardening đầy đủ.

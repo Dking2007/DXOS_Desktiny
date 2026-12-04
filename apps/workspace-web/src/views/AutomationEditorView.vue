@@ -28,6 +28,7 @@ import {
   ClipboardPaste,
   Copy,
   CopyPlus,
+  FileDown,
   FlaskConical,
   Grid3x3,
   History,
@@ -76,6 +77,7 @@ import NodeInspector from '../flow/NodeInspector.vue'
 import ProcessFormDialog from '../flow/ProcessFormDialog.vue'
 import ProcessPanel from '../flow/ProcessPanel.vue'
 import { FLOW_CONTEXT } from '../flow/context'
+import { bpmnFileName, toBpmn } from '../flow/bpmn'
 import {
   KINDS,
   OUTCOMES,
@@ -1053,6 +1055,15 @@ async function runNow() {
 // ---- Save / enable ----
 const saving = ref(false)
 /** Saves the draft; resolves true when it is stored, so publishing can follow. */
+/** The drawing on screen, saved or not. */
+function exportBpmn() {
+  const url = URL.createObjectURL(new Blob([toBpmn(toApi(nodes.value, edges.value), name.value)], { type: 'application/xml' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = bpmnFileName(name.value)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 async function save(): Promise<boolean> {
   if (busy.value) return false
   saving.value = true
@@ -1548,6 +1559,15 @@ function toggleGroup(group: string) {
               @click="editing.tidy()"
             >
               <Network :size="16" />
+            </button>
+            <button
+              class="icon-button"
+              aria-label="Xuất BPMN 2.0"
+              title="Tải sơ đồ đang vẽ dạng BPMN 2.0 để mở bằng công cụ khác"
+              :disabled="nodes.length < 2"
+              @click="exportBpmn"
+            >
+              <FileDown :size="16" />
             </button>
             <button
               class="icon-button desk-only"

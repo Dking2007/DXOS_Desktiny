@@ -13,17 +13,17 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 | | Kho | Tag nộp | Tệp phát hành |
 |---|---|---|---|
 | Core + Workspace (Tầng 1, 2) | <https://github.com/Dking2007/DXOS_Desktiny> | **`v0.8.4`** | `dxos-0.8.4.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM CycloneDX và SPDX |
-| Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.1.4`** | `desktiny-expansion-pack-1.1.4.tar.gz`, `SHA256SUMS` |
+| Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.2.0`** | `desktiny-expansion-pack-1.2.0.tar.gz`, `SHA256SUMS` |
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
 | [Core v0.8.4](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v0.8.4) | xem trang Release | xem `SHA256SUMS` của Release |
-| [Pack v1.1.4](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.1.4) | `6107d55c19abb2ed67936cc4a36d00e0ab5b5ab3` | `6bea935719ff9de250ceb81d47af3f2eae64419f593310edbae56827500a3710` |
+| [Pack v1.2.0](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.2.0) | `16f22fa3fedc70d23fa5492563c245c4914341b9` | `deb61b0b2d31995de30d52ca13343e86db9ec5d7e00f3734246bcb58fbd669fe` |
 
 Trang này nằm trong chính gói nguồn nên không tự ghi được mã băm của Core; bản trên `main` ghi đủ sau khi gắn tag.
 
 Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 04/12/2026 trên mã của cặp này trước khi gắn tag và trên tệp phát hành của cặp v0.8.3 + v1.1.4, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
-tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.4 chỉ có sửa lỗi và siết bảo mật (cổng kiểm token), không đổi đường dẫn
+tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Từ 0.8.0 lên 0.8.4 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0; không đổi đường dẫn
 hay schema API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
@@ -40,7 +40,7 @@ cosign verify-blob --bundle SHA256SUMS.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
 gh attestation verify dxos-0.8.4.tar.gz --repo Dking2007/DXOS_Desktiny   # nguồn gốc bản dựng (SLSA provenance)
 
-gh release download v1.1.4 -R Dking2007/Desktiny_expansion_pack
+gh release download v1.2.0 -R Dking2007/Desktiny_expansion_pack
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
@@ -54,7 +54,7 @@ make up-ot up-secure            # thêm MQTT (IT/OT) và ClamAV
 make demo                       # bốn nguyên lý kỹ thuật, mỗi nguyên lý một lệnh
 ```
 
-Gói mở rộng: giải nén `desktiny-expansion-pack-1.1.4.tar.gz`, `make dist` (tự tạo `.venv`, lần đầu cần mạng; Windows: `build.bat`), rồi cài các
+Gói mở rộng: giải nén `desktiny-expansion-pack-1.2.0.tar.gz`, `make dist` (tự tạo `.venv`, lần đầu cần mạng; Windows: `build.bat`), rồi cài các
 `.zip` trong `dist/` ở Workspace › Gói giao diện và › Plugin (thứ tự trong `dist/HUONG-DAN-CAI.txt`). Hướng dẫn đầy đủ:
 [installation.md](installation.md); máy Windows: mục A2 của cùng tài liệu.
 

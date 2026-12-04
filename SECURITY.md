@@ -51,7 +51,7 @@ Không gửi mật khẩu, token hay dữ liệu thật; dùng tài khoản demo
 **Ngoài phạm vi:**
 - Lỗi của chính Keycloak, ONLYOFFICE, PostgreSQL, RustFS, ClamAV…: báo cho dự án đó. Nếu Desktiny cấu hình sai thành
   phần đó, đó vẫn là lỗi của chúng tôi.
-- Rủi ro đã ghi của cấu hình dev: HTTP không TLS, Keycloak `start-dev`, `COOKIE_SECURE=false`.
+- Rủi ro đã ghi của cấu hình dev: HTTP không TLS, tài khoản demo, `COOKIE_SECURE=false`.
 - Plugin mẫu và máy chủ plugin của repo
   [Desktiny Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_pack): báo ở repo đó.
 
