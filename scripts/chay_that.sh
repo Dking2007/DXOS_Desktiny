@@ -13,7 +13,7 @@
 #
 # Cần: Docker Compose, Python 3.13, Node.js 22 với `npm ci` và `npx playwright install chromium` đã chạy.
 # Gói giao diện của Expansion Pack: đặt PACK_DIR tới thư mục dist/ đã đóng gói; để trống thì script tải mã nguồn
-# bản phát hành mới nhất bằng `gh`, kiểm SHA256SUMS, cài requirements.txt vào một venv riêng và đóng gói. Kết quả ghi vào $OUT (mặc định test-results/chay-that/).
+# bản phát hành $PACK_TAG (bản nộp cùng Core này) bằng `gh`, kiểm SHA256SUMS, cài requirements.txt vào một venv riêng và đóng gói. Kết quả ghi vào $OUT (mặc định test-results/chay-that/).
 # Mật khẩu chỉ đọc từ tệp credential do bootstrap sinh, không in ra.
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
@@ -23,6 +23,7 @@ PYTHON="${PYTHON:-python3}"
 NODE="${NODE:-node}"  # chạy hai kịch bản trình duyệt; có thể là một lệnh bọc chạy trong image Playwright
 OUT="${OUT:-test-results/chay-that}"
 PACK_REPO="${PACK_REPO:-Dking2007/Desktiny_expansion_pack}"
+PACK_TAG="${PACK_TAG:-v1.1.4}"
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-dxchaythat}"
 export CLAMAV_HOST=clamav
 PROFILES=(--profile workspace --profile ot --profile security)
@@ -86,7 +87,7 @@ step "Luồng hồ sơ qua trình duyệt"
 if [ -z "${PACK_DIR:-}" ]; then
   # Bản phát hành Pack là mã nguồn (định dạng mở); các .zip cài vào Desktiny đóng từ đó, như người dùng làm theo README.
   pack=$(mktemp -d)
-  gh release download --repo "$PACK_REPO" --pattern 'desktiny-expansion-pack-[0-9]*.tar.gz' --pattern SHA256SUMS --dir "$pack"
+  gh release download "$PACK_TAG" --repo "$PACK_REPO" --pattern 'desktiny-expansion-pack-[0-9]*.tar.gz' --pattern SHA256SUMS --dir "$pack"
   (cd "$pack" && sha256sum -c SHA256SUMS --ignore-missing) > /dev/null || bad "SHA-256 mã nguồn Expansion Pack không khớp"
   tar xzf "$pack"/desktiny-expansion-pack-[0-9]*.tar.gz -C "$pack"
   src=$(ls -d "$pack"/desktiny-expansion-pack-*/)

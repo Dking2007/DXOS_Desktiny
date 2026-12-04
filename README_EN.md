@@ -103,7 +103,7 @@ Each organisation's specific business lives in **interface packs** and **plugins
 | Protection at the edge | Gateway rate limits, CSP `default-src 'self'`, `/internal/` returns 404; uploads are checked by type and content signature, scanned by ClamAV when enabled; personal-data warning on files |
 | AI never decides | 19 features switched on one by one, all off by default; works with self-hosted AI servers (Ollama, vLLM) |
 | Open source only | OSI licences, an SPDX header on every file, `reuse lint` in CI |
-| Contributing back | Pull requests sent to Keycloak and ONLYOFFICE ([details](#contributing-back-to-open-source)) |
+| Contributing back | ONLYOFFICE merged the team's document-layout plugin ([PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730)); a Keycloak pull request awaits review ([details](#contributing-back-to-open-source)) |
 
 ## Key features
 
