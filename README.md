@@ -41,7 +41,7 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v0.8.6 + Expansion Pack v1.3.1.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
+> Core v0.8.6 + Expansion Pack v1.3.1.** Nghiệm thu 04/12/2026 trên tệp phát hành của chính cặp này, và cùng ngày trên tệp
 > phát hành của cặp liền trước (v0.8.5 + v1.3.0); cả hai lượt đạt hết các bước: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
