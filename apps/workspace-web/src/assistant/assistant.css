@@ -127,7 +127,7 @@ body .toaster {
   align-self: flex-end;
   border-bottom-right-radius: 5px;
   background: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
   white-space: pre-wrap;
 }
 .assistant-msg.bot {
@@ -328,7 +328,7 @@ body .toaster {
   border: 0;
   border-radius: 50%;
   background: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
 }
 .assistant-send:disabled {
   opacity: 0.45;
@@ -472,7 +472,7 @@ body .toaster {
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -719,7 +719,7 @@ body .toaster {
 }
 .assistant-ref:hover {
   background: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
 }
 .assistant-items {
   display: grid;

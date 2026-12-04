@@ -1146,7 +1146,7 @@ async function copy(text: string) {
 }
 .install-steps li.current > span {
   border-color: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
   background: var(--teal);
 }
 .install-steps li.done {

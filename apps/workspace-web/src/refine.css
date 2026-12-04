@@ -120,7 +120,7 @@ time {
   height: 28px;
   border-radius: 7px;
   background: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
   font-size: 0.9375rem;
   font-weight: 700;
   box-shadow: none;
@@ -213,7 +213,7 @@ time {
   }
   .app-shell.sidebar-collapsed .nav-badge {
     background: var(--teal);
-    color: #fff;
+    color: var(--on-teal);
     min-width: 16px;
     padding: 0 4px;
     font-size: 0.6875rem;
@@ -679,7 +679,7 @@ a.user-profile:focus-visible {
 .case-progress .rail-step.done .rail-circle {
   background: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
   box-shadow: 0 4px 10px -4px var(--teal);
 }
 .case-progress .rail-step.current .rail-circle {
@@ -933,6 +933,10 @@ a.user-profile:focus-visible {
     --border-soft: #3a4d61;
     --border-strong: #7189a3;
   }
+}
+/* Chips and quiet buttons get an edge, so they never rely on a faint tint alone. */
+:root[data-contrast='more'] :is(.chip, .button.ghost, .cabinet-option) {
+  border: 1px solid var(--border-strong);
 }
 /* Focus ring on every focus, also after a click, and a little thicker. */
 :root[data-focus='always']

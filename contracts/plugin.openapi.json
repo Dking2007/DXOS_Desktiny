@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Desktiny plugin API",
-    "version": "0.8.5"
+    "version": "0.8.6"
   },
   "paths": {
     "/workspace/v1/plugin/v1/me": {

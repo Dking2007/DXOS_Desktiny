@@ -272,7 +272,7 @@
 .chip-select button.active {
   background: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--on-teal);
 }
 /* On/off switch (automation flows) */
 .switch {

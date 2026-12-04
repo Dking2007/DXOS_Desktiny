@@ -10,7 +10,7 @@
      they come from the frame's own window; the page's CSP frame-src keeps frames from navigating anywhere
      else; device features (`allow`) are only those an administrator approved. -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRouter } from 'vue-router'
 import { Puzzle } from 'lucide-vue-next'
@@ -19,8 +19,8 @@ import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import { api } from '../../api'
 import { toast } from '../../ui/toast'
 import { useSession } from '../../stores/session'
-import { brand } from '../../ui/appearance'
-import { isDark } from '../../ui/theme'
+import { appearance, brand } from '../../ui/appearance'
+import { isDark, systemDark, theme } from '../../ui/theme'
 
 export interface PluginSlotItem {
   plugin_id: string
@@ -49,8 +49,10 @@ const props = withDefaults(
     /** Show only this entry (a plugin's own page). */
     only?: { plugin_id: string; index: number }
     bare?: boolean
+    /** False while kept open but hidden (PluginPages): the frame may not navigate or ask. */
+    active?: boolean
   }>(),
-  { context: () => ({}), only: undefined, bare: false },
+  { context: () => ({}), only: undefined, bare: false, active: true },
 )
 const emit = defineEmits<{ close: [result: unknown]; refresh: [] }>()
 const session = useSession()
@@ -72,8 +74,10 @@ const items = computed(() =>
 )
 const frames = ref<Record<string, HTMLIFrameElement | null>>({})
 const heights = reactive<Record<string, number>>({})
+// A frame stays transparent under a skeleton until it has painted with our theme: no white flash.
+const shown = reactive<Record<string, boolean>>({})
 const COLOR_VARS = ['navy', 'muted', 'canvas', 'surface', 'surface-2', 'border', 'teal', 'teal-strong', 'teal-soft',
-  'teal-ink', 'red', 'green-ink']  // prettier-ignore
+  'teal-ink', 'red', 'green-ink', 'on-teal']  // prettier-ignore
 
 function keyOf(item: PluginSlotItem) {
   return `${item.plugin_id}:${item.index}`
@@ -93,6 +97,9 @@ function contextFor(item: PluginSlotItem) {
     font: getComputedStyle(document.documentElement).fontFamily,
     app: { name: brand.value.name, org: brand.value.org },
   }
+}
+function show(item: PluginSlotItem, after: number) {
+  setTimeout(() => (shown[keyOf(item)] = true), after)
 }
 function send(item: PluginSlotItem, message: Record<string, unknown>) {
   // Sandboxed frames have an opaque origin, so "*" is the only target; the window itself is the check.
@@ -118,6 +125,7 @@ async function onMessage(event: MessageEvent) {
     else toast.success(notice)
     return
   }
+  if (!props.active && (data.type === 'navigate' || data.type === 'confirm')) return
   if (data.type === 'navigate') {
     if (typeof data.path === 'string' && INTERNAL_PATH.test(data.path)) void router.push(data.path)
     return
@@ -137,6 +145,7 @@ async function onMessage(event: MessageEvent) {
   }
   if (data.type === 'ready' || data.type === 'context') {
     send(item, { type: 'context', context: contextFor(item) })
+    show(item, 120) // the SDK repaints on "context"; one frame or two is enough
   } else if (data.type === 'resize' && typeof data.height === 'number') {
     heights[keyOf(item)] = Math.min(1200, Math.max(80, Math.round(data.height)))
   } else if (data.type === 'token') {
@@ -162,6 +171,10 @@ function answer(ok: boolean) {
   send(asking.value.item, { type: 'confirm_result', id: asking.value.id, ok })
   asking.value = null
 }
+// Theme, device theme or pack colours changed: tell every frame, after the new CSS is in force.
+watch([theme, systemDark, appearance], () =>
+  requestAnimationFrame(() => items.value.forEach((item) => send(item, { type: 'context', context: contextFor(item) }))),
+)
 onMounted(() => window.addEventListener('message', onMessage))
 onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 </script>
@@ -183,29 +196,34 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
         <h3><Puzzle :size="15" aria-hidden="true" />{{ item.title }}</h3>
         <small class="muted" :title="item.origin">{{ item.plugin_name }}</small>
       </header>
+      <div class="plugin-frame-wrap" :class="{ shown: shown[keyOf(item)] }">
+        <iframe
+          :ref="(el) => (frames[keyOf(item)] = el as HTMLIFrameElement | null)"
+          class="plugin-frame"
+          :src="item.url"
+          :title="item.title"
+          :style="{ height: `${heights[keyOf(item)] ?? item.height}px` }"
+          sandbox="allow-scripts allow-forms allow-popups"
+          :allow="item.allow || undefined"
+          referrerpolicy="no-referrer"
+          loading="lazy"
+          @load="show(item, 1500)"
+        />
+      </div>
+    </section>
+    <div v-else class="plugin-frame-wrap bare" :class="{ shown: shown[keyOf(item)] }">
       <iframe
         :ref="(el) => (frames[keyOf(item)] = el as HTMLIFrameElement | null)"
-        class="plugin-frame"
+        class="plugin-frame bare"
         :src="item.url"
         :title="item.title"
         :style="{ height: `${heights[keyOf(item)] ?? item.height}px` }"
         sandbox="allow-scripts allow-forms allow-popups"
         :allow="item.allow || undefined"
         referrerpolicy="no-referrer"
-        loading="lazy"
+        @load="show(item, 1500)"
       />
-    </section>
-    <iframe
-      v-else
-      :ref="(el) => (frames[keyOf(item)] = el as HTMLIFrameElement | null)"
-      class="plugin-frame bare"
-      :src="item.url"
-      :title="item.title"
-      :style="{ height: `${heights[keyOf(item)] ?? item.height}px` }"
-      sandbox="allow-scripts allow-forms allow-popups"
-      :allow="item.allow || undefined"
-      referrerpolicy="no-referrer"
-    />
+    </div>
   </template>
   <ModalDialog v-if="asking" :title="`Xác nhận (${asking.item.plugin_name})`" @close="answer(false)">
     <div class="stack">
@@ -237,5 +255,29 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 .plugin-frame.bare {
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+/* A plugin without the SDK never says "ready"; its load event reveals it a little later. */
+.plugin-frame-wrap {
+  position: relative;
+}
+.plugin-frame-wrap .plugin-frame {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+.plugin-frame-wrap.shown .plugin-frame {
+  opacity: 1;
+}
+.plugin-frame-wrap:not(.shown)::before {
+  content: '';
+  position: absolute;
+  inset: 18px 18px auto;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%);
+  background-size: 200% 100%;
+  box-shadow:
+    0 26px 0 var(--surface-3),
+    0 52px 0 var(--surface-3);
+  animation: shimmer 1.3s ease-in-out infinite;
 }
 </style>

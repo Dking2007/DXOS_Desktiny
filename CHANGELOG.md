@@ -34,6 +34,32 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-05
+
+**PATCH**: rà soát giao diện (chế độ tối, nhiều dữ liệu, trình dựng gói, chuyển trang plugin). Không có migration, không
+thêm hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số lọc tùy chọn. Nâng từ 0.8.x: thay mã rồi `up --build -d`.
+
+### Fixed
+- Chế độ tối: chữ trắng trên nền màu chính (chip *Xếp theo*, nút chính, huy hiệu đếm, bước tiến trình, nút gửi của trợ lý…)
+  còn khoảng 2,5:1 vì màu nền đổi sang sáng. Thêm token `--on-teal`, `--on-navy`, `--on-red` (sáng: trắng, tối: `#0b1220`),
+  thay ở 19 quy tắc; plugin nhận `on-teal` trong context và SDK của Expansion Pack dùng nó cho nút.
+- Chuyển giữa các trang plugin không còn tải lại khung: tối đa 5 trang plugin đã mở được giữ (ẩn), quay lại thấy đúng
+  như lúc rời. Khung hiện skeleton tới khi đã nhận theme rồi mới hiện dần, hết chớp trắng ở chế độ tối; đổi sáng/tối
+  hoặc màu gói khi đang mở thì plugin đổi theo ngay. Khung đang ẩn không được điều hướng hay hỏi xác nhận.
+
+### Added
+- `GET /cases?bucket=late|mine|moving|draft|ended`: lọc theo kệ *Theo dõi*, cùng luật với giao diện.
+- Danh sách hồ sơ dạng thư mục: mỗi kệ *Theo dõi* lấy 8 hồ sơ và tổng thật từ máy chủ (trước chỉ đếm trong trang đang
+  xem), có nút *Xem cả N hồ sơ trong bảng*. Thêm hàng số liệu theo kệ, thanh tỉ lệ, *Thu gọn/Mở tất cả*; kệ *Đã kết thúc*
+  gập sẵn lần đầu; các cách gom khác hiện 8 thư mục mỗi kệ, bấm để hiện thêm.
+- Trình dựng gói: Menu và Trang chủ sắp bằng kéo thả (chuột, cảm ứng, hoặc ↑/↓ trên tay nắm, có thông báo cho trình đọc
+  màn hình), mỗi dòng có icon và tông màu của phân hệ; nút *Thứ tự mặc định*; bản xem trước vẽ các khối trang chủ theo
+  thứ tự. Định dạng gói không đổi.
+
+### Changed
+- Chế độ *Tương phản cao* thêm viền cho chip và nút nhẹ. Kiểm tra truy cập (`tests/acceptance/tiep-can.mjs`) đo thêm mười
+  trang ở chế độ tối.
+
 ## [0.8.5] - 2026-12-04
 
 **PATCH**: sửa lỗi do 0.8.4 gây ra. Không đổi API, không có migration; nâng từ 0.8.x: thay mã rồi `up --build -d`.

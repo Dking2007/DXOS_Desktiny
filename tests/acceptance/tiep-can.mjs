@@ -100,6 +100,13 @@ for (const path of PAGES) {
   await page.goto(BASE + path);
   await audit(path);
 }
+// Chế độ tối (giao diện mặc định "theo thiết bị"): cùng các trang, để màu chữ trên nền màu được đo cả hai phía.
+await page.emulateMedia({ colorScheme: "dark" });
+for (const path of PAGES) {
+  await page.goto(BASE + path);
+  await audit(`${path} (tối)`);
+}
+await page.emulateMedia({ colorScheme: "light" });
 
 // Trang chi tiết: lấy hồ sơ và công việc đầu tiên mà `staff` thấy.
 const firstId = (url) =>

@@ -6,7 +6,25 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { ArrowDown, ArrowUp, Check, ImagePlus, Loader2, Moon, Plus, Save, Sun, Trash2, X } from 'lucide-vue-next'
+import {
+  Check,
+  FolderOpen,
+  GripVertical,
+  ImagePlus,
+  ListChecks,
+  Loader2,
+  Moon,
+  Plus,
+  Puzzle,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Sun,
+  Trash2,
+  X,
+  Zap,
+} from 'lucide-vue-next'
+import type { Component } from 'vue'
 import { api } from '../../api'
 import { errorText } from '@dx/web-shared/api.ts'
 import type { Page } from '@dx/web-shared/api.ts'
@@ -16,6 +34,7 @@ import { packMetaProblem } from './validate'
 import { DEFAULT_COLORS, contrast, contrastReport, term } from '../../ui/appearance'
 import type { AppearanceLook } from '../../ui/appearance'
 import { NAV_GROUPS } from '../../ui/nav'
+import { useSortable } from '../../ui/sortable'
 import { toast } from '../../ui/toast'
 
 export interface PackLimits {
@@ -175,11 +194,22 @@ function labelOf(key: string) {
   return MAIN_COLORS.find(([item]) => item === key)?.[1] ?? `--${key}`
 }
 
-function move(list: string[], index: number, step: number) {
-  const target = index + step
-  if (target < 0 || target >= list.length) return
-  ;[list[index], list[target]] = [list[target]!, list[index]!]
+// Home blocks borrow the icon and tone of the module they show (shell.css --nav-hue-*).
+const HOME_LOOK: Record<string, [Component, string]> = {
+  'tasks.today': [ListChecks, 'tasks'],
+  'quick.start': [Zap, 'home'],
+  'cases.recent': [FolderOpen, 'cases'],
+  'ai.digest': [Sparkles, 'assistant'],
+  'plugins.widgets': [Puzzle, 'plugins'],
 }
+const toneStyle = (tone: string) => ({
+  color: `var(--nav-hue-${tone}, var(--teal-ink))`,
+  background: `color-mix(in srgb, var(--nav-hue-${tone}, var(--teal-ink)) 13%, transparent)`,
+})
+const linkOf = (key: string) => allLinks.find((item) => item.key === key)
+const menuSort = useSortable(menuOrder, (key) => linkLabel(key))
+const homeSort = useSortable(homeBlocks, (key) => props.limits.home[key] ?? key)
+const homeOff = computed(() => Object.keys(props.limits.home).filter((key) => !homeBlocks.value.includes(key)))
 function toggle(list: string[], key: string) {
   const index = list.indexOf(key)
   if (index >= 0) list.splice(index, 1)
@@ -624,72 +654,84 @@ const previewLinks = computed(() =>
 
           <fieldset>
             <legend>Menu</legend>
+            <small class="muted">Kéo <GripVertical :size="13" aria-hidden="true" /> để đổi chỗ (hoặc chọn nó rồi bấm ↑ ↓); bỏ chọn để ẩn.</small>
             <ul class="pack-order">
-              <li v-for="(key, index) in menuOrder" :key="key" :class="{ off: hidden.includes(key) }">
+              <li
+                v-for="key in menuOrder"
+                :key="key"
+                :data-key="key"
+                :class="{ off: hidden.includes(key), dragging: menuSort.dragging.value === key }"
+              >
+                <button
+                  type="button"
+                  class="pack-grip"
+                  :aria-label="`Đổi chỗ ${linkLabel(key)}: bấm mũi tên lên hoặc xuống`"
+                  title="Kéo để đổi chỗ"
+                  @pointerdown="menuSort.pointerdown($event, key)"
+                  @keydown="menuSort.keydown($event, key)"
+                >
+                  <GripVertical :size="16" aria-hidden="true" />
+                </button>
                 <label class="checkbox-label"
                   ><input
                     type="checkbox"
                     :checked="!hidden.includes(key)"
                     :disabled="!limits.hideable.includes(key)"
                     @change="toggle(hidden, key)"
-                  />{{ linkLabel(key) }}</label
+                  /><span class="pack-order-icon" :style="toneStyle(linkOf(key)?.tone ?? key)" aria-hidden="true"
+                    ><component :is="linkOf(key)?.icon ?? Puzzle" :size="15" /></span
+                  ><span class="pack-order-text"
+                    >{{ linkLabel(key) }}<small v-if="linkOf(key)?.hint">{{ linkOf(key)!.hint }}</small></span
+                  ></label
                 >
-                <button
-                  class="icon-button"
-                  type="button"
-                  :aria-label="`Đưa ${linkLabel(key)} lên`"
-                  title="Lên"
-                  :disabled="index === 0"
-                  @click="move(menuOrder, index, -1)"
-                >
-                  <ArrowUp :size="14" /></button
-                ><button
-                  class="icon-button"
-                  type="button"
-                  :aria-label="`Đưa ${linkLabel(key)} xuống`"
-                  title="Xuống"
-                  :disabled="index === menuOrder.length - 1"
-                  @click="move(menuOrder, index, 1)"
-                >
-                  <ArrowDown :size="14" />
-                </button>
               </li>
             </ul>
-            <small class="muted">Chỉ ẩn được phân hệ làm việc; trang chủ, phê duyệt và quản trị luôn hiện.</small>
+            <p class="sr-only" aria-live="polite">{{ menuSort.announce.value }}</p>
+            <div class="pack-order-foot">
+              <small class="muted">Chỉ ẩn được phân hệ làm việc; trang chủ, phê duyệt và quản trị luôn hiện.</small>
+              <button type="button" class="button small ghost" @click="menuOrder = [...limits.menu]">
+                <RotateCcw :size="14" aria-hidden="true" />Thứ tự mặc định
+              </button>
+            </div>
           </fieldset>
 
           <fieldset>
             <legend>Trang chủ</legend>
+            <small class="muted">Các khối hiện theo thứ tự này; kéo để đổi chỗ, bỏ chọn để tắt.</small>
             <ul class="pack-order">
-              <li v-for="(label, key) in limits.home" :key="key" :class="{ off: !homeBlocks.includes(key) }">
-                <label class="checkbox-label"
-                  ><input type="checkbox" :checked="homeBlocks.includes(key)" @change="toggle(homeBlocks, key)" />{{
-                    label
-                  }}</label
+              <li
+                v-for="key in homeBlocks"
+                :key="key"
+                :data-key="key"
+                :class="{ dragging: homeSort.dragging.value === key }"
+              >
+                <button
+                  type="button"
+                  class="pack-grip"
+                  :aria-label="`Đổi chỗ ${limits.home[key] ?? key}: bấm mũi tên lên hoặc xuống`"
+                  title="Kéo để đổi chỗ"
+                  @pointerdown="homeSort.pointerdown($event, key)"
+                  @keydown="homeSort.keydown($event, key)"
                 >
-                <template v-if="homeBlocks.includes(key)">
-                  <button
-                    class="icon-button"
-                    type="button"
-                    :aria-label="`Đưa ${label} lên`"
-                    title="Lên"
-                    :disabled="homeBlocks.indexOf(key) === 0"
-                    @click="move(homeBlocks, homeBlocks.indexOf(key), -1)"
-                  >
-                    <ArrowUp :size="14" /></button
-                  ><button
-                    class="icon-button"
-                    type="button"
-                    :aria-label="`Đưa ${label} xuống`"
-                    title="Xuống"
-                    :disabled="homeBlocks.indexOf(key) === homeBlocks.length - 1"
-                    @click="move(homeBlocks, homeBlocks.indexOf(key), 1)"
-                  >
-                    <ArrowDown :size="14" />
-                  </button>
-                </template>
+                  <GripVertical :size="16" aria-hidden="true" />
+                </button>
+                <label class="checkbox-label"
+                  ><input type="checkbox" checked @change="toggle(homeBlocks, key)" /><span
+                    class="pack-order-icon"
+                    :style="toneStyle(HOME_LOOK[key]?.[1] ?? 'home')"
+                    aria-hidden="true"
+                    ><component :is="HOME_LOOK[key]?.[0] ?? Puzzle" :size="15" /></span
+                  ><span class="pack-order-text">{{ limits.home[key] ?? key }}</span></label
+                >
               </li>
             </ul>
+            <p class="sr-only" aria-live="polite">{{ homeSort.announce.value }}</p>
+            <div v-if="homeOff.length" class="chip-row">
+              <span class="muted">Đang tắt:</span>
+              <button v-for="key in homeOff" :key="key" type="button" class="chip" @click="homeBlocks.push(key)">
+                + {{ limits.home[key] }}
+              </button>
+            </div>
           </fieldset>
         </template>
       </div>
@@ -735,6 +777,13 @@ const previewLinks = computed(() =>
             >
           </div>
           <div class="pv-main">
+            <div class="pv-home">
+              <span v-for="key in homeBlocks" :key="key" class="pv-block"
+                ><component :is="HOME_LOOK[key]?.[0] ?? Puzzle" :size="12" aria-hidden="true" />{{
+                  limits.home[key] ?? key
+                }}</span
+              >
+            </div>
             <div class="pv-card">
               <b>{{ term('Hồ sơ', appearance.terminology) }} chờ duyệt</b>
               <small>Chữ phụ: cập nhật 5 phút trước</small>
@@ -980,14 +1029,68 @@ legend {
 }
 .pack-order li {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   align-items: center;
+  padding: 4px 8px 4px 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
 }
 .pack-order li label {
+  display: flex;
   flex: 1;
+  align-items: center;
+  min-width: 0;
 }
 .pack-order li.off {
   opacity: 0.6;
+}
+.pack-order li.dragging {
+  border-color: var(--teal);
+  box-shadow: var(--shadow-md);
+}
+.pack-grip {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none; /* the finger drags the row instead of scrolling the page */
+}
+.pack-grip:active {
+  cursor: grabbing;
+}
+.pack-grip:hover,
+.pack-grip:focus-visible {
+  background: var(--surface-2);
+  color: var(--navy);
+}
+.pack-order-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.pack-order-text {
+  display: grid;
+  min-width: 0;
+}
+.pack-order-text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pack-order-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
 }
 .pack-business {
   display: grid;
@@ -1092,7 +1195,7 @@ legend {
   height: 24px;
   overflow: hidden;
   border-radius: 7px;
-  color: #fff;
+  color: var(--on-teal);
   background: var(--teal);
   font-weight: 700;
 }
@@ -1125,7 +1228,29 @@ legend {
   font-weight: 700;
 }
 .pv-main {
+  display: grid;
+  gap: 8px;
+  align-content: start;
   padding: 12px;
+}
+.pv-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.pv-block {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .pv-card {
   display: grid;
