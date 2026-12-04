@@ -34,6 +34,9 @@
 
 - **Đã kiểm 04/12, lần 2 (tag `v0.8.3` `672e73f`, clone mới, Mai1174 chạy):** `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho
   sạch, 649 tệp; `reuse lint` trên `git archive`: **642/642** tệp, đạt REUSE 3.3.
+- **Đã kiểm 04/12, lần 2 (Dking2007, clone mới `main` `2e9f9c0`, mã của `v0.8.4`; Windows 11, Node 24, Python 3.13):**
+  `add_spdx_headers --check` đạt; `audit_repo.mjs`: kho sạch, 656 tệp; `reuse lint` trên `git archive`: **649/649** tệp,
+  đạt REUSE 3.3.
 
 ## 2. Thành phần bên ngoài
 
@@ -65,6 +68,13 @@ trong CI. Điểm cần chú ý:
   thấy CVE ảnh hưởng.
 - **Đã kiểm 04/12, lần 2 (`v0.8.3`, Mai1174 chạy):** `gen_third_party.mjs`: `THIRD_PARTY.md` không khác; `pip-licenses`: gói
   copyleft duy nhất là `psycopg` (LGPL-3.0, đã khai báo); `npm audit` 0 lỗ hổng. **Chưa kiểm** lượt này: tra NVD. Đã quét image bằng Trivy 03/12 ([#129](https://github.com/Dking2007/DXOS_Desktiny/issues/129)).
+- **Đã kiểm 04/12, lần 2 (Dking2007, `2e9f9c0`):** `npm ci` rồi `gen_third_party.mjs` (npm 311 gói, Python 67, cần duyệt 0):
+  `THIRD_PARTY.md` không khác; `npm audit` 0 lỗ hổng; `pip-licenses` trên môi trường cài từ `requirements.lock` (66 gói):
+  copyleft chỉ có `psycopg` (LGPL-3.0) và `certifi` (MPL-2.0), đều đã khai. Tra NVD (CVE công bố 25/11–04/12) cho 9 image
+  trong compose: Valkey, RustFS, Mosquitto, ClamAV 0 CVE; kết quả theo từ khóa PostgreSQL, Nginx, ONLYOFFICE, Alpine là sản
+  phẩm khác (extension FDW, Nginx Unit, tích hợp ONLYOFFICE của Zimbra, `busybox-extras-openrc`), không ảnh hưởng image đang
+  dùng. **Keycloak: 8 CVE mức trung bình** của lõi Keycloak (CVE-2026-135768, -136703, -137431, -137435, -137602, -140884,
+  -143801, -143804), NVD chưa phân tích, chưa có bản vá: bản mới nhất vẫn là `26.8.2` (đang dùng). Theo dõi ở mục 4.
 - Không có `vendor/`, `node_modules/` hay tệp nhị phân của bên khác trong Git (`audit_repo.mjs`).
 - Plugin `plugins/vn-document-format` là mã của nhóm, đã được ONLYOFFICE nhận vào kho của họ (mục 6). Ngày 29/11 so
   từng tệp (hash Git) với bản đã merge: 25/26 khớp, chép về tệp còn thiếu `translations/langs.json`.
@@ -129,6 +139,17 @@ trong CI. Điểm cần chú ý:
 - **Đã kiểm 04/12, lần 2 (Workspace, cùng bản clone, Node 22.23.5, Mai1174 chạy):** `npm run lint`, `typecheck`, `build` đạt; vitest
   **212/212**. Luồng hồ sơ qua trình duyệt, sao lưu và khôi phục, tự phục hồi trên tệp phát hành: [nghiem-thu.md](docs/nghiem-thu.md).
   `npm run test:e2e` **3/3** khi đã cài gói; kịch bản hồ sơ ở màn giả lập 390 px 14/14. **Chưa kiểm** lượt này: rà tay trên điện thoại thật.
+- **Đã kiểm 04/12, lần 2 (Dking2007, `2e9f9c0`):** `check_version.py --tag v0.8.4 --since v0.8.3`: 0.8.4 khớp 20 chỗ, tăng
+  số đủ; CI trên `2e9f9c0` xanh 10/10 lượt kiểm (gồm chạy thật trên stack, Core chạy một mình từ gói nguồn, nâng rồi lùi bản).
+  Release `v0.8.3` (Latest): tải `dxos-0.8.3.tar.gz` và ba SBOM, `sha256sum -c SHA256SUMS` đạt 4/4. Bản trực tuyến: `/`,
+  `/console/`, `/health`, OpenID của Keycloak trả 200; `/workspace/v1/cases` không token trả 401 (API sống); API báo **0.8.0**.
+  **Chưa kiểm** lượt này: BUILD.md cách B trong `ubuntu:24.04`.
+- **Đã kiểm 04/12, lần 2 (Dking2007, clone mới `2e9f9c0`; Windows 11 26300 + Docker Desktop 29.9.2, Compose 5.6.1, 16 GB RAM,
+  Git Bash, Python 3.13.16, Node 24.21.0):** `scripts/chay_that.sh` (project `dxthu`, cổng 8095, `DOWN=1`, gói Pack đóng từ tag
+  `v1.2.0`) **đạt toàn bộ** trong 13 phút: stack khỏe sau 241 s; `seed.py`, `seed_demo.py`; 7 lệnh `make demo-*`; luồng hồ sơ
+  qua trình duyệt 14/14 bước; ClamAV 4/4 ca; vượt rào 18/18 bị chặn; WCAG 22 trang 0 lỗi nghiêm trọng/cao; tự phục hồi
+  (API trở lại sau 18 s); sao lưu 15 s, khôi phục 6 s, 13 bảng và 16 tệp khớp; đổi gói, 14 container Core giữ nguyên. Đây là
+  lượt đầu trên Windows + Docker Desktop, với Keycloak chạy `start` (chế độ production) của #135.
 - **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -144,6 +165,8 @@ trong CI. Điểm cần chú ý:
 | CVE mới (rà soát 29/11) của PostgreSQL 17.5, Valkey 8.1.1, Mosquitto 2.0.20, ClamAV 1.4.3, Keycloak 26.2.5 | Đã xử lý trên `main` | Nâng bản vá (17.12, 26.8.2, 8.1.12, 2.0.23, 1.4.7; Nginx 1.28.3, RustFS 1.0.7), chạy thật trên stack mới ([#74](https://github.com/Dking2007/DXOS_Desktiny/issues/74), `docs/acceptance.md`); phát hành `v0.6.0` 29/11/2026 | Dking2007 | xong |
 | `npm audit` (02/12): 0 cảnh báo sau khi nâng `cross-spawn` lên 7.1.2 (trước đó 1 cảnh báo nghiêm trọng, chỉ ở công cụ dựng) | Đã xử lý | Kiểm lại trước khi nộp | Raphael-Fug | xong |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
+| 8 CVE mức trung bình của Keycloak công bố 25/11–03/12, chưa có bản vá (mới nhất `26.8.2`, đang dùng) | Trung bình | Theo dõi bản Keycloak mới ([#136](https://github.com/Dking2007/DXOS_Desktiny/issues/136)); có bản vá thì nâng và chạy lại luồng đăng nhập. CI Trivy chỉ quét image tự dựng, không quét image Keycloak | Dking2007 | khi có bản vá |
+| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.4) | Thấp | Nâng bản trực tuyến lên tag nộp trước 06/12 | Dking2007 | 05/12 |
 
 ## 5. Đối chiếu yêu cầu đề thi
 
@@ -232,6 +255,8 @@ Chi tiết và phản hồi của người bảo trì: [docs/contribution-log.md
 - **Đã kiểm 29/11, lần 1 (Dking2007, API GitHub):** ONLYOFFICE #730 đã merge 07/11/2026; Keycloak #54464 còn mở,
   chưa có review hay bình luận của người bảo trì, cập nhật cuối 29/10/2026.
 - **Đã kiểm 03/12, lần 2 (Mai1174, API GitHub):** ONLYOFFICE #730 đã merge; Keycloak #54464 vẫn mở, chưa có phản hồi.
+- **Đã kiểm 04/12, lần 2 (Dking2007, API GitHub):** ONLYOFFICE #730 đã merge 07/11/2026; Keycloak #54464 vẫn mở, 0 bình
+  luận, 0 review, cập nhật cuối 29/10/2026.
 
 ## 7. Phân công rà lại và ký
 
