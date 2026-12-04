@@ -49,6 +49,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.4**
 - Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; CI diễn tập nâng cấp và lùi bản.
 
+**0.8.5**
+- Trang của plugin đóng gói tải lại được sau khi cổng kiểm phiên (lỗi của 0.8.4).
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
@@ -96,6 +99,7 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 - Nhắn tin qua WebSocket; Gantt và lịch tháng cho công việc; node vòng lặp và connector OAuth2 trong luồng tự động.
 - Plugin đóng gói có mã máy chủ ([thiết kế](docs/design/Plugin_dong_goi_tu_chay.md)); ô biểu mẫu do plugin vẽ.
 - Nút của plugin chỉ hiện trên hồ sơ thuộc phạm vi plugin; hiện nút hiện trên mọi hồ sơ, plugin tự từ chối.
+- Trang chủ theo vai trò (người duyệt, người lập, quản trị thấy các khối khác nhau); hiện mỗi gói đặt một thứ tự khối chung.
 
 ## Không nằm trong kế hoạch
 

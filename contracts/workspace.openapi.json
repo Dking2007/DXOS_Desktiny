@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Desktiny API",
-    "version": "0.8.4"
+    "version": "0.8.6"
   },
   "paths": {
     "/workspace/v1/auth/login": {
@@ -1725,6 +1725,29 @@
               "type": "boolean",
               "default": false,
               "title": "Overdue"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "late",
+                    "mine",
+                    "moving",
+                    "draft",
+                    "ended"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bucket"
             }
           },
           {

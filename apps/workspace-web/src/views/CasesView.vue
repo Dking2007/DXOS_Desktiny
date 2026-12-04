@@ -3,15 +3,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   CalendarClock,
   ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   FilePlus2,
   Files,
   Flame,
@@ -106,16 +109,21 @@ const group = ref<Grouping>(
 const SHELF_KEY = 'dx-cases-shelves-closed'
 function storedClosed(): string[] {
   try {
-    return JSON.parse(window.localStorage.getItem(SHELF_KEY) || '[]')
+    return JSON.parse(window.localStorage.getItem(SHELF_KEY) ?? '["track:5-ended"]')
   } catch {
     return []
   }
 }
 const closedShelves = ref<string[]>(storedClosed())
 function toggleShelf(key: string) {
-  closedShelves.value = closedShelves.value.includes(key)
-    ? closedShelves.value.filter((k) => k !== key)
-    : [...closedShelves.value, key]
+  saveClosed(
+    closedShelves.value.includes(key)
+      ? closedShelves.value.filter((k) => k !== key)
+      : [...closedShelves.value, key],
+  )
+}
+function saveClosed(keys: string[]) {
+  closedShelves.value = keys
   try {
     window.localStorage.setItem(SHELF_KEY, JSON.stringify(closedShelves.value))
   } catch {
@@ -131,6 +139,7 @@ const ownerFilter = ref(pick('owner')) // '' everyone I may see, 'me', or a pers
 const departmentFilter = ref(pick('dept'))
 const priorityFilter = ref(pick('priority'))
 const overdueOnly = ref(pick('overdue') === '1')
+const bucket = ref(pick('bucket')) // one "Theo dõi" shelf, opened whole in the table
 const SORTS = [
   'updated',
   'created',
@@ -169,12 +178,16 @@ const scope = computed(() => ({
   priority: priorityFilter.value,
 }))
 type CasePage = Page<CaseItem> & { total: number }
+const statusParams = computed(() =>
+  status.value === ARCHIVED ? { archived: true } : { status: status.value },
+)
 const cases = useQuery({
   queryKey: computed(() => [
     'cases',
     status.value,
     scope.value,
     overdueOnly.value,
+    bucket.value,
     sort.value,
     pageSize.value,
     cursor.value,
@@ -182,11 +195,10 @@ const cases = useQuery({
   queryFn: () =>
     api.request<CasePage>(
       `/cases${queryString({
-        ...(status.value === ARCHIVED
-          ? { archived: true }
-          : { status: status.value }),
+        ...statusParams.value,
         ...scope.value,
         overdue: overdueOnly.value || undefined,
+        bucket: bucket.value,
         sort: sort.value,
         limit: pageSize.value,
         cursor: cursor.value,
@@ -261,7 +273,8 @@ const filtered = computed(
       ownerFilter.value ||
       departmentFilter.value ||
       priorityFilter.value ||
-      overdueOnly.value
+      overdueOnly.value ||
+      bucket.value
     ),
 )
 function sortBy(key: string) {
@@ -294,6 +307,7 @@ watch(
     departmentFilter,
     priorityFilter,
     overdueOnly,
+    bucket,
     sort,
     pageSize,
     pageNo,
@@ -316,6 +330,7 @@ watch(
     put('dept', departmentFilter.value)
     put('priority', priorityFilter.value)
     put('overdue', overdueOnly.value)
+    put('bucket', bucket.value)
     put('sort', sort.value, '-updated')
     put('size', pageSize.value, 25)
     put('page', pageNo.value, 1)
@@ -408,6 +423,7 @@ watch(
     departmentFilter,
     priorityFilter,
     overdueOnly,
+    bucket,
     sort,
     pageSize,
   ],
@@ -425,6 +441,7 @@ function clearFilters() {
   departmentFilter.value = ''
   priorityFilter.value = ''
   overdueOnly.value = false
+  bucket.value = ''
 }
 const PRIORITY_LABEL: Record<string, string> = {
   urgent: 'Khẩn',
@@ -445,9 +462,69 @@ interface Shelf {
   hint: string
   tone: string
   items: CaseItem[]
+  /** "Theo dõi" shelves: the server's whole count and the bucket that opens them in the table. */
+  total?: number
+  bucket?: string
+}
+// Same rules and order as bucket_of in the workspace API (GET /cases?bucket=).
+const TRACK = [
+  { bucket: 'late', key: '1-late', label: 'Quá hạn', hint: 'Đã qua hạn xử lý, cần đôn đốc', tone: 'late' },
+  { bucket: 'mine', key: '2-mine', label: 'Cần bạn xử lý', hint: 'Bản nháp của bạn, hồ sơ bị trả lại để sửa', tone: 'mine' },
+  { bucket: 'moving', key: '3-moving', label: 'Đang chờ duyệt', hint: 'Đang nằm ở một người duyệt', tone: 'moving' },
+  { bucket: 'draft', key: '4-draft', label: 'Nháp và cần sửa', hint: 'Của người khác, chưa trình hoặc bị trả lại', tone: 'draft' },
+  { bucket: 'ended', key: '5-ended', label: 'Đã kết thúc', hint: 'Đã duyệt, từ chối, hủy hoặc lưu trữ', tone: 'ended' },
+] // prettier-ignore
+function trackBucket(item: CaseItem) {
+  const ended = ENDED.has(item.status) || !!item.archived_at
+  if (!ended && item.overdue) return 'late'
+  if (isMyDraft(item)) return 'mine'
+  if (['processing', 'pending_workflow_start', 'submitted'].includes(item.status)) return 'moving'
+  return ended ? 'ended' : 'draft'
+}
+// A shelf shows a few folders; the rest are one click away, so a long list never becomes a wall of folders.
+const SHELF_SIZE = 8
+const opened = ref<string[]>([])
+// "Theo dõi" asks the server for each shelf, so each count is the whole list's, not one page's.
+const tracking = computed(
+  () => view.value === 'folders' && group.value === 'track' && !bucket.value,
+)
+const trackPages = useQueries({
+  queries: computed(() =>
+    TRACK.map((shelf) => ({
+      queryKey: ['cases', 'shelf', shelf.bucket, status.value, scope.value, overdueOnly.value, sort.value],
+      queryFn: () =>
+        api.request<CasePage>(
+          `/cases${queryString({ ...statusParams.value, ...scope.value, overdue: overdueOnly.value || undefined, sort: sort.value, bucket: shelf.bucket, limit: SHELF_SIZE })}`,
+        ),
+      enabled: tracking.value,
+      placeholderData: (previous: CasePage | undefined) => previous,
+    })),
+  ), // prettier-ignore
+})
+const trackTotal = (index: number) => trackPages.value[index]?.data?.total ?? 0
+function openBucket(name: string) {
+  bucket.value = name
+  view.value = 'table'
+}
+const allClosed = computed(() =>
+  shelves.value.every((shelf) => closedShelves.value.includes(`${group.value}:${shelf.key}`)),
+)
+function toggleAll() {
+  const keys = shelves.value.map((shelf) => `${group.value}:${shelf.key}`)
+  saveClosed(
+    allClosed.value
+      ? closedShelves.value.filter((k) => !keys.includes(k))
+      : [...new Set([...closedShelves.value, ...keys])],
+  )
 }
 /** The page's folders filed into shelves. "Theo dõi" answers "what needs me, what is stuck, what moves". */
 const shelves = computed<Shelf[]>(() => {
+  if (tracking.value)
+    return TRACK.map((shelf, i) => ({
+      ...shelf,
+      items: trackPages.value[i]?.data?.items ?? [],
+      total: trackTotal(i),
+    })).filter((shelf) => shelf.total)
   const items = cases.data.value?.items ?? []
   if (group.value === 'none')
     return [{ key: 'all', label: 'Tất cả', hint: '', tone: 'plain', items }]
@@ -466,44 +543,8 @@ const shelves = computed<Shelf[]>(() => {
   for (const item of items) {
     const ended = ENDED.has(item.status) || !!item.archived_at
     if (group.value === 'track') {
-      if (!ended && item.overdue)
-        put('1-late', 'Quá hạn', 'Đã qua hạn xử lý, cần đôn đốc', 'late', item)
-      else if (isMyDraft(item))
-        put(
-          '2-mine',
-          'Cần bạn xử lý',
-          'Bản nháp của bạn, hồ sơ bị trả lại để sửa',
-          'mine',
-          item,
-        )
-      else if (
-        ['processing', 'pending_workflow_start', 'submitted'].includes(
-          item.status,
-        )
-      )
-        put(
-          '3-moving',
-          'Đang chờ duyệt',
-          'Đang nằm ở một người duyệt',
-          'moving',
-          item,
-        )
-      else if (!ended)
-        put(
-          '4-draft',
-          'Nháp và cần sửa',
-          'Của người khác, chưa trình hoặc bị trả lại',
-          'draft',
-          item,
-        )
-      else
-        put(
-          '5-ended',
-          'Đã kết thúc',
-          'Đã duyệt, từ chối, hủy hoặc lưu trữ',
-          'ended',
-          item,
-        )
+      const shelf = TRACK.find((t) => t.bucket === trackBucket(item))!
+      put(shelf.key, shelf.label, shelf.hint, shelf.tone, item)
     } else if (group.value === 'due') {
       const due = deadlineOf(item)
       const days = due
@@ -789,6 +830,13 @@ async function create() {
         </button>
       </div>
     </div>
+    <p v-if="bucket" class="bucket-note">
+      Đang xem cả kệ
+      <strong>{{ TRACK.find((t) => t.bucket === bucket)?.label ?? bucket }}</strong>
+      <button type="button" class="button small ghost" @click="bucket = ''">
+        <X :size="14" aria-hidden="true" />Bỏ lọc kệ
+      </button>
+    </p>
     <StatePanel
       :loading="cases.isPending.value"
       :error="cases.error.value"
@@ -830,6 +878,35 @@ async function create() {
         >
           {{ option.label }}
         </button>
+        <button type="button" class="cabinet-option cabinet-all" @click="toggleAll">
+          <ChevronsDownUp v-if="!allClosed" :size="14" aria-hidden="true" /><ChevronsUpDown
+            v-else
+            :size="14"
+            aria-hidden="true"
+          />{{ allClosed ? 'Mở tất cả' : 'Thu gọn tất cả' }}
+        </button>
+      </div>
+      <div v-if="tracking" class="track-kpis" role="group" aria-label="Số hồ sơ theo từng kệ">
+        <button
+          v-for="(shelf, i) in TRACK"
+          :key="shelf.bucket"
+          type="button"
+          class="kpi"
+          :class="`shelf-${shelf.tone}`"
+          :title="`${shelf.hint}. Mở cả kệ trong bảng`"
+          @click="openBucket(shelf.bucket)"
+        >
+          <span class="kpi-label">{{ shelf.label }}</span
+          ><strong class="kpi-num">{{ trackTotal(i) }}</strong>
+        </button>
+        <div class="track-bar" aria-hidden="true">
+          <span
+            v-for="(shelf, i) in TRACK"
+            :key="shelf.bucket"
+            :class="`shelf-${shelf.tone}`"
+            :style="{ flexGrow: trackTotal(i) }"
+          />
+        </div>
       </div>
       <section
         v-for="shelf in shelves"
@@ -848,7 +925,7 @@ async function create() {
               class="shelf-chevron"
               aria-hidden="true"
             /><span class="shelf-name">{{ shelf.label }}</span
-            ><span class="shelf-count">{{ shelf.items.length }}</span
+            ><span class="shelf-count">{{ shelf.total ?? shelf.items.length }}</span
             ><small v-if="shelf.hint" class="shelf-hint">{{
               shelf.hint
             }}</small>
@@ -859,7 +936,7 @@ async function create() {
           class="folders"
         >
           <li
-            v-for="item in shelf.items"
+            v-for="item in opened.includes(shelf.key) ? shelf.items : shelf.items.slice(0, SHELF_SIZE)"
             :key="item.id"
             class="folder"
             :class="[
@@ -972,6 +1049,27 @@ async function create() {
             </div>
           </li>
         </ul>
+        <p
+          v-if="
+            !closedShelves.includes(`${group}:${shelf.key}`) &&
+            (shelf.bucket
+              ? shelf.total! > shelf.items.length
+              : shelf.items.length > SHELF_SIZE && !opened.includes(shelf.key))
+          "
+          class="shelf-more"
+        >
+          <button
+            v-if="shelf.bucket"
+            type="button"
+            class="button small secondary"
+            @click="openBucket(shelf.bucket)"
+          >
+            Xem cả {{ shelf.total }} hồ sơ trong bảng<ArrowRight :size="15" aria-hidden="true" />
+          </button>
+          <button v-else type="button" class="button small secondary" @click="opened.push(shelf.key)">
+            Hiện thêm {{ shelf.items.length - SHELF_SIZE }} hồ sơ
+          </button>
+        </p>
       </section>
     </div>
     <div
@@ -1475,7 +1573,7 @@ async function create() {
   border: 1px solid var(--teal-ink);
   border-radius: 6px;
   background: var(--teal-ink);
-  color: #fff;
+  color: var(--on-teal);
   font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
@@ -1625,15 +1723,90 @@ async function create() {
 .cabinet-option.active {
   border-color: var(--navy);
   background: var(--navy);
-  color: #fff;
+  color: var(--on-navy);
 }
 .cabinet-option:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.shelf {
+.shelf,
+.kpi,
+.track-bar > span {
   --shelf-ink: var(--muted);
+}
+.shelf {
   margin-top: 18px;
+  padding: 2px 14px 12px;
+  border: 1px solid var(--border-soft);
+  border-top: 3px solid var(--shelf-ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--shelf-ink) 4%, var(--surface));
+}
+/* "Theo dõi" at a glance: one tile per shelf, and the shares as one bar (SmartMeet's thanh tỉ lệ). */
+.track-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.kpi {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--shelf-ink);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kpi:hover {
+  border-color: var(--shelf-ink);
+}
+.kpi:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.kpi-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.kpi-num {
+  color: var(--shelf-ink);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.track-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+.track-bar > span {
+  flex-basis: 0;
+  background: var(--shelf-ink);
+}
+.shelf-more {
+  margin: 14px 0 0;
+}
+.cabinet-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+.bucket-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ink-2);
 }
 .shelf-late {
   --shelf-ink: var(--red-ink);

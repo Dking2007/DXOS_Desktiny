@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.4`). Commit ghi ở từng dòng "Đã kiểm" |
+| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: **tag phát hành cuối cùng trước khi nộp** (`v0.8.5`; khác `v0.8.4` ở cấu hình cổng cho trang plugin đóng gói, test và tài liệu). Commit ghi ở từng dòng "Đã kiểm" |
 | Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
@@ -168,7 +168,7 @@ trong CI. Điểm cần chú ý:
 | `npm audit` (02/12): 0 cảnh báo sau khi nâng `cross-spawn` lên 7.1.2 (trước đó 1 cảnh báo nghiêm trọng, chỉ ở công cụ dựng) | Đã xử lý | Kiểm lại trước khi nộp | Raphael-Fug | xong |
 | Giấy phép Python đổi khi đổi `requirements.lock` | Thấp | CI `compliance` kiểm mỗi lần push | Dking2007 | thường xuyên |
 | 8 CVE mức trung bình của Keycloak công bố 25/11–03/12, chưa có bản vá (mới nhất `26.8.2`, đang dùng) | Trung bình | Theo dõi bản Keycloak mới ([#136](https://github.com/Dking2007/DXOS_Desktiny/issues/136)); có bản vá thì nâng và chạy lại luồng đăng nhập. CI Trivy chỉ quét image tự dựng, không quét image Keycloak | Dking2007 | khi có bản vá |
-| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.4) | Thấp | Nâng bản trực tuyến lên tag nộp trước 06/12 | Dking2007 | 05/12 |
+| Bản trực tuyến còn chạy 0.8.0 (bản nộp 0.8.5) | Thấp | Nâng bản trực tuyến lên tag nộp trước 06/12 | Dking2007 | 05/12 |
 
 ## 5. Đối chiếu yêu cầu đề thi
 

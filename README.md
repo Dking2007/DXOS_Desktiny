@@ -37,12 +37,12 @@ Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội 
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v0.8.4** (04/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v0.8.6** (05/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Bản pilot. Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v0.8.4 + Expansion Pack v1.2.0.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
-> phát hành của cặp liền trước (v0.8.3 + v1.1.4); cả hai lượt đạt hết: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> Core v0.8.5 + Expansion Pack v1.3.0.** Nghiệm thu 04/12/2026 trên mã của cặp này trước khi gắn tag, và cùng ngày trên tệp
+> phát hành của cặp liền trước (v0.8.4 + v1.2.0); cả hai lượt đạt hết các bước (lỗi trang plugin đóng gói của 0.8.4, phát hiện sau đó, đã sửa ở 0.8.5): bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).
@@ -464,7 +464,7 @@ hình. Lý do chọn từng công nghệ: [docs/adr/](docs/adr/README.md).
 | Phả hệ dữ liệu | OpenLineage | `GET /core/v1/lineage`, trang *Phả hệ & chất lượng* |
 | Thiết bị | MQTT, chữ ký Ed25519 | Cầu nối MQTT kiểm chữ ký từng số đo (`make demo-ot`) |
 | Văn bản hành chính | Thể thức Nghị định 30/2020/NĐ-CP | Plugin ONLYOFFICE `vn-document-format`, đã được ONLYOFFICE nhận |
-| Tiếp cận | WCAG 2.1 mức A và AA | Đo bằng axe-core trên 22 trang trong mỗi lần chạy thật |
+| Tiếp cận | WCAG 2.1 mức A và AA | Đo bằng axe-core trên 32 trang (sáng và tối) trong mỗi lần chạy thật |
 | Chuỗi cung ứng phần mềm | SPDX, REUSE 3.3, CycloneDX, Sigstore, SLSA provenance | Header từng tệp; SBOM, chữ ký và chứng nhận nguồn gốc kèm mỗi Release |
 | Phiên bản | SemVer 2.0, Keep a Changelog 1.1 | [CHANGELOG.md](CHANGELOG.md), `scripts/check_version.py` |
 

@@ -30,6 +30,7 @@ import { cycleTheme, isDark } from './ui/theme'
 import { roleLabel } from './ui/labels'
 import { isCollapsed, sidebarPrefs, toggleLabel, toggleSidebar } from './ui/sidebar'
 import { confirmLeaveAll, LOGOUT_QUESTION, resetLeaveConsent } from './ui/unsaved'
+import PluginPages from './components/plugins/PluginPages.vue'
 import AvatarPhoto from './components/AvatarPhoto.vue'
 import ConfirmHost from '@dx/web-shared/components/ConfirmHost.vue'
 import AppToaster from './components/shell/AppToaster.vue'
@@ -271,6 +272,7 @@ function toggleSidebarCollapsed() {
           {{ sessionError }}
         </div>
         <RouterView :key="String(route.params.id ?? route.path)" />
+        <PluginPages />
       </main>
       <footer v-if="!route.meta.wide && !route.meta.bleed" class="app-footer">
         <span>{{ brand.org || brand.name }}</span

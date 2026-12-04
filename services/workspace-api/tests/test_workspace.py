@@ -1146,6 +1146,10 @@ def test_case_list_filters_sorts_counts_and_pages(world):
     assert [c["title"] for c in listed(sort="-priority")["items"]][:2] == ["Khẩn quá hạn", "Cao còn hạn"]
     assert [c["title"] for c in listed(sort="due")["items"]][:2] == ["Khẩn quá hạn", "Cao còn hạn"]  # no due date last
     assert [c["title"] for c in listed(sort="title")["items"]][0] == "Bình thường"
+    # Shelves of the folder view: each asks for its own bucket, so its count is the whole list's, not a page's.
+    shelf = {b: sorted(c["title"] for c in listed(bucket=b)["items"]) for b in ("late", "mine", "moving", "draft", "ended")}
+    assert shelf == {"late": ["Khẩn quá hạn"], "mine": ["Của trưởng phòng"], "moving": [], "ended": [],
+                     "draft": ["Bình thường", "Cao còn hạn", "Mua máy in"]}
     first = listed(limit=2, sort="number")
     second = client.get("/workspace/v1/cases", params={"limit": 2, "sort": "number", "cursor": first["next_cursor"]}).json()
     assert first["total"] == second["total"] == 5 and first["has_more"]

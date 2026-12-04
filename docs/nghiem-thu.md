@@ -1,6 +1,30 @@
 # Biên bản nghiệm thu
 
-Mới nhất ở trên. Cặp nộp bài là Core v0.8.4 + Expansion Pack v1.2.0; lượt trên tệp phát hành v0.8.4 ghi ở bản `main` của trang này sau khi gắn tag. Lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v0.8.5 + Expansion Pack v1.3.0; lượt trên tệp phát hành của cặp này ghi ở bản `main` của trang này sau khi gắn tag. Lượt cũ giữ nguyên để đối chiếu.
+
+## Lượt 04/12/2026, 14:56 UTC: mã Core 0.8.5 + mã Expansion Pack 1.3.0, trước khi gắn tag
+
+**Kết quả: tất cả đạt.** Cơ sở dữ liệu trống, `scripts/chay_that.sh` và `scripts/thu_doi_goi.sh` của chính bản này, cùng máy với các lượt trước, do thành viên nhóm chạy
+(chưa phải người ngoài nhóm, #96). Bước *Cài và duyệt quyền plugin đóng gói* nay mở cả trang của plugin: 15 tệp đều tải được; trên 0.8.4 các tệp này bị cổng từ chối (401).
+Bốn nguyên lý 7/7 lệnh; luồng hồ sơ 14/14 bước; ClamAV 201, 422, 503, 201; vượt rào 18/18 bị chặn; 22 màn hình không có lỗi truy cập nghiêm trọng hoặc cao; tự phục hồi sau
+24 giây; sao lưu rồi khôi phục khớp 13 bảng và 16 tệp; đổi gói cả hai chiều, container giữ nguyên; `npm run test:e2e` 3/3.
+
+---
+
+## Lượt 04/12/2026, 13:54 UTC: Core v0.8.4 + Expansion Pack v1.2.0, cả hai từ tệp phát hành
+
+**Kết quả: mọi bước của kịch bản đạt** ([tóm tắt](nghiem-thu/v0.8.4/tom-tat.txt)), **nhưng kịch bản khi đó chưa mở trang của plugin đóng gói.** Vài giờ sau, khi chạy thử các
+plugin của Pack 1.3.0 trên stack này, nhóm phát hiện trang của plugin đóng gói không tải được tệp của nó. Đây là lỗi do cổng kiểm phiên mới của 0.8.4; đã sửa ở 0.8.5 và thêm bước kiểm vào kịch bản.
+
+| | |
+|---|---|
+| Core | tag `v0.8.4`, commit `2e9f9c0f816c5e34f3fdd5b670b1882804c0bbb8`; `dxos-0.8.4.tar.gz` có SHA-256 `82f1e8aa7d5440db3393921690c3a2e2d29c53904a25080e2e8e1ed0f72d0b8d` |
+| Expansion Pack | tag `v1.2.0`, commit `16f22fa3fedc70d23fa5492563c245c4914341b9`; tệp có SHA-256 `deb61b0b2d31995de30d52ca13343e86db9ec5d7e00f3734246bcb58fbd669fe` |
+
+Bốn nguyên lý 7/7 lệnh; luồng hồ sơ 14/14 bước; ClamAV 201, 422, 503, 201; vượt rào 18/18 bị chặn; 22 màn hình không có lỗi truy cập nghiêm trọng hoặc cao; tự phục hồi sau 22 giây;
+sao lưu rồi khôi phục khớp 13 bảng và 16 tệp; đổi gói cả hai chiều, container giữ nguyên; `npm run test:e2e` 3/3.
+
+---
 
 ## Lượt 04/12/2026 (00:30 giờ Việt Nam): Core v0.8.3 + Expansion Pack v1.1.4, cả hai từ tệp phát hành
 

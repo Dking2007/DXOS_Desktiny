@@ -37,13 +37,13 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v0.8.4** (4 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v0.8.6** (5 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v0.8.4 + Expansion Pack v1.2.0.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
-> the same day on the release files of the previous pair (v0.8.3 + v1.1.4); both runs passed in full: the four
+> **Submission pair: Core v0.8.5 + Expansion Pack v1.3.0.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
+> the same day on the release files of the previous pair (v0.8.4 + v1.2.0); both runs passed every step (a 0.8.4 bug in packaged plugins' pages, found afterwards, is fixed in 0.8.5): the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).
@@ -472,7 +472,7 @@ the same standard is a configuration change. Why each technology was chosen: [do
 | Data lineage | OpenLineage | `GET /core/v1/lineage`, *Lineage & quality* page |
 | Devices | MQTT, Ed25519 signatures | MQTT bridge verifies each reading's signature (`make demo-ot`) |
 | Administrative documents | Decree 30/2020/ND-CP formatting | ONLYOFFICE plugin `vn-document-format`, accepted by ONLYOFFICE |
-| Accessibility | WCAG 2.1 A and AA | Checked with axe-core on 22 pages in every full run |
+| Accessibility | WCAG 2.1 A and AA | Checked with axe-core on 32 pages (light and dark) in every full run |
 | Software supply chain | SPDX, REUSE 3.3, CycloneDX, Sigstore, SLSA provenance | Per-file headers; SBOM, signature and provenance attached to every Release |
 | Versioning | SemVer 2.0, Keep a Changelog 1.1 | [CHANGELOG.md](CHANGELOG.md), `scripts/check_version.py` |
 

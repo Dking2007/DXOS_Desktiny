@@ -34,11 +34,49 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-05
+
+**PATCH**: rà soát giao diện (chế độ tối, nhiều dữ liệu, trình dựng gói, chuyển trang plugin). Không có migration, không
+thêm hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số lọc tùy chọn. Nâng từ 0.8.x: thay mã rồi `up --build -d`.
+
+### Fixed
+- Chế độ tối: chữ trắng trên nền màu chính (chip *Xếp theo*, nút chính, huy hiệu đếm, bước tiến trình, nút gửi của trợ lý…)
+  còn khoảng 2,5:1 vì màu nền đổi sang sáng. Thêm token `--on-teal`, `--on-navy`, `--on-red` (sáng: trắng, tối: `#0b1220`),
+  thay ở 19 quy tắc; plugin nhận `on-teal` trong context và SDK của Expansion Pack dùng nó cho nút.
+- Chuyển giữa các trang plugin không còn tải lại khung: tối đa 5 trang plugin đã mở được giữ (ẩn), quay lại thấy đúng
+  như lúc rời. Khung hiện skeleton tới khi đã nhận theme rồi mới hiện dần, hết chớp trắng ở chế độ tối; đổi sáng/tối
+  hoặc màu gói khi đang mở thì plugin đổi theo ngay. Khung đang ẩn không được điều hướng hay hỏi xác nhận.
+
+### Added
+- `GET /cases?bucket=late|mine|moving|draft|ended`: lọc theo kệ *Theo dõi*, cùng luật với giao diện.
+- Danh sách hồ sơ dạng thư mục: mỗi kệ *Theo dõi* lấy 8 hồ sơ và tổng thật từ máy chủ (trước chỉ đếm trong trang đang
+  xem), có nút *Xem cả N hồ sơ trong bảng*. Thêm hàng số liệu theo kệ, thanh tỉ lệ, *Thu gọn/Mở tất cả*; kệ *Đã kết thúc*
+  gập sẵn lần đầu; các cách gom khác hiện 8 thư mục mỗi kệ, bấm để hiện thêm.
+- Trình dựng gói: Menu và Trang chủ sắp bằng kéo thả (chuột, cảm ứng, hoặc ↑/↓ trên tay nắm, có thông báo cho trình đọc
+  màn hình), mỗi dòng có icon và tông màu của phân hệ; nút *Thứ tự mặc định*; bản xem trước vẽ các khối trang chủ theo
+  thứ tự. Định dạng gói không đổi.
+
+### Changed
+- Chế độ *Tương phản cao* thêm viền cho chip và nút nhẹ. Kiểm tra truy cập (`tests/acceptance/tiep-can.mjs`) đo thêm mười
+  trang ở chế độ tối.
+
 ### Docs
 - `docs/adr/`: sáu bản ghi quyết định kiến trúc (Core headless, gói cài đặt, động cơ quy trình, cổng Nginx, RustFS, hồ dữ liệu
   Parquet và DuckDB), mỗi bản có cái giá phải trả và bằng chứng chạy được.
 - README: mục *Chuẩn mở* (OpenAPI 3.1.0, OIDC, JSON Schema 2020-12, BPMN 2.0, S3, Parquet, OpenLineage, WCAG 2.1, SBOM…) và RAM đo
   thật theo từng profile trên `v0.8.4`. Không đổi mã.
+
+## [0.8.5] - 2026-12-04
+
+**PATCH**: sửa lỗi do 0.8.4 gây ra. Không đổi API, không có migration; nâng từ 0.8.x: thay mã rồi `up --build -d`.
+
+### Fixed
+- Trang của plugin **đóng gói** (ví dụ *Tính hạn giải quyết*, *Đọc giấy tờ*) trống hoặc mất giao diện trên 0.8.4: khung plugin chạy ở nguồn riêng nên trình duyệt
+  không gửi phiên, và cổng từ chối tệp trang của plugin. Cổng nay cho qua `/workspace/v1/plugin-files/` như trước 0.8.4; đường này chỉ trả tệp trang của plugin đang
+  bật, không có dữ liệu nghiệp vụ. Plugin kết nối không bị ảnh hưởng.
+
+### Changed
+- Test của cổng duyệt cả những đường không nằm trong OpenAPI; nghiệm thu mở trang của plugin đóng gói và kiểm nó tải đủ tệp, không chỉ kiểm trạng thái “đang bật”.
 
 ## [0.8.4] - 2026-12-04
 
@@ -540,7 +578,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...HEAD
+[0.8.5]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...v0.8.2

@@ -5941,6 +5941,7 @@ export interface operations {
                 department_id?: string | null;
                 priority?: ("low" | "normal" | "high" | "urgent") | null;
                 overdue?: boolean;
+                bucket?: ("late" | "mine" | "moving" | "draft" | "ended") | null;
                 sort?: "updated" | "-updated" | "created" | "-created" | "number" | "-number" | "title" | "-title" | "due" | "-due" | "priority" | "-priority";
                 limit?: number;
                 cursor?: string | null;
