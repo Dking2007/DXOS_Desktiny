@@ -70,6 +70,32 @@ for (const [name, token] of [
   });
   record(`token giả: ${name}`, "401", String(r.status), r.status === 401);
 }
+// Cổng tự chặn trước khi yêu cầu tới dịch vụ: thân 5 MB gửi không có phiên vẫn nhận 401 như API trả; tự khai là yêu cầu
+// thăm dò CORS không qua được; gọi thẳng đường hỏi của cổng thì 404.
+for (const [name, path, init, want] of [
+  [
+    "gửi 5 MB không có phiên",
+    "/workspace/v1/drive/files",
+    { method: "POST", body: "x".repeat(5 * 1024 * 1024) },
+    401,
+  ],
+  [
+    "giả làm yêu cầu thăm dò CORS",
+    "/core/v1/records",
+    { headers: { "X-Original-Method": "OPTIONS" } },
+    401,
+  ],
+  ["gọi thẳng đường hỏi của cổng", "/_gate/core", {}, 404],
+]) {
+  const r = await fetch(BASE + path, init);
+  const code = want === 401 ? (await r.json().catch(() => ({}))).code : "";
+  record(
+    `cổng kiểm token: ${name}`,
+    String(want),
+    `${r.status} ${code}`.trim(),
+    r.status === want && (want !== 401 || code === "authentication_required"),
+  );
+}
 {
   const r = await fetch(`${BASE}/internal/health`);
   record(

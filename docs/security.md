@@ -85,6 +85,19 @@ share không bảo đảm editor đang mở mất quyền tức thì. Cần ki�
 Docker dev; nó không cho người dùng Workspace cấu hình URL tùy ý. Trước production
 cần egress firewall và policy riêng cho Document Server.
 
+## Kiểm token ở cổng
+
+Trước khi chuyển một lời gọi `/core/v1/` hay `/workspace/v1/`, cổng hỏi chính dịch vụ đó tại `/internal/gate` (`auth_request` của
+Nginx). Dịch vụ xác minh chữ ký, hạn, bên phát hành và audience của token Bearer, hoặc phiên trình duyệt còn sống, rồi trả 204 hay 401. Bị từ chối
+thì yêu cầu (kể cả tệp đang tải lên) không tới mã nghiệp vụ; không hỏi được thì cổng trả 502, không cho qua. `/internal/` trả 404 với bên ngoài.
+
+Đây là lớp chặn thêm, **không thay** việc kiểm ở API: quyền, vai trò và CSRF vẫn do API quyết định, và mạng nội bộ không được tin. Dịch vụ là bên
+xác minh nên một dịch vụ quá tải vẫn tốn một câu hỏi cho mỗi yêu cầu; giới hạn tần suất áp trước câu hỏi đó.
+
+Đường không qua bước này, vì không dùng phiên đăng nhập: đăng nhập và callback, tài liệu API, vé tải tệp dùng một lần, giao diện của trang đăng
+nhập (`appearance`), hai đường ONLYOFFICE (JWT riêng) và API plugin (token riêng, có phạm vi). `tests/test_gateway.py` gọi từng đường trong
+OpenAPI để giữ danh sách này đúng với mã.
+
 ## Nội dung và audit
 
 JSON Schema validation không thay luật nghiệp vụ. Không eval Python/JavaScript hoặc
@@ -116,7 +129,7 @@ Container dựng từ mã chạy chỉ đọc (`read_only`, `/tmp` trong bộ nh
 người dùng không phải root (uid 10001); gateway chỉ giữ bốn capability nginx cần. Chỉ gateway mở cổng ra máy chủ
 (`127.0.0.1`). CI: gitleaks, CodeQL, Trivy quét image, pip-audit, OpenSSF Scorecard, action ghim theo SHA, dependabot.
 Bản phát hành có SBOM (CycloneDX, SPDX), chữ ký Sigstore của `SHA256SUMS` và chứng nhận nguồn gốc bản dựng;
-`reconcile.py --require-signed` chỉ triển khai commit có chữ ký. `tests/acceptance/vuot-rao.mjs` thử 15 cách tấn công
+`reconcile.py --require-signed` chỉ triển khai commit có chữ ký. `tests/acceptance/vuot-rao.mjs` thử 18 cách tấn công
 trên stack thật ở mỗi lần đẩy mã.
 
 ## Quét mã độc (ClamAV)

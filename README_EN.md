@@ -37,13 +37,13 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v0.8.3** (4 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v0.8.4** (4 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > Pilot release. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v0.8.3 + Expansion Pack v1.1.4.** Accepted on 4 Dec 2026 on this pair's release files, and on
-> 3 Dec on the release files of the previous pair (v0.8.2 + v1.1.4); both runs passed in full: the four
+> **Submission pair: Core v0.8.4 + Expansion Pack v1.1.4.** Accepted on 4 Dec 2026 on this pair's code before tagging, and on
+> the same day on the release files of the previous pair (v0.8.3 + v1.1.4); both runs passed in full: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).
@@ -100,7 +100,7 @@ Each organisation's specific business lives in **interface packs** and **plugins
 | Change the line of business with one `.zip` | Interface packs change wording, colours, processes, forms and assistant knowledge; plugins add pages, process steps and events ([packs.md](docs/packs.md), [plugins.md](docs/plugins.md)) |
 | Processes without code | Drag-and-drop canvas, test runs on sample data, replay of each run; a case is pinned to the published process version |
 | A trail that cannot be silently edited | File versions carry SHA-256; the Core audit log is a hash chain, checked with `GET /core/v1/audit-logs/verify` |
-| Protection at the edge | Gateway rate limits, CSP `default-src 'self'`, `/internal/` returns 404; uploads are checked by type and content signature, scanned by ClamAV when enabled; personal-data warning on files |
+| Protection at the edge | Gateway checks the token or session before passing an API call on, rate limits, CSP `default-src 'self'`, `/internal/` returns 404; uploads are checked by type and content signature, scanned by ClamAV when enabled; personal-data warning on files |
 | AI never decides | 19 features switched on one by one, all off by default; works with self-hosted AI servers (Ollama, vLLM) |
 | Open source only | OSI licences, an SPDX header on every file, `reuse lint` in CI |
 | Contributing back | ONLYOFFICE merged the team's document-layout plugin ([PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730)); a Keycloak pull request awaits review ([details](#contributing-back-to-open-source)) |
@@ -188,7 +188,7 @@ description and scope (Vietnamese): [docs/tinh-nang.md](docs/tinh-nang.md); AI f
 ```mermaid
 flowchart TB
     U["Users<br/>browser, phone"]
-    GW["Nginx gateway<br/>routing, rate limits, CSP<br/>/internal/ returns 404"]
+    GW["Nginx gateway<br/>routing, token check, rate limits, CSP<br/>/internal/ returns 404"]
 
     subgraph T2["Tier 2 · applications"]
         WEB["Workspace web<br/>Vue 3 + TypeScript"]
@@ -425,7 +425,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 |---|---|---|---|---|---|
 | Identity | Keycloak | 26.8.2 | Apache-2.0 | SSO, OIDC + PKCE, TOTP | separate service |
 | Identity | PyJWT · cryptography | 2.15.1 · 50.0.2 | MIT · Apache-2.0 OR BSD-3-Clause | Token checks, encryption of stored keys | pip library |
-| Gateway | Nginx | 1.30.8 | BSD-2-Clause | Routing, rate limits, CSP | separate service |
+| Gateway | Nginx | 1.30.8 | BSD-2-Clause | Routing, token check, rate limits, CSP | separate service |
 | Data | PostgreSQL | 17.12 | PostgreSQL | Databases for Core, Workspace, Keycloak | separate service |
 | Data | RustFS | 1.0.7 | Apache-2.0 | File bytes over the S3 protocol | separate service |
 | Data | Valkey | 8.1.12 | BSD-3-Clause | Provisioned for queues and cache; not used by the code yet | separate service |

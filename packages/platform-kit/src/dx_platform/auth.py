@@ -11,7 +11,7 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 import jwt
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy import Float, String, Text, delete, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
@@ -141,18 +141,45 @@ class Auth:
     def csrf_token(self, request: Request):
         return request.cookies.get(self.csrf_cookie, "")
 
+    def browser_session(self, request: Request, db: Session) -> BrowserSession:
+        raw = request.cookies.get(self.cookie)
+        if not raw:
+            raise AppError(401, "authentication_required", "Bạn cần đăng nhập để tiếp tục.")
+        row = db.get(BrowserSession, token_hash(raw))
+        if not row or row.expires < time.time():
+            raise AppError(401, "session_expired", "Phiên đã hết hạn. Vui lòng đăng nhập lại.")
+        return row
+
+    def gate_router(self):
+        """What the gateway asks before it passes a request on (`auth_request` in infra/gateway/nginx.conf).
+
+        204 when the bearer token verifies or the browser session is live, otherwise the same 401 the API
+        gives. It says nothing about rights: `actor` still runs in full, with CSRF and roles, behind the
+        gateway. `/internal/` is not reachable from outside.
+        """
+        router = APIRouter()
+
+        @router.get("/internal/gate", include_in_schema=False)
+        def gate(request: Request):
+            # A CORS preflight never carries credentials.
+            if request.headers.get("X-Original-Method") != "OPTIONS":
+                authorization = request.headers.get("Authorization", "")
+                if authorization.startswith("Bearer "):
+                    self.verify(authorization[7:])
+                else:
+                    with Session(self.engine) as db:
+                        self.browser_session(request, db)
+            return Response(status_code=204)
+
+        return router
+
     def actor(self, request: Request) -> Actor:
         authorization = request.headers.get("Authorization", "")
         if authorization.startswith("Bearer "):
             token = authorization[7:]
         else:
-            raw = request.cookies.get(self.cookie)
-            if not raw:
-                raise AppError(401, "authentication_required", "Bạn cần đăng nhập để tiếp tục.")
             with Session(self.engine) as db:
-                row = db.get(BrowserSession, token_hash(raw))
-                if not row or row.expires < time.time():
-                    raise AppError(401, "session_expired", "Phiên đã hết hạn. Vui lòng đăng nhập lại.")
+                row = self.browser_session(request, db)
                 if request.method not in {"GET", "HEAD", "OPTIONS"}:
                     supplied = request.headers.get("X-CSRF-Token", "")
                     origin = request.headers.get("Origin")

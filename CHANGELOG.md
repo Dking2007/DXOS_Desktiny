@@ -34,6 +34,20 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-04
+
+**PATCH**: cổng kiểm token. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.3: thay mã rồi `up --build -d`; lệnh này tạo lại cả cổng.
+
+### Security
+- Cổng Nginx hỏi dịch vụ trước khi chuyển một lời gọi API (`auth_request` tới `/internal/gate`): token sai, phiên hết hạn hoặc không có thì bị từ chối ngay ở cổng, kể cả
+  khi đang gửi tệp lớn; không hỏi được thì từ chối (502). API vẫn kiểm lại đầy đủ như trước (token, CSRF, quyền), thân lỗi 401 không đổi. Đường không dùng phiên đăng nhập
+  liệt kê trong `infra/gateway/nginx.conf`, có test giữ khớp với mã. Đo trên một máy: thêm khoảng 3 ms mỗi lời gọi.
+- Image dịch vụ trong `compose.yaml` ghim theo digest; Trivy và `pip-audit` chặn CI (#132).
+
+### Added
+- `scripts/thu_nang_cap.sh`: nâng từ bản phát hành mới nhất lên mã đang có rồi lùi lại, đối chiếu nội dung 13 bảng; CI chạy ở mỗi lần đẩy mã (#132).
+- `tests/acceptance/vuot-rao.mjs` thêm ba kịch bản cho cổng, thành 18.
+
 ## [0.8.3] - 2026-12-04
 
 **PATCH**: một lỗi giao diện và image đã vá. Không đổi đường dẫn hay schema API, không có migration; nâng từ 0.8.2: thay mã, dựng lại image và khởi động lại.
@@ -512,7 +526,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.0...v0.8.1
