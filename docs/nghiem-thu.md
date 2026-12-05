@@ -1,6 +1,6 @@
 # Biên bản nghiệm thu
 
-Mới nhất ở trên. Cặp nộp bài là Core v1.0.0 + Expansion Pack v1.3.2 (Core cùng mã chạy với v0.8.6). Lượt cũ giữ nguyên để đối chiếu.
+Mới nhất ở trên. Cặp nộp bài là Core v1.0.1 + Expansion Pack v1.3.3. Lượt cũ giữ nguyên để đối chiếu.
 
 ## Lượt 05/12/2026, 02:22 UTC: Core v1.0.0 + Expansion Pack v1.3.2, cả hai từ tệp phát hành
 

@@ -59,6 +59,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 - API và định dạng gói ổn định trong dãy 1.x; CI báo đỏ khi hợp đồng vỡ mà chưa tăng MAJOR; chính sách ngừng hỗ trợ ở
   [CONTRIBUTING](CONTRIBUTING.md#cam-kết-tương-thích-từ-100).
 
+**1.0.1**
+- Công việc mở dạng giấy, Hồ sơ mở dạng tập hồ sơ; đủ tương phản ở hai kiểu xem; test chạy được trên Windows.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).

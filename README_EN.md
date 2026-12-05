@@ -37,13 +37,13 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v1.0.0** (5 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v1.0.1** (5 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
-> 1.0.0 commits to a **stable API and pack format**; operationally it is still a pilot. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v1.0.0 + Expansion Pack v1.3.2.** Accepted on 5 Dec 2026 on the release files of this very pair, and on 4 Dec 2026
-> on the release files of v0.8.6 + v1.3.1 (Core 1.0.0 runs the same code as 0.8.6); both runs passed every step: the four
+> From 1.0.0, Desktiny commits to a **stable API and pack format**; operationally it is still a pilot. The Compose setup in this repository is a development configuration, not a production one.
+> **Submission pair: Core v1.0.1 + Expansion Pack v1.3.3.** Accepted on 5 Dec 2026 on the release files of the previous pair v1.0.0 + v1.3.2 and
+> on 4 Dec 2026 on those of v0.8.6 + v1.3.1; the run on this pair's own release files is in the record on `main`; the runs passed every step: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).

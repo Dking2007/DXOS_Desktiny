@@ -12,18 +12,18 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 
 | | Kho | Tag nộp | Tệp phát hành |
 |---|---|---|---|
-| Core + Workspace (Tầng 1, 2) | <https://github.com/Dking2007/DXOS_Desktiny> | **`v1.0.0`** | `dxos-1.0.0.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM CycloneDX và SPDX |
-| Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.3.2`** | `desktiny-expansion-pack-1.3.2.tar.gz`, `SHA256SUMS` |
+| Core + Workspace (Tầng 1, 2) | <https://github.com/Dking2007/DXOS_Desktiny> | **`v1.0.1`** | `dxos-1.0.1.tar.gz`, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM CycloneDX và SPDX |
+| Expansion Pack (Tầng 3) | <https://github.com/Dking2007/Desktiny_expansion_pack> | **`v1.3.3`** | `desktiny-expansion-pack-1.3.3.tar.gz`, `SHA256SUMS` |
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
-| [Core v1.0.0](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.0) | `88ab82025c0c544cdba98fab8855fbee040c721d` | `0e8f09b23ed29e9c26b74e6c7226cc6439aa8749dd42034746936fbb4dcc1992` |
-| [Pack v1.3.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.2) | `8174ad6f993c4a251591ef4a6c8ff438d45c79bc` | `78b782049fa4e747b7302ac741245fc1486533d6f833e20a2f33d4325d898203` |
+| [Core v1.0.1](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.1) | xem bản trên `main` | xem bản trên `main` |
+| [Pack v1.3.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.3) | xem bản trên `main` | xem bản trên `main` |
 
 Trang này nằm trong chính gói nguồn nên bản trong tag không tự ghi được mã băm; bản trên `main` (trang bạn đang đọc) ghi đủ cả hai kho.
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 05/12/2026 trên **tệp phát hành của chính cặp này**, ngày 04/12/2026 trên tệp phát hành của cặp v0.8.6 + v1.3.1 (Core cùng mã chạy với bản nộp) và v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
-tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Core 1.0.0 giống mã 0.8.6, chỉ đổi số phiên bản và cam kết API ổn định; Pack 1.3.2 sửa lỗi của sáu plugin và quyền tệp trong `.zip`. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 05/12/2026 trên tệp phát hành của cặp liền trước v1.0.0 + v1.3.2 (lượt trên tệp phát hành của chính cặp này ghi ở bản trên `main`), ngày 04/12/2026 trên tệp phát hành của v0.8.6 + v1.3.1 và v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
+tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Core 1.0.0 giống mã 0.8.6, chỉ đổi số phiên bản và cam kết API ổn định; 1.0.1 sửa giao diện (kiểu xem mặc định, tương phản) và kho lưu trữ local trên Windows, không đổi API. Pack 1.3.2 sửa lỗi của sáu plugin và quyền tệp trong `.zip`; 1.3.3 sửa chấm lại điểm KPI. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
 plugin) là sản phẩm của bước `make dist` từ mã nguồn đó, không phải tệp đính kèm Release. Mỗi `.zip` tự mang `LICENSE`,
@@ -32,28 +32,28 @@ plugin) là sản phẩm của bước `make dist` từ mã nguồn đó, không
 ## Kiểm tệp tải về
 
 ```bash
-gh release download v1.0.0 -R Dking2007/DXOS_Desktiny
-sha256sum -c SHA256SUMS --ignore-missing                       # dxos-1.0.0.tar.gz: OK
+gh release download v1.0.1 -R Dking2007/DXOS_Desktiny
+sha256sum -c SHA256SUMS --ignore-missing                       # dxos-1.0.1.tar.gz: OK
 cosign verify-blob --bundle SHA256SUMS.sigstore.json \
   --certificate-identity-regexp '^https://github.com/Dking2007/DXOS_Desktiny/.github/workflows/release.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
-gh attestation verify dxos-1.0.0.tar.gz --repo Dking2007/DXOS_Desktiny   # nguồn gốc bản dựng (SLSA provenance)
+gh attestation verify dxos-1.0.1.tar.gz --repo Dking2007/DXOS_Desktiny   # nguồn gốc bản dựng (SLSA provenance)
 
-gh release download v1.3.2 -R Dking2007/Desktiny_expansion_pack
+gh release download v1.3.3 -R Dking2007/Desktiny_expansion_pack
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
 ## Dựng và chạy
 
 ```bash
-tar xzf dxos-1.0.0.tar.gz && cd dxos-1.0.0
+tar xzf dxos-1.0.1.tar.gz && cd dxos-1.0.1
 make doctor                     # máy, cấu hình; chỉ đọc
 make up                         # tự sinh .env, dựng Core + Workspace, nạp dữ liệu mẫu
 make up-ot up-secure            # thêm MQTT (IT/OT) và ClamAV
 make demo                       # bốn nguyên lý kỹ thuật, mỗi nguyên lý một lệnh
 ```
 
-Gói mở rộng: giải nén `desktiny-expansion-pack-1.3.2.tar.gz`, `make dist` (tự tạo `.venv`, lần đầu cần mạng; Windows: `build.bat`), rồi cài các
+Gói mở rộng: giải nén `desktiny-expansion-pack-1.3.3.tar.gz`, `make dist` (tự tạo `.venv`, lần đầu cần mạng; Windows: `build.bat`), rồi cài các
 `.zip` trong `dist/` ở Workspace › Gói giao diện và › Plugin (thứ tự trong `dist/HUONG-DAN-CAI.txt`). Hướng dẫn đầy đủ:
 [installation.md](installation.md); máy Windows: mục A2 của cùng tài liệu.
 

@@ -34,12 +34,25 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-05
+
+**PATCH**: sửa giao diện và lỗi chạy trên Windows; không đổi API, không có migration. Nâng từ 1.0.0: thay mã rồi `up --build -d`.
+
 ### Changed
 - Công việc mặc định xem dạng giấy, Hồ sơ mặc định xem dạng tập hồ sơ. Ai đã tự chọn kiểu xem thì giữ nguyên lựa chọn.
+- Kiểm tra truy cập (`tests/acceptance/tiep-can.mjs`) quét cả dạng giấy và dạng tập hồ sơ, không chỉ kiểu xem mặc định.
+- `minimatch` 11.0.9 → 11.0.10: công cụ lúc phát triển, không vào bản chạy.
 
 ### Fixed
 - Hồ sơ: mở cả một ngăn *Theo dõi* không còn bị nhớ thành lựa chọn dạng bảng; đóng ngăn thì về lại kiểu xem đang chọn.
-- Chữ đủ tương phản (WCAG AA) ở hai kiểu xem này: nhãn trạng thái trên tờ giấy của việc đã xong, mã hồ sơ trên gáy tập hồ sơ.
+- Chữ đủ tương phản (WCAG AA) ở hai kiểu xem này: nhãn trạng thái trên tờ giấy của việc đã xong, mã hồ sơ trên gáy tập hồ sơ
+  ở chế độ tối. Lỗi có trong 1.0.0; lượt kiểm trước chỉ quét kiểu xem mặc định nên không thấy.
+- Kho lưu trữ `local` trả khóa có `\` trên Windows (khóa object phải dùng `/` như S3), nên kiểm nhật ký đếm thừa `latest.json`
+  là một manifest neo. `keys()` nay cũng kiểm tiền tố nằm trong thư mục gốc như `get`/`put`.
+- `scripts/fix_launchers.py` (`make install`) không nhận ra lệnh cần sửa khi chạy trên Windows.
+- Bước CI kiểm tương thích API đỏ khi chạy trên tag (`git fetch` không ghi đè tag có sẵn) ([#147](https://github.com/Dking2007/DXOS_Desktiny/pull/147)).
+  Chỉ ảnh hưởng CI của tag `v1.0.0`, không ảnh hưởng tệp phát hành.
+- Bộ test Python chạy đạt trên Windows (trước: 4 test lỗi do đường dẫn và quyền tệp kiểu POSIX).
 
 ## [1.0.0] - 2026-12-05
 
@@ -52,7 +65,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 - CI so ba hợp đồng OpenAPI với bản phát hành mới nhất ở mỗi lần đẩy và PR, báo đỏ khi bỏ thao tác, bỏ thuộc tính hoặc thêm trường bắt buộc
   mà chưa tăng MAJOR (`scripts/check_version.py --compat`).
 
-### Docs
+### Changed
 - `ROADMAP.md`: điều kiện gắn 1.0.0 thu về phạm vi ổn định API. Các mục vận hành và xác nhận từ bên ngoài chưa xong chuyển sang dãy 1.x, vẫn để trống.
 
 ## [0.8.6] - 2026-12-05
@@ -80,8 +93,6 @@ thêm hay bỏ đường dẫn API; `GET /cases` nhận thêm một tham số l�
 ### Changed
 - Chế độ *Tương phản cao* thêm viền cho chip và nút nhẹ. Kiểm tra truy cập (`tests/acceptance/tiep-can.mjs`) đo thêm mười
   trang ở chế độ tối.
-
-### Docs
 - `docs/adr/`: sáu bản ghi quyết định kiến trúc (Core headless, gói cài đặt, động cơ quy trình, cổng Nginx, RustFS, hồ dữ liệu
   Parquet và DuckDB), mỗi bản có cái giá phải trả và bằng chứng chạy được.
 - README: mục *Chuẩn mở* (OpenAPI 3.1.0, OIDC, JSON Schema 2020-12, BPMN 2.0, S3, Parquet, OpenLineage, WCAG 2.1, SBOM…) và RAM đo
@@ -155,6 +166,12 @@ hay schema API, không có migration; nâng từ 0.8.0 chỉ cần thay mã và 
 CSV của `/workspace/v1/reports` đổi tên cột, nhãn trạng thái và giờ; `GET /core/v1/audit-logs` và `/core/v1/workflow-runs` trả mục mới nhất
 trước.
 
+### Changed
+- README, ROADMAP, SELF_REVIEW: bỏ các lỗi đã sửa khỏi mục lỗi còn mở (#50, #51, #52, #56, hồ sơ kẹt khi quy trình không có
+  bước Kết thúc); nói đúng cách nhóm xem và merge PR; BUILD.md đủ lệnh cài Python 3.13 trên Ubuntu 24.04; thêm câu hỏi hội
+  đồng ở `docs/doi-chieu-de-thi.md`. Mọi tệp HTML và SVG có header SPDX trong tệp.
+- `docs/demo.md`: sửa theo lượt diễn thử (cấu hình plugin cùng máy, tên menu, thời gian thật của từng lệnh).
+
 ### Fixed
 - Gỡ gói giao diện (hoặc nâng gói làm đổi biểu mẫu) mà biểu mẫu cũ đã có hồ sơ: biểu mẫu vẫn hiện ở mục “chưa có quy trình”, tạo
   hồ sơ theo nó thì **bỏ qua các bước duyệt của quy trình**. Nay biểu mẫu đó chuyển sang lưu trữ: hồ sơ cũ vẫn đọc được, không
@@ -194,12 +211,6 @@ trước.
   hiện sau lần xuất kế tiếp.
 - Tệp CSV: ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu nháy để Excel không chạy thành công thức.
 - `cross-spawn` 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m): công cụ lúc dựng giao diện, không vào bản chạy.
-
-### Docs
-- README, ROADMAP, SELF_REVIEW: bỏ các lỗi đã sửa khỏi mục lỗi còn mở (#50, #51, #52, #56, hồ sơ kẹt khi quy trình không có
-  bước Kết thúc); nói đúng cách nhóm xem và merge PR; BUILD.md đủ lệnh cài Python 3.13 trên Ubuntu 24.04; thêm câu hỏi hội
-  đồng ở `docs/doi-chieu-de-thi.md`. Mọi tệp HTML và SVG có header SPDX trong tệp.
-- `docs/demo.md`: sửa theo lượt diễn thử (cấu hình plugin cùng máy, tên menu, thời gian thật của từng lệnh).
 
 ## [0.8.0] - 2026-11-30
 
@@ -600,7 +611,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.6...v1.0.0
 [0.8.6]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.4...v0.8.5

@@ -14,7 +14,7 @@ theo [MAU.md](MAU.md).
 | Lượt | Khi nào | Rà trên |
 |---|---|---|
 | Lần 1 | trước 01/12/2026 | `main` mới nhất |
-| Lần 2 | 05/12/2026, trên tag phát hành cuối cùng trước khi nộp: Desktiny `v1.0.0`, Bản mở rộng `v1.3.2` | đúng tag đó, bản clone mới |
+| Lần 2 | 05/12/2026, trên tag phát hành cuối cùng trước khi nộp: Desktiny `v1.0.1`, Bản mở rộng `v1.3.3` | đúng tag đó, bản clone mới |
 | Trước khi nộp | 05/12/2026 | chỉ mục 0 và mục 5 dưới đây |
 
 ## Nguyên tắc
@@ -118,8 +118,8 @@ git clone https://github.com/Dking2007/Desktiny_expansion_pack.git pack && cd pa
 pip install pytest ruff -r requirements.txt
 make lint && make test && make test-js && make dist
 reuse lint                                       # trên bản archive như mục 1
-PYTHONPATH=lib python scripts/kiem_phien_ban.py --tag v1.0.0   # số phiên bản repo, gói, plugin
-# Chưa phát hành thì báo "CHANGELOG.md thiếu mục ## [1.0.0]" là đúng; lượt 2 chạy với tag vừa phát hành.
+PYTHONPATH=lib python scripts/kiem_phien_ban.py --tag v1.3.3   # số phiên bản repo, gói, plugin
+# Chưa phát hành thì báo "CHANGELOG.md thiếu mục ## [1.3.3]" là đúng; lượt 2 chạy với tag vừa phát hành.
 ```
 
 Cài thử vào Desktiny đang chạy: Quản trị → Gói giao diện → tải `dist/*.zip`; bật plugin; chụp ảnh trước và sau.

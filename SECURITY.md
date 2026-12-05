@@ -9,9 +9,9 @@ Chính sách của nhóm: chỉ dòng phiên bản mới nhất nhận bản vá
 
 | Phiên bản | Nhận bản vá |
 |---|---|
-| 1.0.x (mới nhất: 1.0.0) | Có |
-| 0.8.x | Không; hãy nâng lên 1.0.0 (cùng mã với 0.8.6, không có migration) |
-| 0.7.x | Không; hãy nâng lên 1.0.0 (ký số đo thiết bị, hồ dữ liệu ghi một lần, container khóa quyền, #93) |
+| 1.0.x (mới nhất: 1.0.1) | Có |
+| 0.8.x | Không; hãy nâng lên 1.0.1 (không có migration) |
+| 0.7.x | Không; hãy nâng lên 1.0.1 (ký số đo thiết bị, hồ dữ liệu ghi một lần, container khóa quyền, #93) |
 | 0.6.x | Không; hãy nâng cấp |
 | 0.5.x | Không; hãy nâng cấp |
 | 0.4.x | Không; hãy nâng cấp |
