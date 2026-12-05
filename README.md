@@ -41,8 +41,8 @@ kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-k�
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Từ 1.0.0, Desktiny cam kết **API và định dạng gói ổn định**; về vận hành vẫn là bản thử nghiệm: Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
-> Core v1.0.1 + Expansion Pack v1.3.3.** Nghiệm thu 05/12/2026 trên tệp phát hành của cặp liền trước v1.0.0 + v1.3.2 và 04/12/2026 trên
-> tệp phát hành của v0.8.6 + v1.3.1; lượt trên tệp phát hành của chính cặp nộp ghi ở bản trên `main` của biên bản; các lượt đạt hết các bước: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
+> Core v1.0.1 + Expansion Pack v1.3.3.** Nghiệm thu 05/12/2026 trên tệp phát hành của chính cặp này và của cặp liền trước
+> v1.0.0 + v1.3.2; các lượt đạt hết các bước: bốn nguyên lý, luồng hồ sơ qua trình duyệt,
 > ClamAV, thử vượt rào, khả năng truy cập, tự phục hồi, sao lưu → khôi phục. Biên bản:
 > [docs/nghiem-thu.md](docs/nghiem-thu.md); chỉ mục nộp bài: [docs/nop-bai.md](docs/nop-bai.md). Lịch sử các lượt kiểm và
 > những bước còn cần dịch vụ thật: [docs/acceptance.md](docs/acceptance.md).

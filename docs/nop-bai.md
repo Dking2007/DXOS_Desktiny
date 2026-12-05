@@ -17,12 +17,12 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
-| [Core v1.0.1](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.1) | xem bản trên `main` | xem bản trên `main` |
-| [Pack v1.3.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.3) | xem bản trên `main` | xem bản trên `main` |
+| [Core v1.0.1](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.1) | `cc129c880f00eef843fdd316532045ec11d81968` | `3032af54285da8f778baafd18095399da576095a6378cb044f7fa9e14d49ab18` |
+| [Pack v1.3.3](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.3) | `2f8c67d8ee17c41723d7678dc75358576d180e7a` | `073ba3cec1e4b63be3340a5948062b8544c2563ee7ff6a592f475eecf2660828` |
 
 Trang này nằm trong chính gói nguồn nên bản trong tag không tự ghi được mã băm; bản trên `main` (trang bạn đang đọc) ghi đủ cả hai kho.
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 05/12/2026 trên tệp phát hành của cặp liền trước v1.0.0 + v1.3.2 (lượt trên tệp phát hành của chính cặp này ghi ở bản trên `main`), ngày 04/12/2026 trên tệp phát hành của v0.8.6 + v1.3.1 và v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 05/12/2026 trên **tệp phát hành của chính cặp này** và của cặp liền trước v1.0.0 + v1.3.2, ngày 04/12/2026 trên tệp phát hành của v0.8.6 + v1.3.1 và v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
 tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Core 1.0.0 giống mã 0.8.6, chỉ đổi số phiên bản và cam kết API ổn định; 1.0.1 sửa giao diện (kiểu xem mặc định, tương phản) và kho lưu trữ local trên Windows, không đổi API. Pack 1.3.2 sửa lỗi của sáu plugin và quyền tệp trong `.zip`; 1.3.3 sửa chấm lại điểm KPI. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
