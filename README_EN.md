@@ -550,6 +550,12 @@ from every development machine.
 | Four principles | | `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit` (profile `ot`), malware scanning (profile `security`) |
 | AI assistant | On for trying out: Google Gemini (`gemini-3.1-flash-lite`), 19 features, 50 requests per person per day; what you ask is sent to Google | A self-hosted model (Ollama, vLLM). A fresh install has AI off and bundles no model |
 
+**Why the live instance uses Gemini:** the server rented for it has only 6 CPUs, 8 GB of RAM and no GPU, not enough to run a
+language model locally, so it uses the Google Gemini service for now. This is a hardware limit of the demo, not of the software: Desktiny
+still supports self-hosted **Ollama** and **vLLM** servers and OpenAI-compatible gateways, as well as Claude, OpenAI and DeepSeek. Switch
+the service under *Administration › AI assistant*, with no code change. An organisation that must keep its data in-house runs Ollama or
+vLLM on its own server (tested for real with Ollama `gpt-oss:20b` and `bge-m3`, 31/10/2026).
+
 <table>
   <tr>
     <th width="50%">A staff member submits a case, the head of department approves, the log records it</th>
@@ -672,7 +678,7 @@ doubles check the logic but do not replace acceptance with real PostgreSQL, SSO,
   is Parquet files with manifests in object storage, read with DuckDB; no Iceberg or distributed query engine yet.
 - **AI needs an external service** (Claude, OpenAI, Gemini, DeepSeek) or a self-hosted AI server (Ollama, vLLM)
   configured by the organisation. Tested with fake services and one real run against Ollama (31/10/2026); not yet
-  tried with real Claude, OpenAI or Gemini.
+  tried with real Claude or OpenAI. Real Google Gemini runs on the live instance (since 29/11/2026).
 - Messaging and notifications refresh by polling, no WebSocket yet; tasks have no Gantt or month calendar; automations
   have no loop node or OAuth2 connector.
 - Open bugs and tasks: [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues); plans: [ROADMAP.md](ROADMAP.md).
