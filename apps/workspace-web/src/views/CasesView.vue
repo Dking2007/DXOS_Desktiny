@@ -1916,7 +1916,7 @@ async function create() {
   border: 1px solid var(--tone-line);
   border-bottom: 0;
   border-radius: 9px 14px 0 0;
-  background: var(--tone-line);
+  background: var(--tone-soft);
   color: var(--tone-ink);
   font-size: 0.75rem;
   font-weight: 600;

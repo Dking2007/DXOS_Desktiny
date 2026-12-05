@@ -106,7 +106,24 @@ for (const path of PAGES) {
   await page.goto(BASE + path);
   await audit(`${path} (tối)`);
 }
+// Kiểu xem thứ hai của Hồ sơ và Công việc, không hiện ra nếu người dùng chưa chọn. Trả về mặc định khi đo xong.
+await page.evaluate(() => {
+  localStorage.setItem("dx-cases-view", "table");
+  localStorage.setItem("dx-tasks-view", "list");
+});
+for (const path of ["/cases", "/tasks"]) {
+  await page.goto(BASE + path);
+  await audit(`${path} › dạng bảng (tối)`);
+}
 await page.emulateMedia({ colorScheme: "light" });
+for (const path of ["/cases", "/tasks"]) {
+  await page.goto(BASE + path);
+  await audit(`${path} › dạng bảng`);
+}
+await page.evaluate(() => {
+  localStorage.removeItem("dx-cases-view");
+  localStorage.removeItem("dx-tasks-view");
+});
 
 // Trang chi tiết: lấy hồ sơ và công việc đầu tiên mà `staff` thấy.
 const firstId = (url) =>

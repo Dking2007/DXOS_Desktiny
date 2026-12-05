@@ -39,6 +39,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ### Fixed
 - Hồ sơ: mở cả một ngăn *Theo dõi* không còn bị nhớ thành lựa chọn dạng bảng; đóng ngăn thì về lại kiểu xem đang chọn.
+- Chữ đủ tương phản (WCAG AA) ở hai kiểu xem này: nhãn trạng thái trên tờ giấy của việc đã xong, mã hồ sơ trên gáy tập hồ sơ.
 
 ## [1.0.0] - 2026-12-05
 
