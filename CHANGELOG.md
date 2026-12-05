@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Docs
+- README mục Demo: ghi rõ bản trực tuyến dùng Google Gemini vì máy chủ thuê không có GPU (giới hạn phần cứng của bản demo); phần mềm vẫn
+  hỗ trợ Ollama, vLLM, cổng tương thích OpenAI, Claude, OpenAI, DeepSeek. Mục Giới hạn ghi đã chạy Gemini thật trên bản trực tuyến.
+
 ## [1.0.1] - 2026-12-05
 
 **PATCH**: sửa giao diện và lỗi chạy trên Windows; không đổi API, không có migration. Nâng từ 1.0.0: thay mã rồi `up --build -d`.

@@ -115,8 +115,8 @@ GitOps: nói thêm `make reconcile` (theo tag phát hành, tự quay về khi l�
   chứng nhận nguồn gốc bản dựng; CI dựng stack thật ở mỗi lần đẩy mã (bốn nguyên lý, luồng hồ sơ, ClamAV, vượt rào,
   tiếp cận WCAG, tự phục hồi, sao lưu → khôi phục).
 - Đóng góp ra ngoài: ONLYOFFICE đã merge plugin `vn-document-format` (PR #730).
-- Giới hạn nói thẳng: Ký số là mô phỏng, IT/OT dùng thiết bị giả lập, hồ dữ liệu chưa Iceberg, AI cần dịch vụ ngoài và
-  mặc định tắt; lỗi còn mở có issue công khai.
+- Giới hạn nói thẳng: Ký số là mô phỏng, IT/OT dùng thiết bị giả lập, hồ dữ liệu chưa Iceberg, AI cần dịch vụ ngoài hoặc máy chủ AI tự cài và
+  mặc định tắt (bản trực tuyến dùng Gemini vì máy chủ không có GPU; phần mềm vẫn hỗ trợ Ollama, vLLM); lỗi còn mở có issue công khai.
 
 ## Bản rút gọn 10 phút
 

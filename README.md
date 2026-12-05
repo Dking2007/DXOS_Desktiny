@@ -540,6 +540,12 @@ Mật khẩu gửi kèm bài nộp, không ghi trong kho. Bản trực tuyến c
 | Bốn nguyên lý | | `make demo-lake`, `demo-ot`, `demo-lineage`, `demo-audit` (profile `ot`), quét mã độc (profile `security`) |
 | Trợ lý AI | Bật để dùng thử: Google Gemini (`gemini-3.1-flash-lite`), 19 tính năng, 50 lượt/người/ngày; nội dung hỏi được gửi tới Google | Model chạy trong tổ chức (Ollama, vLLM). Bản cài mới mặc định tắt AI, kho không kèm model |
 
+**Vì sao bản trực tuyến dùng Gemini:** máy chủ thuê cho bản này chỉ có 6 CPU, 8 GB RAM và không có GPU, không đủ chạy một model
+ngôn ngữ trong máy, nên tạm dùng dịch vụ Google Gemini. Đây là giới hạn phần cứng của bản demo, không phải của phần mềm: Desktiny vẫn
+hỗ trợ máy chủ AI tự cài **Ollama**, **vLLM** và cổng tương thích OpenAI, cùng Claude, OpenAI, DeepSeek. Đổi dịch vụ ở *Quản trị › Trợ lý AI*,
+không sửa mã. Cơ quan cần giữ dữ liệu trong nội bộ thì dùng Ollama hoặc vLLM trên máy chủ của mình (đã chạy thật với Ollama
+`gpt-oss:20b` và `bge-m3`, 31/10/2026).
+
 <table>
   <tr>
     <th width="50%">Nhân viên trình hồ sơ, trưởng phòng duyệt, nhật ký ghi lại</th>
@@ -663,8 +669,8 @@ logic nhưng không thay nghiệm thu với PostgreSQL, SSO, Office thật hay c
   là tệp Parquet và manifest trong kho đối tượng, đọc bằng DuckDB; chưa Iceberg hay công cụ truy vấn phân tán.
 - **Cảnh báo dữ liệu cá nhân** chỉ là gợi ý, không phải công cụ chống rò rỉ dữ liệu (DLP).
 - **AI cần dịch vụ bên ngoài** (Claude, OpenAI, Gemini, DeepSeek) hoặc máy chủ AI riêng (Ollama, vLLM) do tổ chức
-  cấu hình. Đã kiểm bằng dịch vụ giả và một lần chạy thật với Ollama (31/10/2026); chưa thử với Claude, OpenAI,
-  Gemini thật.
+  cấu hình. Đã kiểm bằng dịch vụ giả, một lần chạy thật với Ollama (31/10/2026) và Google Gemini thật trên bản
+  trực tuyến (từ 29/11/2026); chưa thử với Claude, OpenAI thật.
 - Nhắn tin và thông báo cập nhật bằng polling, chưa có WebSocket; công việc chưa có Gantt hay lịch tháng; luồng tự
   động chưa có node vòng lặp hay connector OAuth2.
 - Lỗi và việc còn mở: [Issues](https://github.com/Dking2007/DXOS_Desktiny/issues); việc dự kiến: [ROADMAP.md](ROADMAP.md).
