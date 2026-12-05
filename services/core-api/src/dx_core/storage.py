@@ -59,7 +59,7 @@ class BlobStore:
             base = root / prefix
             if not base.exists():
                 return []
-            return sorted(str(p.relative_to(root)) for p in base.rglob("*") if p.is_file())
+            return sorted(p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file())  # keys use `/`, as in S3
         found, token = [], None
         while True:
             extra = {"ContinuationToken": token} if token else {}
