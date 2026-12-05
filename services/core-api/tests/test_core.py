@@ -352,3 +352,7 @@ def test_local_store_lists_keys_with_slashes_and_only_inside_its_root(tmp_path):
     assert store.keys("_manifests/", bucket="lake") == ["_manifests/a.json"]
     with pytest.raises(ValueError):
         store.keys("../../", bucket="lake")
+    store.put("x.json", b"{}", "application/json", bucket="lake2")
+    with pytest.raises(ValueError):
+        store.keys("../lake2/", bucket="lake")
+    assert store.keys("khong-co/", bucket="lake") == []

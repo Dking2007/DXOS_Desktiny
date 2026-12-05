@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Desktiny contributors
 import hashlib
 import io
+import os
 import socket
 import struct
 import zipfile
@@ -56,11 +57,15 @@ class BlobStore:
         """Object keys under `prefix`, sorted."""
         if self.settings.storage_backend == "local":
             root = self.local_path(bucket) if bucket else self.local_path(".")
-            # Same containment check as get/put; keys use `/`, as in S3, on every OS.
-            base = self.local_path(f"{bucket}/{prefix}" if bucket else prefix)
-            if not base.exists():
+            top = str(root)
+            base = os.path.normpath(os.path.join(top, prefix))
+            # normpath + startswith: the containment check CodeQL recognises; the second test stops `lake2` passing for `lake`.
+            if not base.startswith(top) or base[len(top) : len(top) + 1] not in ("", os.sep):
+                raise ValueError("Invalid object key")
+            if not os.path.exists(base):
                 return []
-            return sorted(p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file())
+            # Keys use `/`, as in S3, on every OS.
+            return sorted(p.relative_to(root).as_posix() for p in Path(base).rglob("*") if p.is_file())
         found, token = [], None
         while True:
             extra = {"ContinuationToken": token} if token else {}
