@@ -17,12 +17,12 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
-| [Core v1.0.0](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.0) | xem bản trên `main` | xem bản trên `main` |
-| [Pack v1.3.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.2) | xem bản trên `main` | xem bản trên `main` |
+| [Core v1.0.0](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.0) | `88ab82025c0c544cdba98fab8855fbee040c721d` | `0e8f09b23ed29e9c26b74e6c7226cc6439aa8749dd42034746936fbb4dcc1992` |
+| [Pack v1.3.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.2) | `8174ad6f993c4a251591ef4a6c8ff438d45c79bc` | `78b782049fa4e747b7302ac741245fc1486533d6f833e20a2f33d4325d898203` |
 
 Trang này nằm trong chính gói nguồn nên bản trong tag không tự ghi được mã băm; bản trên `main` (trang bạn đang đọc) ghi đủ cả hai kho.
 
-Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 04/12/2026 trên tệp phát hành của cặp v0.8.6 + v1.3.1 (Core cùng mã chạy với bản nộp) và, trước đó, của cặp v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
+Nghiệm thu ([nghiem-thu.md](nghiem-thu.md)): ngày 05/12/2026 trên **tệp phát hành của chính cặp này**, ngày 04/12/2026 trên tệp phát hành của cặp v0.8.6 + v1.3.1 (Core cùng mã chạy với bản nộp) và v0.8.5 + v1.3.0, tất cả đạt, gồm cả gỡ gói *Một cửa* rồi cài gói *Nhân sự* mà không đụng tới Core; ngày 30/11/2026 trên
 tệp phát hành có chữ ký của cặp trước đó (v0.8.0 + v1.1.2), tất cả đạt. Core 1.0.0 giống mã 0.8.6, chỉ đổi số phiên bản và cam kết API ổn định; Pack 1.3.2 sửa lỗi của sáu plugin và quyền tệp trong `.zip`. Từ 0.8.0 lên 0.8.6 chủ yếu là sửa lỗi và siết bảo mật (cổng kiểm token, Keycloak chế độ production), thêm nút xuất BPMN 2.0 và rà soát giao diện; không bỏ đường dẫn API, không có migration ([CHANGELOG](../CHANGELOG.md)).
 
 Bản Pack nộp là **mã nguồn**; các `.zip` cài vào Desktiny (gói giao diện,
