@@ -56,10 +56,11 @@ class BlobStore:
         """Object keys under `prefix`, sorted."""
         if self.settings.storage_backend == "local":
             root = self.local_path(bucket) if bucket else self.local_path(".")
-            base = root / prefix
+            # Same containment check as get/put; keys use `/`, as in S3, on every OS.
+            base = self.local_path(f"{bucket}/{prefix}" if bucket else prefix)
             if not base.exists():
                 return []
-            return sorted(p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file())  # keys use `/`, as in S3
+            return sorted(p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file())
         found, token = [], None
         while True:
             extra = {"ContinuationToken": token} if token else {}
