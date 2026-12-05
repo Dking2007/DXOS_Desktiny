@@ -55,18 +55,22 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **0.8.6**
 - Rà soát giao diện: chế độ tối, danh sách hồ sơ dài, kéo thả khi dựng gói, trang plugin giữ nguyên khi quay lại.
 
+**1.0.0**
+- API và định dạng gói ổn định trong dãy 1.x; CI báo đỏ khi hợp đồng vỡ mà chưa tăng MAJOR; chính sách ngừng hỗ trợ ở
+  [CONTRIBUTING](CONTRIBUTING.md#cam-kết-tương-thích-từ-100).
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
 - Người ngoài nhóm cài thử trên Windows ([#96](https://github.com/Dking2007/DXOS_Desktiny/issues/96)); video có lời dẫn
   ([#97](https://github.com/Dking2007/DXOS_Desktiny/issues/97)).
 
-## Đường tới 1.0.0
+## Sau 1.0.0: tới mức vận hành thật
 
-1.0.0 là lời cam kết: API và định dạng gói không vỡ trong suốt dãy 1.x, và một cơ quan nhỏ có thể tự vận hành. Chỉ gắn
-tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu ô nào thì tiếp tục ở dãy 0.x.
+Trước 05/12/2026 trang này đặt điều kiện 1.0.0 gồm cả mức sẵn sàng vận hành và xác nhận từ bên ngoài. Nhóm đã thu phạm vi 1.0.0 về **API và định dạng
+gói ổn định**; các ô dưới đây chưa có bằng chứng thì vẫn để trống và làm tiếp trong dãy 1.x. Khi chưa xong, Desktiny vẫn là bản thử nghiệm về vận hành.
 
-**0.9.0: vận hành được**
+**Vận hành được**
 - [x] Keycloak chạy `start` thay `start-dev`.
 - [ ] Cấu hình chạy thật tách khỏi cấu hình dùng thử: HTTPS, ClamAV bật sẵn, không có tài khoản demo.
 - [x] Cổng từ chối token thiếu hoặc sai trước khi tới dịch vụ; API vẫn kiểm lại như hiện nay.
@@ -77,7 +81,7 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 - [x] CI nâng cấp từ bản phát hành trước lên mã mới trên dữ liệu có sẵn, đối chiếu dữ liệu, thử lùi bản.
 - [ ] Gói `.zip` của Expansion Pack có chữ ký ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).
 
-**0.10.0: mở và đo được**
+**Mở và đo được**
 - [x] Xuất sơ đồ quy trình ra BPMN 2.0 để mở bằng công cụ khác.
 - [ ] Nhập quy trình từ BPMN 2.0 cho tập node đang có; phần không hỗ trợ phải báo rõ.
 - [ ] Bước duyệt có hạn và nhắc hạn nằm trong workflow của Core, không phụ thuộc Workspace.
@@ -85,11 +89,11 @@ tag khi **mọi** ô dưới đây có bằng chứng chạy được; thiếu �
 - [ ] Bộ phát sự kiện ra ngoài cho outbox ([#27](https://github.com/Dking2007/DXOS_Desktiny/issues/27)).
 - [ ] Số đo nhiều người dùng đồng thời, có kịch bản chạy lại được và cấu hình máy.
 
-**1.0.0-rc: người khác xác nhận**
-- [ ] Đóng băng `/core/v1`, `desktiny-pack/1`, `desktiny-plugin/2`; CI báo đỏ khi hợp đồng đổi theo cách không tương thích; có chính sách ngừng hỗ trợ.
+**Người khác xác nhận**
+- [x] Đóng băng `/core/v1`, `desktiny-pack/1`, `desktiny-plugin/2`; CI báo đỏ khi hợp đồng đổi theo cách không tương thích; có chính sách ngừng hỗ trợ.
 - [ ] Người ngoài nhóm cài từ tệp phát hành trên Windows ([#96](https://github.com/Dking2007/DXOS_Desktiny/issues/96)) và trên Linux, chỉ theo tài liệu.
 - [ ] Người ngoài nhóm rà soát bảo mật; không còn lỗi mức cao chưa xử lý.
-- [ ] Từ 0.9.0, mọi PR có người khác đọc và ghi điều đã kiểm trước khi gộp.
+- [ ] Mọi PR có người khác đọc và ghi điều đã kiểm trước khi gộp.
 - [ ] Một đơn vị dùng thử ít nhất bốn tuần; lỗi gặp phải có issue.
 
 ## Dự kiến

@@ -104,14 +104,22 @@ và dữ liệu đã lưu (migration). Xóa thao tác, bỏ thuộc tính hoặc
 thích. Tăng MAJOR thì MINOR và PATCH về 0; tăng MINOR thì PATCH về 0. Chỉ đặt tag dạng `vX.Y.Z` cho bản phát hành;
 mốc sao lưu dùng nhánh, không dùng tag.
 
-Bản phát hành mới nhất ghi ở đầu README; thay đổi chờ phát hành nằm ở mục `[Unreleased]` của CHANGELOG. Nền tảng còn ở dãy 0.x: thay đổi phá tương thích tăng MINOR, `1.0.0` để dành cho lúc
-tuyên bố API ổn định. Không gắn lại (re-tag) hay xóa một tag đã đẩy, và không lùi số phiên bản; nếu bản phát hành có
+Bản phát hành mới nhất ghi ở đầu README; thay đổi chờ phát hành nằm ở mục `[Unreleased]` của CHANGELOG. Không gắn lại (re-tag) hay xóa một tag đã đẩy, và không lùi số phiên bản; nếu bản phát hành có
 lỗi thì sửa và phát hành số mới. Ngoại lệ duy nhất là lần đánh lại số ngày 28/11/2026 (bảng đối chiếu ở CHANGELOG).
 
 Các gói Python tách riêng giữ số phiên bản **riêng**, không đi theo số của nền tảng: `dx-flowkit` (`packages/flowkit`,
 hiện 0.2.0), `desktiny-plugin` (`packages/desktiny-plugin`, hiện 0.4.0), `dx-piivn` (`packages/pii-vn`, hiện 0.1.0).
 Chỉ tăng khi chính gói đó đổi; nếu `dx-flowkit` đổi số thì sửa cả ràng buộc `dx-flowkit==` trong
 `services/core-api/pyproject.toml` và `services/workspace-api/pyproject.toml`.
+
+### Cam kết tương thích từ 1.0.0
+
+- Trong suốt dãy 1.x không bỏ thao tác, không bỏ thuộc tính, không thêm trường bắt buộc mới vào ba hợp đồng trong `contracts/`; gói `desktiny-pack/1` và
+  plugin `desktiny-plugin/1`, `/2` cài được trên 1.0.0 thì cài được trên mọi bản 1.x sau.
+- Muốn bỏ một thao tác: ghi ở mục *Deprecated* của CHANGELOG kèm cách thay thế, vẫn giữ chạy tới hết dãy 1.x, chỉ gỡ ở 2.0.0.
+- CI kiểm phần hợp đồng ở mỗi PR (`scripts/check_version.py --compat`). Máy chưa bắt được việc đổi kiểu dữ liệu hay đổi ý nghĩa của trường, nên người
+  xem PR phải đọc phần này.
+- Cam kết này nói về API và định dạng gói, không phải mức sẵn sàng vận hành: xem *Giới hạn* trong [README](README.md#giới-hạn).
 
 ## 7. Giấy phép phần đóng góp
 
