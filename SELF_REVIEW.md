@@ -172,6 +172,11 @@ trong CI. Điểm cần chú ý:
 - **Đã kiểm 05/12, lần 2 (Core và Workspace, tag `v0.8.6` `81a5ceb`, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, Node 22, clone mới):** `ruff check`
   sạch; `pytest -q` với PostgreSQL 17.12 **476 đạt**, 0 bỏ qua; `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác;
   `check_version.py`: 0.8.6 khớp 20 chỗ; `npm ci` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227**.
+- **Đã kiểm 05/12, lần 2 (Core, tag `v1.0.1` `cc129c8`, bản nộp, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, clone mới):** `ruff check`
+  sạch; `pytest -q` với PostgreSQL 17.12 **478 đạt**, 0 bỏ qua; `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác;
+  `check_version.py`: 1.0.1 khớp 20 chỗ; gói copyleft duy nhất vẫn là `psycopg` (LGPL-3.0). Bốn nguyên lý trên chính tệp phát hành `dxos-1.0.1.tar.gz`
+  + Pack `v1.3.3`: 7/7 `make demo-*` đạt, số đo qua MQTT thật, ký Ed25519, 3 số đo giả mạo bị từ chối, Object Lock chặn xóa manifest
+  ([kết quả](https://github.com/Dking2007/DXOS_Desktiny/pull/150#issuecomment-7431673237)).
 - **Đã kiểm 05/12, lần 2 (Workspace, tag `v0.8.6` `81a5ceb`, Raphael-Fug; Windows 11, Node 22.17.0, npm 10.9.2, clone mới, không Docker):** `npm ci`
   và `npm audit` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227** (41 tệp); test của plugin `vn-document-format` **37/37**; chạy xong
   kho không đổi tệp nào.
@@ -302,6 +307,6 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 |---|---|---|---|
 | Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 05/12/2026 (`v0.8.6`, `v1.0.0`, `v1.0.1`) |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | Raphael-Fug, 05/12/2026 (`v0.8.6`) |
-| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 05/12/2026 (`v0.8.6`) |
+| Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 05/12/2026 (`v0.8.6`, `v1.0.1`) |
 
 Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.
