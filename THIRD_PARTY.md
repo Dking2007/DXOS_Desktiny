@@ -364,7 +364,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | locate-path | 6.0.0 | MIT | thư viện (npm) |
 | lodash.merge | 4.6.2 | MIT | thư viện (npm) |
 | minimatch | 5.1.9 | ISC | thư viện (npm) |
-| minimatch | 11.0.9 | BlueOak-1.0.0 | thư viện (npm) |
+| minimatch | 11.0.10 | BlueOak-1.0.0 | thư viện (npm) |
 | minimatch | 3.1.5 | ISC | thư viện (npm) |
 | ms | 2.1.3 | MIT | thư viện (npm) |
 | muggle-string | 0.4.1 | MIT | thư viện (npm) |
