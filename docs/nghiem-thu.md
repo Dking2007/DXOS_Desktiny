@@ -2,6 +2,23 @@
 
 Mới nhất ở trên. Cặp nộp bài là Core v1.0.1 + Expansion Pack v1.3.3. Lượt cũ giữ nguyên để đối chiếu.
 
+## Lượt 05/12/2026, 04:01 UTC: Core v1.0.1 + Expansion Pack v1.3.3, cả hai từ tệp phát hành
+
+**Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v1.0.1/tom-tat.txt)). Tải tệp từ trang Release, `sha256sum -c` đạt (Core 4/4, Pack 1/1), nội dung giải nén trùng
+`git archive` của tag (Core 670 tệp, Pack 275 tệp); gói mở rộng đóng từ mã nguồn trong tệp phát hành bằng Python 3.13 (24 tệp `.zip`), stack dựng từ thư mục giải nén
+của `dxos-1.0.1.tar.gz`. Cơ sở dữ liệu trống, Windows 11 + Docker Desktop, do thành viên nhóm chạy (chưa phải người ngoài nhóm, #96).
+
+| Tệp | Commit | SHA-256 |
+|---|---|---|
+| `dxos-1.0.1.tar.gz` | `cc129c880f00eef843fdd316532045ec11d81968` | `3032af54285da8f778baafd18095399da576095a6378cb044f7fa9e14d49ab18` |
+| `desktiny-expansion-pack-1.3.3.tar.gz` | `2f8c67d8ee17c41723d7678dc75358576d180e7a` | `073ba3cec1e4b63be3340a5948062b8544c2563ee7ff6a592f475eecf2660828` |
+
+Bốn nguyên lý 7/7 lệnh; luồng hồ sơ 14/14 bước, trang của plugin đóng gói tải đủ 15 tệp; ClamAV 201, 422, 503, 201; vượt rào 18/18 bị chặn; 36 màn hình (sáng, tối,
+và dạng giấy, dạng tập hồ sơ) không có lỗi truy cập nghiêm trọng hoặc cao; tự phục hồi sau 17 giây; sao lưu rồi khôi phục khớp 13 bảng và 16 tệp; gỡ gói *Một cửa*
+(hồ sơ cũ vẫn mở được) rồi cài gói *Nhân sự*, 14 container giữ nguyên; `npm run test:e2e` 3/3.
+
+---
+
 ## Lượt 05/12/2026, 02:22 UTC: Core v1.0.0 + Expansion Pack v1.3.2, cả hai từ tệp phát hành
 
 **Kết quả: tất cả đạt** ([tóm tắt](nghiem-thu/v1.0.0/tom-tat.txt)). Tải tệp từ trang Release, `sha256sum -c` đạt (Core 4/4, Pack 1/1), nội dung giải nén trùng

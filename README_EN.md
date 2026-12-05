@@ -42,8 +42,8 @@ release: **v1.0.1** (5 Dec 2026); changes per release are in the [CHANGELOG](CHA
 `dx-workspace`. The user interface is in Vietnamese only.
 
 > From 1.0.0, Desktiny commits to a **stable API and pack format**; operationally it is still a pilot. The Compose setup in this repository is a development configuration, not a production one.
-> **Submission pair: Core v1.0.1 + Expansion Pack v1.3.3.** Accepted on 5 Dec 2026 on the release files of the previous pair v1.0.0 + v1.3.2 and
-> on 4 Dec 2026 on those of v0.8.6 + v1.3.1; the run on this pair's own release files is in the record on `main`; the runs passed every step: the four
+> **Submission pair: Core v1.0.1 + Expansion Pack v1.3.3.** Accepted on 5 Dec 2026 on the release files of this very pair and of the
+> previous pair v1.0.0 + v1.3.2; the runs passed every step: the four
 > principles, the case flow in a browser, ClamAV, attack scenarios, accessibility, self-healing, backup → restore. Record: [docs/nghiem-thu.md](docs/nghiem-thu.md) (Vietnamese); submission index:
 > [docs/nop-bai.md](docs/nop-bai.md).
 > Acceptance results and the steps that still need real services: [docs/acceptance.md](docs/acceptance.md).

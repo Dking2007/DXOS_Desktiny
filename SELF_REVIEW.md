@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: `v0.8.6` (khác `v0.8.4` ở cấu hình cổng cho trang plugin đóng gói, giao diện Workspace, một tham số lọc của `GET /cases`, test và tài liệu), rồi **bản nộp `v1.0.0`**: cùng mã chạy với `v0.8.6`, chỉ đổi số phiên bản, tài liệu và thêm một bước CI kiểm tương thích API; tệp phát hành kiểm lại ở mục 3. Commit ghi ở từng dòng "Đã kiểm" |
-| Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối), **05/12/2026** (bản nộp `v1.0.0`) |
+| Bản được rà | Lần 1: `main` và các bản **v0.5.0**, **v0.5.1**, **v0.6.0** (29/11/2026). Lần 2: `v0.8.6` (khác `v0.8.4` ở cấu hình cổng cho trang plugin đóng gói, giao diện Workspace, một tham số lọc của `GET /cases`, test và tài liệu), rồi `v1.0.0` (cùng mã chạy với `v0.8.6`, chỉ đổi số phiên bản, tài liệu và thêm một bước CI kiểm tương thích API), rồi **bản nộp `v1.0.1`** (kiểu xem mặc định và tương phản ở Workspace, kho lưu trữ local trên Windows, CHANGELOG; không đổi API); tệp phát hành kiểm lại ở mục 3. Commit ghi ở từng dòng "Đã kiểm" |
+| Lần rà | 26/10 (0.1.x), 01/11 và 31/10 (0.2.0), 15/11 (0.3.0), 28/11 (nhánh tích hợp), 29/11/2026 (lần 1, `main`), **03/12/2026** (lần 2, tag cuối), **05/12/2026** (`v1.0.0`, rồi bản nộp `v1.0.1`) |
 | Người rà | Mỗi mục do thành viên phụ trách chạy lại và ký ở [mục 7](#7-phân-công-rà-lại-và-ký) |
 | Cách rà lại | [docs/tu-ra-soat/KICH_BAN.md](docs/tu-ra-soat/KICH_BAN.md) (lệnh, thứ tự, hạn) và [mẫu ghi kết quả](docs/tu-ra-soat/MAU.md) |
 | Kho liên quan | [Desktiny_expansion_pack](https://github.com/Dking2007/Desktiny_expansion_pack) có bản tự rà riêng (`SELF_REVIEW.md` của kho đó) |
@@ -163,6 +163,12 @@ trong CI. Điểm cần chú ý:
   `dxos-1.0.0.tar.gz` và ba SBOM, `sha256sum -c SHA256SUMS` đạt 4/4; giải nén so với `git archive v1.0.0`: 669 tệp, không khác tệp nào; Pack `v1.3.2`
   275 tệp, không khác. Kho Pack cài thử gói và plugin vào Desktiny `v1.0.0` trong CI (`cai-vao-desktiny`). `scripts/chay_that.sh` trên chính hai tệp
   phát hành đạt toàn bộ, E2E 3/3 ([nghiem-thu.md](docs/nghiem-thu.md), [tóm tắt](docs/nghiem-thu/v1.0.0/tom-tat.txt)).
+- **Đã kiểm 05/12, lần 2 (Dking2007, Release `v1.0.1` và Pack `v1.3.3`, bản nộp; Windows 11 + Docker Desktop, Python 3.13):** tag `v1.0.1` trỏ
+  `cc129c8`, CI `main` trên commit đó xanh 11/11, CI chạy trên tag và workflow phát hành xanh, CodeQL không còn cảnh báo mới; `check_version.py --tag v1.0.1 --since v1.0.0`: 1.0.1 khớp 20 chỗ, tăng số
+  đủ; `--compat v1.0.0` đạt. `pytest` toàn bộ trên Windows **472 đạt**, 5 bỏ qua (cần PostgreSQL), 0 lỗi (trước 1.0.1: 4 lỗi chỉ trên Windows). Tải
+  `dxos-1.0.1.tar.gz` và ba SBOM, `sha256sum -c SHA256SUMS` đạt 4/4; giải nén so với `git archive v1.0.1`: 670 tệp, không khác; Pack `v1.3.3`
+  275 tệp, không khác; CI của Pack cài thử vào Desktiny `v1.0.1`. `scripts/chay_that.sh` trên chính hai tệp phát hành đạt toàn bộ, axe **36** trang
+  (thêm dạng giấy và dạng tập hồ sơ), E2E 3/3 ([nghiem-thu.md](docs/nghiem-thu.md), [tóm tắt](docs/nghiem-thu/v1.0.1/tom-tat.txt)).
 - **Đã kiểm 05/12, lần 2 (Core và Workspace, tag `v0.8.6` `81a5ceb`, Mai1174; Ubuntu 22.04, Python 3.13.5 trong container, Node 22, clone mới):** `ruff check`
   sạch; `pytest -q` với PostgreSQL 17.12 **476 đạt**, 0 bỏ qua; `pytest -q packages/flowkit/tests` **67 đạt**; `export_contracts.py`: `contracts` không khác;
   `check_version.py`: 0.8.6 khớp 20 chỗ; `npm ci` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227**.
@@ -294,7 +300,7 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 
 | Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
-| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 05/12/2026 (`v0.8.6`, `v1.0.0`) |
+| Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 05/12/2026 (`v0.8.6`, `v1.0.0`, `v1.0.1`) |
 | Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | Raphael-Fug, 05/12/2026 (`v0.8.6`) |
 | Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 05/12/2026 (`v0.8.6`) |
 
