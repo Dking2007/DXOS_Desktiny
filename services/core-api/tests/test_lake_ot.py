@@ -273,7 +273,9 @@ def test_keygen_writes_a_private_key_only_its_owner_can_read(tmp_path):
 
     path = tmp_path / "k.pem"
     public = ot.keygen(str(path))
-    assert len(base64.b64decode(public)) == 32 and oct(os.stat(path).st_mode & 0o777) == "0o600"
+    assert len(base64.b64decode(public)) == 32
+    if os.name == "posix":  # Windows has no owner-only file mode; the key is used on Linux
+        assert oct(os.stat(path).st_mode & 0o777) == "0o600"
     message = ot.sign(ot.load_key(str(path)), "d1", {"t": 1}, "2026-11-29T10:00:00+00:00")
     assert json.loads(message["signed"]) == {"readings": {"t": 1}, "at": "2026-11-29T10:00:00+00:00"}
 

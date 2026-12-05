@@ -341,3 +341,18 @@ def test_default_auth_is_not_a_demo_backdoor(tmp_path):
     with TestClient(app) as client:
         assert client.get("/core/v1/me").status_code == 401
         assert client.get("/core/v1/auth/login", follow_redirects=False).status_code == 503
+
+
+def test_local_store_lists_keys_with_slashes_and_only_inside_its_root(tmp_path):
+    from dx_core.storage import BlobStore
+
+    settings = Settings(environment="test", storage_backend="local", storage_local_path=str(tmp_path / "kho"))
+    store = BlobStore(settings)
+    store.put("_manifests/a.json", b"{}", "application/json", bucket="lake")
+    assert store.keys("_manifests/", bucket="lake") == ["_manifests/a.json"]
+    with pytest.raises(ValueError):
+        store.keys("../../", bucket="lake")
+    store.put("x.json", b"{}", "application/json", bucket="lake2")
+    with pytest.raises(ValueError):
+        store.keys("../lake2/", bucket="lake")
+    assert store.keys("khong-co/", bucket="lake") == []
