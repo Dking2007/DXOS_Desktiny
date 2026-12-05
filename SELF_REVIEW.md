@@ -180,8 +180,13 @@ trong CI. Điểm cần chú ý:
 - **Đã kiểm 05/12, lần 2 (Workspace, tag `v0.8.6` `81a5ceb`, Raphael-Fug; Windows 11, Node 22.17.0, npm 10.9.2, clone mới, không Docker):** `npm ci`
   và `npm audit` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227** (41 tệp); test của plugin `vn-document-format` **37/37**; chạy xong
   kho không đổi tệp nào.
+- **Đã kiểm 05/12, lần 2 (Workspace, tag `v1.0.1` `cc129c8`, bản nộp, Raphael-Fug; Windows 11, Node 22.17.0, npm 10.9.2, clone mới, không Docker):**
+  `npm ci` và `npm audit` 0 lỗ hổng; `lint`, `typecheck`, `build` đạt; vitest **227/227** (41 tệp); test của plugin `vn-document-format` **37/37**;
+  chạy xong kho không đổi tệp nào.
 - **E2E 05/12 (Raphael-Fug), mã test của tag, chạy vào <https://desktiny.cloud> bằng tài khoản `staff`:** **3/3 đạt**. Bản trực tuyến chạy mã `v0.8.6` cộng
   một commit riêng của bản demo (nút xem tài khoản dùng thử ở trang đăng nhập, không có trong kho) và plugin Văn thư của Pack `v1.3.1`.
+- **E2E 05/12, lần 2 (Raphael-Fug), mã test của tag `v1.0.1`, chạy vào <https://desktiny.cloud> bằng tài khoản `staff`:** **3/3 đạt**; hồ sơ nháp do
+  test tạo đã xóa. Bản trực tuyến chạy mã `v1.0.1` cộng commit riêng của bản demo (nút xem tài khoản dùng thử) và plugin Văn thư của Pack `v1.3.3`.
 - **03/12:** đã bật *Private vulnerability reporting* ở cả hai kho (kiểm qua API GitHub). Bản trực tuyến còn chạy 0.8.0.
 
 ## 4. Rủi ro còn lại và cách xử lý
@@ -248,6 +253,11 @@ Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/s
   - AI đang bật trên bản trực tuyến: tóm tắt hồ sơ và trợ lý trả 200 có nội dung. "Chưa bật thì 409 `ai_feature_disabled`" kiểm bằng test của tag:
     `test_ai.py`, `test_assistant.py`, `test_assistant_data.py`, `test_form_blank_fields.py` **34/34**.
   - Hồ sơ và công việc do kịch bản tạo đã xóa, hủy hoặc lưu trữ. **Chưa kiểm**: người rà tay 10 phút trên máy tính và điện thoại thật.
+- **Đã kiểm 05/12, lần 2 (H-P-D-I và AI, Raphael-Fug, bản trực tuyến chạy `v1.0.1`), kịch bản Playwright 12/12 đạt:** `staff` tạo hồ sơ kèm tệp
+  và trình, `manager` trả lại kèm lý do, `staff` sửa và trình lại, `manager` duyệt; lý do trả lại còn ở tab *Lịch sử & bản đã trình*; `manager` giao việc,
+  `staff` thấy ở *Công việc*; `director` mở *Báo cáo*. Màn 390 px, hai tài khoản: 10 trang mỗi người không tràn ngang, không lỗi. AI: tóm tắt hồ sơ và
+  trợ lý trả 200 có nội dung; "chưa bật thì 409" kiểm bằng test của tag (`test_ai.py`, `test_assistant.py`, `test_assistant_data.py`,
+  `test_form_blank_fields.py`) **34/34**. Hồ sơ đã lưu trữ, việc đã hủy. **Chưa kiểm**: người rà tay 10 phút trên máy tính và điện thoại thật.
 
 ### 5.3 Bốn nguyên lý kỹ thuật
 
@@ -306,7 +316,7 @@ Mỗi người chạy lại phần của mình theo [KICH_BAN.md](docs/tu-ra-soa
 | Thành viên | Mục phụ trách | Lần 1 (trước 01/12) | Lần 2 (03/12, sau 0.5.1 trở lên) |
 |---|---|---|---|
 | Dking2007 | 1 Giấy phép · 2 Thành phần bên ngoài · 3 Release, vận hành · 4 rủi ro ONLYOFFICE · 6 Đóng góp ra ngoài | Dking2007, 29/11/2026 | Dking2007, 05/12/2026 (`v0.8.6`, `v1.0.0`, `v1.0.1`) |
-| Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | Raphael-Fug, 05/12/2026 (`v0.8.6`) |
+| Raphael-Fug | 3 Workspace (lint, typecheck, vitest, E2E) · 5.2 H-P-D-I và AI · Bản mở rộng: plugin đóng gói | Raphael-Fug, 29/11/2026 | Raphael-Fug, 05/12/2026 (`v0.8.6`, `v1.0.1`) |
 | Mai1174 | 3 Core (`pytest` với PostgreSQL) · 5.3 Bốn nguyên lý (chạy 5 lệnh `make demo-*`) · Bản mở rộng: gói giao diện, plugin kết nối | Mai1174, 29/11/2026 | Mai1174, 05/12/2026 (`v0.8.6`, `v1.0.1`) |
 
 Chúng tôi đã tự rà soát và khai báo trung thực theo thể lệ OLP PMNM 2026.
