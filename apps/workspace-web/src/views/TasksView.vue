@@ -68,16 +68,16 @@ const status = ref(String(route.query.status ?? ''))
 const overdueOnly = ref(route.query.overdue === 'true')
 const typed = ref('')
 const search = useDebounced(() => typed.value.trim(), 300)
-// A list by default, grouped by deadline: many tasks are scanned, not browsed. Sheets of paper stay one click
-// away; each person's own choice of view is remembered on this browser.
+// Sheets of paper by default; the list grouped by deadline stays one click away. Each person's own choice of view is
+// remembered on this browser.
 type View = 'paper' | 'list'
 const VIEW_KEY = 'dx-tasks-view'
 function storedView(): View {
   try {
     const saved = window.localStorage.getItem(VIEW_KEY)
-    return saved === 'paper' ? 'paper' : 'list'
+    return saved === 'list' ? 'list' : 'paper'
   } catch {
-    return 'list'
+    return 'paper'
   }
 }
 const view = ref<View>(storedView())
