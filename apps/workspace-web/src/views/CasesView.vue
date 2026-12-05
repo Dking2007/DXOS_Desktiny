@@ -69,29 +69,25 @@ const initial = route.query
 const pick = (key: string) =>
   typeof initial[key] === 'string' ? (initial[key] as string) : ''
 const status = ref(pick('status'))
-// A table by default: a long list is read and compared row by row. Folders stay one click away and are remembered.
-function storedView(): 'folders' | 'table' {
-  // On a phone a table scrolls sideways; folders read better there unless the person chose the table.
-  const narrow = window.matchMedia?.('(max-width: 760px)').matches ?? false
+// Folders by default; the table stays one click away. Each person's own choice is remembered on this browser.
+type View = 'folders' | 'table'
+function storedView(): View {
   try {
-    const chosen = window.localStorage.getItem('dx-cases-view')
-    return chosen === 'folders' || chosen === 'table'
-      ? chosen
-      : narrow
-        ? 'folders'
-        : 'table'
+    return window.localStorage.getItem('dx-cases-view') === 'table' ? 'table' : 'folders'
   } catch {
-    return narrow ? 'folders' : 'table'
+    return 'folders'
   }
 }
-const view = ref<'folders' | 'table'>(storedView())
-watch(view, (mode) => {
+const view = ref<View>(pick('bucket') ? 'table' : storedView())
+// Only the switch is remembered: opening a whole shelf shows a table too, but that is not a choice of view.
+function chooseView(mode: View) {
+  view.value = mode
   try {
     window.localStorage.setItem('dx-cases-view', mode)
   } catch {
     // Storage blocked: the choice lasts for this visit only.
   }
-})
+}
 // Folders are filed into shelves; how is the person's choice, kept in the address like every filter.
 type Grouping = 'track' | 'due' | 'form' | 'owner' | 'none'
 const GROUPINGS: { value: Grouping; label: string }[] = [
@@ -140,6 +136,7 @@ const departmentFilter = ref(pick('dept'))
 const priorityFilter = ref(pick('priority'))
 const overdueOnly = ref(pick('overdue') === '1')
 const bucket = ref(pick('bucket')) // one "Theo dõi" shelf, opened whole in the table
+watch(bucket, (name) => (view.value = name ? 'table' : storedView()))
 const SORTS = [
   'updated',
   'created',
@@ -504,7 +501,6 @@ const trackPages = useQueries({
 const trackTotal = (index: number) => trackPages.value[index]?.data?.total ?? 0
 function openBucket(name: string) {
   bucket.value = name
-  view.value = 'table'
 }
 const allClosed = computed(() =>
   shelves.value.every((shelf) => closedShelves.value.includes(`${group.value}:${shelf.key}`)),
@@ -815,7 +811,7 @@ async function create() {
           :aria-pressed="view === 'folders'"
           aria-label="Xem dạng tập hồ sơ"
           title="Xem dạng tập hồ sơ"
-          @click="view = 'folders'"
+          @click="chooseView('folders')"
         >
           <Grid2X2 :size="17" /></button
         ><button
@@ -824,7 +820,7 @@ async function create() {
           :aria-pressed="view === 'table'"
           aria-label="Xem dạng bảng"
           title="Xem dạng bảng"
-          @click="view = 'table'"
+          @click="chooseView('table')"
         >
           <List :size="17" />
         </button>
@@ -1920,7 +1916,7 @@ async function create() {
   border: 1px solid var(--tone-line);
   border-bottom: 0;
   border-radius: 9px 14px 0 0;
-  background: var(--tone-line);
+  background: var(--tone-soft);
   color: var(--tone-ink);
   font-size: 0.75rem;
   font-weight: 600;

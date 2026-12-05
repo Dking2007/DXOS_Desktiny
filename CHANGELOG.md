@@ -34,6 +34,13 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Changed
+- Công việc mặc định xem dạng giấy, Hồ sơ mặc định xem dạng tập hồ sơ. Ai đã tự chọn kiểu xem thì giữ nguyên lựa chọn.
+
+### Fixed
+- Hồ sơ: mở cả một ngăn *Theo dõi* không còn bị nhớ thành lựa chọn dạng bảng; đóng ngăn thì về lại kiểu xem đang chọn.
+- Chữ đủ tương phản (WCAG AA) ở hai kiểu xem này: nhãn trạng thái trên tờ giấy của việc đã xong, mã hồ sơ trên gáy tập hồ sơ.
+
 ## [1.0.0] - 2026-12-05
 
 **MAJOR**: bản đầu tiên cam kết API ổn định. Mã chạy **giống 0.8.6**, chỉ đổi số phiên bản: không bỏ hay đổi thao tác API, không có migration. Nâng từ

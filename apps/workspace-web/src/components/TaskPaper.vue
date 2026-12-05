@@ -127,10 +127,9 @@ const progress = computed(() =>
   border-bottom-left-radius: 3px;
   background: linear-gradient(225deg, transparent 50%, var(--surface-3) 50%);
 }
-.paper.closed {
-  opacity: 0.78;
-}
+/* Quieter by colour, not by opacity: fading the whole sheet takes the badge below the 4.5:1 contrast of WCAG AA. */
 .paper.closed .paper-title {
+  color: var(--muted);
   text-decoration: line-through;
   text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
 }
