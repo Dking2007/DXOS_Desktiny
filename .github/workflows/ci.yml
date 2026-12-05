@@ -45,7 +45,7 @@ jobs:
       - name: API còn tương thích với bản phát hành mới nhất (từ 1.0.0, vỡ thì phải tăng MAJOR)
         run: |
           LATEST="$(git ls-remote --tags --refs --sort=-v:refname origin 'v[0-9]*' | head -n 1 | sed 's#.*/##')"
-          git fetch -q --depth 1 origin "refs/tags/${LATEST}:refs/tags/${LATEST}"
+          git fetch -q --depth 1 origin "+refs/tags/${LATEST}:refs/tags/${LATEST}"
           python scripts/check_version.py --compat "${LATEST}"
   frontend:
     runs-on: ubuntu-latest
