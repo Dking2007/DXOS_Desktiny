@@ -17,8 +17,8 @@ trình diễn đều nằm trong hai tag dưới đây; tính năng chỉ có tr
 
 | Release | Commit | SHA-256 của tệp `.tar.gz` |
 |---|---|---|
-| [Core v1.0.0](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.0) | xem bản trên `main` | xem bản trên `main` |
-| [Pack v1.3.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.2) | xem bản trên `main` | xem bản trên `main` |
+| [Core v1.0.0](https://github.com/Dking2007/DXOS_Desktiny/releases/tag/v1.0.0) | `88ab82025c0c544cdba98fab8855fbee040c721d` | `0e8f09b23ed29e9c26b74e6c7226cc6439aa8749dd42034746936fbb4dcc1992` |
+| [Pack v1.3.2](https://github.com/Dking2007/Desktiny_expansion_pack/releases/tag/v1.3.2) | `8174ad6f993c4a251591ef4a6c8ff438d45c79bc` | `78b782049fa4e747b7302ac741245fc1486533d6f833e20a2f33d4325d898203` |
 
 Trang này nằm trong chính gói nguồn nên bản trong tag không tự ghi được mã băm; bản trên `main` (trang bạn đang đọc) ghi đủ cả hai kho.
 
