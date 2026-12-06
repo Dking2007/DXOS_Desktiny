@@ -178,6 +178,29 @@ def test_chat_membership_dedupe_history_and_unread(world):  # noqa: F811
     assert as_(world, "outsider").get(f"{API}/conversations/{group['id']}/messages").status_code == 404
 
 
+def test_dossier_thread_includes_owner_and_approvers(world):  # noqa: F811
+    form = make_form(world)
+    case = make_case(world, form)
+    staff = as_(world, "staff")
+    staff.post(
+        f"{API}/cases/{case['id']}/submit", json={"expected_revision": 1}, headers={"Idempotency-Key": "t-1"}
+    )
+    drain(world)
+    opened = staff.post(API + "/conversations", json={"kind": "case", "ref_id": case["id"]})
+    assert opened.status_code in (200, 201), opened.text
+    thread = opened.json()
+    manager = as_(world, "manager")
+    assert any(item["id"] == thread["id"] for item in manager.get(API + "/conversations").json()["items"])
+    again = manager.post(API + "/conversations", json={"kind": "case", "ref_id": case["id"]})
+    assert again.status_code in (200, 201) and again.json()["id"] == thread["id"], again.text
+    assert (
+        as_(world, "outsider")
+        .post(API + "/conversations", json={"kind": "case", "ref_id": case["id"]})
+        .status_code
+        == 404
+    )
+
+
 def test_task_from_message_needs_a_readable_message(world):  # noqa: F811
     users = world[7]
     client = as_(world, "staff")

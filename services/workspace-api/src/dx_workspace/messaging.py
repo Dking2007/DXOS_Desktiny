@@ -320,7 +320,8 @@ def build_router(app):
                 approvers = db.scalars(
                     select(m.ApprovalTask.assignee_id).where(m.ApprovalTask.case_id == ref.id)
                 )
-                participants = {ref.owner_id, ref.assignee_id, *approvers}
+                # A dossier has no assignee of its own (dropped in 0.3.0): whoever holds it is an approver.
+                participants = {ref.owner_id, *approvers}
                 title = ref.title
             if existing:
                 # Opening the thread of a task or dossier one participates in joins it.
