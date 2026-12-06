@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- **Kho tài liệu** tải nhiều tệp một lần: chọn hoặc kéo thả nhiều tệp, bỏ bớt từng tệp trước khi tải, thấy đang tải tệp thứ mấy; tệp nào
+  lỗi thì những tệp đã tải vẫn giữ, danh sách chỉ còn các tệp chưa tải để thử lại. Trước đây mỗi lần một tệp, kéo thả nhiều tệp bị bỏ bớt.
+
 ### Fixed
 - Hộp *Chọn từ kho tài liệu* (đính tệp vào hồ sơ, công việc) chỉ liệt kê tệp ở thư mục gốc của mình, không mở được thư mục: nay có hai mục
   *Của tôi* / *Được chia sẻ*, mở thư mục con, đường dẫn để quay lại; tìm theo tên vẫn tìm ở mọi thư mục.
