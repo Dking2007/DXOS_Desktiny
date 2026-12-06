@@ -193,7 +193,17 @@ const targetFolder = ref<string>('')
 const labelText = ref('')
 const userId = ref('')
 const access = ref('read')
-const uploadFile = ref<File | null>(null)
+// Several files at once; each is uploaded on its own, so one failure keeps the rest.
+const uploadFiles = ref<File[]>([])
+const uploaded = ref(0)
+// The file a failed upload stopped at, named beside the error so it can be dropped from the list.
+const failedFile = ref<string | null>(null)
+const fileKey = (file: File) => `${file.name}:${file.size}:${file.lastModified}`
+/** Files not already in `known`, each kept once even if picked or dropped twice. */
+function newFiles(files: File[], known: File[] = []) {
+  const seen = new Set(known.map(fileKey))
+  return files.filter((file) => !seen.has(fileKey(file)) && seen.add(fileKey(file)))
+}
 const progress = ref<number | null>(null)
 const busy = ref(false)
 const error = ref<unknown>(null)
@@ -305,7 +315,7 @@ const saveBlocked = computed(() => {
     case 'folder-share':
       return userId.value ? '' : 'Chọn người nhận'
     case 'upload':
-      return uploadFile.value ? '' : 'Chọn tệp cần tải lên'
+      return uploadFiles.value.length ? '' : 'Chọn tệp cần tải lên'
     default:
       return ''
   }
@@ -357,7 +367,8 @@ function open(type: typeof modal.value, item?: DriveFile) {
   suggestion.value = null
   error.value = null
   progress.value = null
-  uploadFile.value = null
+  uploadFiles.value = []
+  failedFile.value = null
 }
 function openFolder(type: 'folder-rename' | 'folder-share', item: Folder) {
   fileMenuId.value = null
@@ -370,7 +381,8 @@ function openFolder(type: 'folder-rename' | 'folder-share', item: Folder) {
   access.value = 'read'
   error.value = null
   progress.value = null
-  uploadFile.value = null
+  uploadFiles.value = []
+  failedFile.value = null
 }
 function close() {
   if (!busy.value) modal.value = null
@@ -415,16 +427,14 @@ function toggleFileMenu(item: DriveFile) {
 }
 function onDrop(event: DragEvent) {
   dragging.value = false
-  const dropped = event.dataTransfer?.files?.[0]
+  const dropped = [...(event.dataTransfer?.files ?? [])]
   // At the top of "shared with me" there is no folder to drop into.
-  if (!dropped || trash.value || sharedRoot.value) {
-    if (dropped) toast.info(trash.value ? 'Không thể tải tệp vào thùng rác.' : 'Hãy mở một thư mục được chia sẻ để tải tệp vào.')
+  if (!dropped.length || trash.value || sharedRoot.value) {
+    if (dropped.length) toast.info(trash.value ? 'Không thể tải tệp vào thùng rác.' : 'Hãy mở một thư mục được chia sẻ để tải tệp vào.')
     return
   }
   open('upload')
-  uploadFile.value = dropped
-  const count = event.dataTransfer?.files?.length ?? 0
-  if (count > 1) toast.info(`Mỗi lần tải một tệp — đã chọn “${dropped.name}”, bỏ qua ${count - 1} tệp còn lại.`)
+  uploadFiles.value = newFiles(dropped)
 }
 async function refresh() {
   await queryClient.invalidateQueries({ queryKey: ['drive'] })
@@ -443,11 +453,11 @@ const DONE: Partial<Record<NonNullable<typeof modal.value>, string>> = {
   'folder-rename': 'Đã đổi tên thư mục',
   'folder-share': 'Đã cập nhật chia sẻ thư mục',
 }
-async function perform(operation: () => Promise<unknown>, keep = false) {
+async function perform(operation: () => Promise<unknown>, keep = false, quiet = false) {
   if (busy.value) return
   busy.value = true
   error.value = null
-  const done = modal.value ? DONE[modal.value] : undefined
+  const done = modal.value && !quiet ? DONE[modal.value] : undefined
   try {
     await operation()
     await refresh()
@@ -556,20 +566,35 @@ async function save() {
         }),
       }),
     )
-  if (modal.value === 'upload' && uploadFile.value) {
+  if (modal.value === 'upload' && uploadFiles.value.length) {
+    const total = uploadFiles.value.length
+    uploaded.value = 0
     progress.value = 0
-    const data = new FormData()
-    data.append('file', uploadFile.value)
-    if (folder.value) data.append('folder_id', folder.value)
+    failedFile.value = null
     await perform(async () => {
-      // Fetch does not expose upload progress; show indeterminate finalization rather than a false percentage.
-      progress.value = null
-      await api.request('/drive/files', {
-        method: 'POST',
-        body: data,
-        headers: { 'Idempotency-Key': newIntent() },
-      })
-    })
+      // One request per file, in turn: what is done leaves the list, so a failure leaves only the rest to retry.
+      try {
+        while (uploadFiles.value.length) {
+          const data = new FormData()
+          data.append('file', uploadFiles.value[0])
+          if (folder.value) data.append('folder_id', folder.value)
+          await api.request('/drive/files', {
+            method: 'POST',
+            body: data,
+            headers: { 'Idempotency-Key': newIntent() },
+          })
+          uploadFiles.value = uploadFiles.value.slice(1)
+          uploaded.value += 1
+          // Per file, not per byte: fetch does not report upload progress.
+          progress.value = Math.round((uploaded.value / total) * 100)
+        }
+      } catch (cause) {
+        failedFile.value = uploadFiles.value[0]?.name ?? null
+        if (uploaded.value) await refresh()
+        throw cause
+      }
+      if (total > 1) toast.success(`Đã tải lên ${total} tệp`)
+    }, false, total > 1)
   }
 }
 const preview = ref<DriveFile | null>(null)
@@ -608,13 +633,14 @@ async function restore(version: FileVersion) {
     }),
   )
 }
-const uploadInput = ref<HTMLInputElement>()
 function pickFile(event: Event) {
-  uploadFile.value = (event.target as HTMLInputElement).files?.[0] ?? null
+  const input = event.target as HTMLInputElement
+  // Picking again adds to the list; the same file picked twice is kept once.
+  uploadFiles.value = [...uploadFiles.value, ...newFiles([...(input.files ?? [])], uploadFiles.value)]
+  input.value = ''
 }
-function clearUpload() {
-  uploadFile.value = null
-  if (uploadInput.value) uploadInput.value.value = ''
+function removeUpload(index: number) {
+  uploadFiles.value = uploadFiles.value.filter((_, at) => at !== index)
 }
 </script>
 <template>
@@ -867,7 +893,7 @@ function clearUpload() {
   >
     <div v-if="error" class="notice error error-inline" role="alert">
       <div>
-        {{ errorText(error)
+        <template v-if="modal === 'upload' && failedFile">Không tải được “{{ failedFile }}”: </template>{{ errorText(error)
         }}<code v-if="error instanceof ApiError && error.traceId">{{
           error.traceId
         }}</code
@@ -986,37 +1012,42 @@ function clearUpload() {
         ><template v-if="modal === 'upload'"
           ><label for="upload-file" class="notice"
             ><Upload :size="22" /><span
-              >Chọn tệp từ máy tính. Hệ thống chỉ báo hoàn tất sau khi đã lưu
-              phiên bản bền vững.</span
+              >Chọn một hoặc nhiều tệp từ máy tính (hoặc kéo thả vào kho). Hệ thống
+              chỉ báo hoàn tất sau khi đã lưu phiên bản bền vững.</span
             ></label
           ><input
             id="upload-file"
-            ref="uploadInput"
             type="file"
-            :required="!uploadFile"
+            multiple
+            :required="!uploadFiles.length"
             :disabled="busy"
             @change="pickFile"
           />
-          <div v-if="uploadFile" class="primary-cell drive-upload-file">
+          <p v-if="uploadFiles.length > 1" class="muted drive-upload-count">
+            {{ uploadFiles.length }} tệp · {{ formatSize(uploadFiles.reduce((sum, file) => sum + file.size, 0)) }}
+          </p>
+          <div v-for="(file, index) in uploadFiles" :key="`${file.name}:${file.size}:${file.lastModified}`" class="primary-cell drive-upload-file">
             <File :size="22" />
             <div>
-              <strong>{{ uploadFile.name }}</strong
-              ><small>{{ formatSize(uploadFile.size) }}</small>
+              <strong :title="file.name">{{ file.name }}</strong
+              ><small>{{ formatSize(file.size) }}</small>
             </div>
             <button
               v-if="!busy"
               type="button"
               class="icon-button"
-              aria-label="Bỏ tệp đã chọn"
-              title="Bỏ tệp đã chọn"
-              @click="clearUpload"
+              :aria-label="`Bỏ ${file.name}`"
+              title="Bỏ tệp này"
+              @click="removeUpload(index)"
             >
               <X :size="16" />
             </button>
           </div>
           <div v-if="busy" class="upload-progress" role="status">
             <progress :value="progress ?? undefined" :max="100" />
-            <p class="muted">Đang tải và hoàn tất tiếp nhận…</p>
+            <p class="muted">
+              {{ uploaded + uploadFiles.length > 1 ? `Đang tải tệp ${uploaded + 1}/${uploaded + uploadFiles.length}…` : 'Đang tải và hoàn tất tiếp nhận…' }}
+            </p>
           </div></template
         ><template v-if="modal === 'share' || modal === 'folder-share'"
           ><p class="muted">
@@ -1129,7 +1160,9 @@ function clearUpload() {
                 ? 'Đang tải lên…'
                 : 'Đang xử lý…'
               : modal === 'upload'
-                ? 'Tải lên'
+                ? uploadFiles.length > 1
+                  ? `Tải lên ${uploadFiles.length} tệp`
+                  : 'Tải lên'
                 : modal === 'share' || modal === 'folder-share'
                   ? 'Lưu quyền chia sẻ'
                   : modal === 'copy'
@@ -1246,7 +1279,8 @@ function clearUpload() {
 .folder-open-arrow { flex: none; margin-left: auto; color: var(--muted); fill: none; }
 .drive-reload { margin-top: 12px; }
 .drive-field-action { justify-self: start; margin-top: 8px; }
-.drive-upload-file { gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.drive-upload-count { margin: 12px 0 0; }
+.drive-upload-file { gap: 12px; margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
 .drive-upload-file > div { flex: 1; min-width: 0; }
 .drive-upload-file strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drive-versions-file { margin-bottom: 16px; overflow-wrap: anywhere; }

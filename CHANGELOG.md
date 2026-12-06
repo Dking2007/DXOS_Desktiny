@@ -35,6 +35,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Added
+- **Kho tài liệu** tải nhiều tệp một lần: chọn hoặc kéo thả nhiều tệp, bỏ bớt từng tệp trước khi tải, thấy đang tải tệp thứ mấy; tệp nào
+  lỗi thì những tệp đã tải vẫn giữ, danh sách chỉ còn các tệp chưa tải để thử lại. Trước đây mỗi lần một tệp, kéo thả nhiều tệp bị bỏ bớt.
 - Nút **Sửa** cạnh tệp Word, Excel, PowerPoint trong thẻ *Tài liệu* của hồ sơ nháp hoặc bị trả lại: người lập mở ONLYOFFICE ngay từ hồ sơ, nút
   *Về hồ sơ* đưa trở lại; bản sửa được chốt khi trình. Người duyệt
   có nút **Xem** mở tệp Word, Excel, PowerPoint ở chế độ chỉ xem (trước chỉ tải về được).
