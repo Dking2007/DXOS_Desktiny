@@ -72,8 +72,10 @@ async function loadScript(url: string) {
     document.head.append(script)
   })
 }
-// Opened from a dossier: read through the dossier's rights, read-only.
+// Opened from a dossier: read through the dossier's rights, read-only. With `edit`, the dossier's owner edits
+// the file through their own rights in the drive, and "back" still leads to the dossier.
 const fromCase = typeof route.query.case === 'string' ? route.query.case : ''
+const editFromCase = !!fromCase && route.query.edit === '1'
 async function open() {
   // A retry starts a fresh editor rather than stacking a second one on the old.
   editor?.destroyEditor()
@@ -86,7 +88,7 @@ async function open() {
       document_server_url: string
       session_id: string
     }>(
-      `/drive/files/${route.params.id}/office-sessions${fromCase ? `?case_id=${encodeURIComponent(fromCase)}` : ''}`,
+      `/drive/files/${route.params.id}/office-sessions${fromCase && !editFromCase ? `?case_id=${encodeURIComponent(fromCase)}` : ''}`,
       { method: 'POST' },
     )
     if (disposed) return
