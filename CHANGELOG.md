@@ -35,6 +35,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Fixed
+- Hộp *Chọn từ kho tài liệu* (đính tệp vào hồ sơ, công việc) chỉ liệt kê tệp ở thư mục gốc của mình, không mở được thư mục: nay có hai mục
+  *Của tôi* / *Được chia sẻ*, mở thư mục con, đường dẫn để quay lại; tìm theo tên vẫn tìm ở mọi thư mục.
 - Bấm *Trao đổi* trên một hồ sơ báo "Không thể hoàn tất thao tác" (500): mã tạo cuộc trò chuyện của hồ sơ còn đọc `assignee_id`, cột đã bỏ từ 0.3.0.
   Người tham gia là người lập và những người duyệt hồ sơ; có test.
 
