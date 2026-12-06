@@ -196,6 +196,14 @@ const access = ref('read')
 // Several files at once; each is uploaded on its own, so one failure keeps the rest.
 const uploadFiles = ref<File[]>([])
 const uploaded = ref(0)
+// The file a failed upload stopped at, named beside the error so it can be dropped from the list.
+const failedFile = ref<string | null>(null)
+const fileKey = (file: File) => `${file.name}:${file.size}:${file.lastModified}`
+/** Files not already in `known`, each kept once even if picked or dropped twice. */
+function newFiles(files: File[], known: File[] = []) {
+  const seen = new Set(known.map(fileKey))
+  return files.filter((file) => !seen.has(fileKey(file)) && seen.add(fileKey(file)))
+}
 const progress = ref<number | null>(null)
 const busy = ref(false)
 const error = ref<unknown>(null)
@@ -360,6 +368,7 @@ function open(type: typeof modal.value, item?: DriveFile) {
   error.value = null
   progress.value = null
   uploadFiles.value = []
+  failedFile.value = null
 }
 function openFolder(type: 'folder-rename' | 'folder-share', item: Folder) {
   fileMenuId.value = null
@@ -373,6 +382,7 @@ function openFolder(type: 'folder-rename' | 'folder-share', item: Folder) {
   error.value = null
   progress.value = null
   uploadFiles.value = []
+  failedFile.value = null
 }
 function close() {
   if (!busy.value) modal.value = null
@@ -424,7 +434,7 @@ function onDrop(event: DragEvent) {
     return
   }
   open('upload')
-  uploadFiles.value = dropped
+  uploadFiles.value = newFiles(dropped)
 }
 async function refresh() {
   await queryClient.invalidateQueries({ queryKey: ['drive'] })
@@ -560,6 +570,7 @@ async function save() {
     const total = uploadFiles.value.length
     uploaded.value = 0
     progress.value = 0
+    failedFile.value = null
     await perform(async () => {
       // One request per file, in turn: what is done leaves the list, so a failure leaves only the rest to retry.
       try {
@@ -578,6 +589,7 @@ async function save() {
           progress.value = Math.round((uploaded.value / total) * 100)
         }
       } catch (cause) {
+        failedFile.value = uploadFiles.value[0]?.name ?? null
         if (uploaded.value) await refresh()
         throw cause
       }
@@ -624,9 +636,7 @@ async function restore(version: FileVersion) {
 function pickFile(event: Event) {
   const input = event.target as HTMLInputElement
   // Picking again adds to the list; the same file picked twice is kept once.
-  const known = new Set(uploadFiles.value.map((file) => `${file.name}:${file.size}:${file.lastModified}`))
-  const added = [...(input.files ?? [])].filter((file) => !known.has(`${file.name}:${file.size}:${file.lastModified}`))
-  uploadFiles.value = [...uploadFiles.value, ...added]
+  uploadFiles.value = [...uploadFiles.value, ...newFiles([...(input.files ?? [])], uploadFiles.value)]
   input.value = ''
 }
 function removeUpload(index: number) {
@@ -883,7 +893,7 @@ function removeUpload(index: number) {
   >
     <div v-if="error" class="notice error error-inline" role="alert">
       <div>
-        {{ errorText(error)
+        <template v-if="modal === 'upload' && failedFile">Không tải được “{{ failedFile }}”: </template>{{ errorText(error)
         }}<code v-if="error instanceof ApiError && error.traceId">{{
           error.traceId
         }}</code

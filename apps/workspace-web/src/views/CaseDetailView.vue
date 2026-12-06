@@ -1055,6 +1055,24 @@ function moveTab(step: number) {
                 <strong class="ellipsis" :title="file.name">{{ file.name }}</strong
                 ><small>Bản mới nhất trong kho · được chốt lại khi trình</small>
               </div>
+              <RouterLink
+                v-if="canEdit && isOfficeFile(file.name)"
+                class="button secondary small"
+                :to="{ path: `/drive/${file.id}/edit`, query: { case: id, edit: '1' } }"
+                :aria-label="`Sửa ${file.name} bằng ONLYOFFICE`"
+                title="Sửa ngay trên trình duyệt; bản mới được chốt khi trình"
+              >
+                <Pencil :size="15" />Sửa
+              </RouterLink>
+              <RouterLink
+                v-else-if="isOfficeFile(file.name) && !previewKind(file.name)"
+                class="icon-button"
+                :to="{ path: `/drive/${file.id}/edit`, query: { case: id } }"
+                :aria-label="`Xem ${file.name}`"
+                title="Xem bằng ONLYOFFICE (chỉ xem)"
+              >
+                <Eye :size="17" />
+              </RouterLink>
               <button
                 v-if="previewKind(file.name)"
                 class="icon-button"
