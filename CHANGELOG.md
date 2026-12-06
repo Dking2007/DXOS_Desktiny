@@ -36,7 +36,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ### Added
 - Nút **Sửa** cạnh tệp Word, Excel, PowerPoint trong thẻ *Tài liệu* của hồ sơ nháp hoặc bị trả lại: người lập mở ONLYOFFICE ngay từ hồ sơ, nút
-  *Về hồ sơ* đưa trở lại; bản sửa được chốt khi trình. Người duyệt vẫn chỉ xem.
+  *Về hồ sơ* đưa trở lại; bản sửa được chốt khi trình. Người duyệt
+  có nút **Xem** mở tệp Word, Excel, PowerPoint ở chế độ chỉ xem (trước chỉ tải về được).
 
 ### Fixed
 - Hộp *Chọn từ kho tài liệu* (đính tệp vào hồ sơ, công việc) chỉ liệt kê tệp ở thư mục gốc của mình, không mở được thư mục: nay có hai mục

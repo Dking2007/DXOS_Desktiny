@@ -1064,6 +1064,15 @@ function moveTab(step: number) {
               >
                 <Pencil :size="15" />Sửa
               </RouterLink>
+              <RouterLink
+                v-else-if="isOfficeFile(file.name) && !previewKind(file.name)"
+                class="icon-button"
+                :to="{ path: `/drive/${file.id}/edit`, query: { case: id } }"
+                :aria-label="`Xem ${file.name}`"
+                title="Xem bằng ONLYOFFICE (chỉ xem)"
+              >
+                <Eye :size="17" />
+              </RouterLink>
               <button
                 v-if="previewKind(file.name)"
                 class="icon-button"
