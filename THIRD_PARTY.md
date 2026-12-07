@@ -112,10 +112,10 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
-| @babel/helper-string-parser | 7.29.15 | MIT | thư viện (npm) |
-| @babel/helper-validator-identifier | 7.29.7 | MIT | thư viện (npm) |
-| @babel/parser | 7.29.15 | MIT | thư viện (npm) |
-| @babel/types | 7.29.15 | MIT | thư viện (npm) |
+| @babel/helper-string-parser | 7.29.17 | MIT | thư viện (npm) |
+| @babel/helper-validator-identifier | 7.29.17 | MIT | thư viện (npm) |
+| @babel/parser | 7.29.17 | MIT | thư viện (npm) |
+| @babel/types | 7.29.17 | MIT | thư viện (npm) |
 | @fontsource/be-vietnam-pro | 5.1.1 | OFL-1.1 | thư viện (npm) |
 | @fontsource/source-sans-3 | 5.1.1 | OFL-1.1 | thư viện (npm) |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | thư viện (npm) |
@@ -140,16 +140,16 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | @vue-flow/controls | 1.1.3 | MIT | thư viện (npm) |
 | @vue-flow/core | 1.48.2 | MIT | thư viện (npm) |
 | @vue-flow/minimap | 1.5.4 | MIT | thư viện (npm) |
-| @vue/compiler-core | 3.5.46 | MIT | thư viện (npm) |
-| @vue/compiler-dom | 3.5.46 | MIT | thư viện (npm) |
-| @vue/compiler-sfc | 3.5.46 | MIT | thư viện (npm) |
-| @vue/compiler-ssr | 3.5.46 | MIT | thư viện (npm) |
+| @vue/compiler-core | 3.5.47 | MIT | thư viện (npm) |
+| @vue/compiler-dom | 3.5.47 | MIT | thư viện (npm) |
+| @vue/compiler-sfc | 3.5.47 | MIT | thư viện (npm) |
+| @vue/compiler-ssr | 3.5.47 | MIT | thư viện (npm) |
 | @vue/devtools-api | 6.6.4 | MIT | thư viện (npm) |
-| @vue/reactivity | 3.5.46 | MIT | thư viện (npm) |
-| @vue/runtime-core | 3.5.46 | MIT | thư viện (npm) |
-| @vue/runtime-dom | 3.5.46 | MIT | thư viện (npm) |
-| @vue/server-renderer | 3.5.46 | MIT | thư viện (npm) |
-| @vue/shared | 3.5.46 | MIT | thư viện (npm) |
+| @vue/reactivity | 3.5.47 | MIT | thư viện (npm) |
+| @vue/runtime-core | 3.5.47 | MIT | thư viện (npm) |
+| @vue/runtime-dom | 3.5.47 | MIT | thư viện (npm) |
+| @vue/server-renderer | 3.5.47 | MIT | thư viện (npm) |
+| @vue/shared | 3.5.47 | MIT | thư viện (npm) |
 | @vueuse/core | 10.11.1 | MIT | thư viện (npm) |
 | @vueuse/metadata | 10.11.1 | MIT | thư viện (npm) |
 | @vueuse/shared | 10.11.1 | MIT | thư viện (npm) |
@@ -174,9 +174,9 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | pinia | 2.3.1 | MIT | thư viện (npm) |
 | postcss | 8.5.34 | MIT | thư viện (npm) |
 | remove-accents | 0.5.0 | MIT | thư viện (npm) |
-| source-map-js | 1.2.4 | BSD-3-Clause | thư viện (npm) |
+| source-map-js | 1.3.0 | BSD-3-Clause | thư viện (npm) |
 | typescript | 5.7.3 | Apache-2.0 | thư viện (npm) |
-| vue | 3.5.46 | MIT | thư viện (npm) |
+| vue | 3.5.47 | MIT | thư viện (npm) |
 | vue-demi | 0.14.10 | MIT | thư viện (npm) |
 | vue-router | 4.5.1 | MIT | thư viện (npm) |
 
