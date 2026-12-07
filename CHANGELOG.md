@@ -35,7 +35,7 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 ## [Unreleased]
 
 ### Changed
-- Trang **Hồ sơ**: các tab trạng thái và nút *Tạo hồ sơ* nằm trên một hàng; tab không đủ chỗ thì cuộn ngang (mép phải mờ dần) thay vì một tab
+- Trang **Hồ sơ**: các tab trạng thái và nút *Tạo hồ sơ* nằm trên một hàng; tab không đủ chỗ thì cuộn ngang, có nút ‹ › ở hai đầu và cuộn được bằng bánh xe chuột, thay vì một tab
   rớt xuống dòng hai và nút xuống dòng ba.
 
 ### Added

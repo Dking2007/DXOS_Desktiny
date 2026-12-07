@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -241,6 +241,38 @@ const TABS = [
   { value: 'cancelled', label: 'Đã hủy', count: () => counts.value.cancelled },
   { value: ARCHIVED, label: 'Lưu trữ', count: () => counts.value.archived },
 ]
+// Tabs that do not fit scroll sideways; arrows show only toward the side that still hides some.
+const tabStrip = ref<HTMLElement>()
+const tabsLeft = ref(false)
+const tabsRight = ref(false)
+function measureTabs() {
+  const strip = tabStrip.value
+  if (!strip) return
+  tabsLeft.value = strip.scrollLeft > 1
+  tabsRight.value = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
+}
+function scrollTabs(direction: -1 | 1) {
+  const strip = tabStrip.value
+  strip?.scrollBy({ left: direction * Math.max(160, strip.clientWidth * 0.6), behavior: 'smooth' })
+}
+// A mouse wheel moves an overflowing strip sideways, as people expect from a row they cannot see the end of.
+function wheelTabs(event: WheelEvent) {
+  const strip = tabStrip.value
+  if (!strip || strip.scrollWidth <= strip.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+  event.preventDefault()
+  strip.scrollLeft += event.deltaY
+}
+let tabObserver: ResizeObserver | undefined
+onMounted(() => {
+  measureTabs()
+  if (tabStrip.value && 'ResizeObserver' in window) {
+    tabObserver = new ResizeObserver(measureTabs)
+    tabObserver.observe(tabStrip.value)
+  }
+})
+onBeforeUnmount(() => tabObserver?.disconnect())
+// Counts arrive after the first paint and widen the tabs without resizing the strip.
+watch(counts, () => nextTick(measureTabs), { deep: true })
 const total = computed(() => cases.data.value?.total ?? 0)
 const pageCount = computed(() =>
   Math.max(1, Math.ceil(total.value / pageSize.value)),
@@ -684,7 +716,25 @@ async function create() {
   <h1 class="sr-only">Hồ sơ</h1>
   <section class="card">
     <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="Trạng thái hồ sơ">
+      <div class="tab-scroller" :class="{ 'more-left': tabsLeft, 'more-right': tabsRight }">
+      <button
+        v-show="tabsLeft"
+        type="button"
+        class="icon-button tab-arrow left"
+        aria-label="Xem các tab phía trước"
+        title="Xem các tab phía trước"
+        @click="scrollTabs(-1)"
+      >
+        <ChevronLeft :size="18" />
+      </button>
+      <div
+        ref="tabStrip"
+        class="tabs"
+        role="tablist"
+        aria-label="Trạng thái hồ sơ"
+        @scroll.passive="measureTabs"
+        @wheel="wheelTabs"
+      >
         <button
           v-for="tab in TABS"
           :key="tab.value"
@@ -695,7 +745,7 @@ async function create() {
           @click="
             (event) => {
               status = tab.value
-              ;(event.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+              ;(event.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
             }
           "
         >
@@ -704,6 +754,17 @@ async function create() {
             tab.count()
           }}</span>
         </button>
+      </div>
+      <button
+        v-show="tabsRight"
+        type="button"
+        class="icon-button tab-arrow right"
+        aria-label="Xem các tab phía sau"
+        title="Xem các tab phía sau"
+        @click="scrollTabs(1)"
+      >
+        <ChevronRight :size="18" />
+      </button>
       </div>
       <button
         v-if="canCreate"
@@ -1557,6 +1618,13 @@ async function create() {
   flex-wrap: nowrap;
   padding-block: var(--space-3);
 }
+.tab-scroller {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .toolbar .tabs {
   flex: 1 1 auto;
   min-width: 0;
@@ -1566,7 +1634,39 @@ async function create() {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+/* Fade only the edge that still hides tabs, under the arrow that reveals them. */
+.more-right .tabs {
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+.more-left .tabs {
+  mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent);
+}
+.more-left.more-right .tabs {
+  mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+.tab-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+.tab-arrow:hover {
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+.tab-arrow.left {
+  left: 0;
+}
+.tab-arrow.right {
+  right: 0;
 }
 .toolbar .tabs::-webkit-scrollbar {
   display: none;
