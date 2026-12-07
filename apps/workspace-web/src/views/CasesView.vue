@@ -248,8 +248,9 @@ const tabsRight = ref(false)
 function measureTabs() {
   const strip = tabStrip.value
   if (!strip) return
-  tabsLeft.value = strip.scrollLeft > 1
-  tabsRight.value = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
+  // A few pixels of slack: snapping to the first tab leaves the strip a hair off zero.
+  tabsLeft.value = strip.scrollLeft > 8
+  tabsRight.value = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 8
 }
 function scrollTabs(direction: -1 | 1) {
   const strip = tabStrip.value
