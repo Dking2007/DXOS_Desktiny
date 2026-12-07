@@ -692,7 +692,12 @@ async function create() {
           role="tab"
           :aria-selected="status === tab.value"
           :class="{ active: status === tab.value }"
-          @click="status = tab.value"
+          @click="
+            (event) => {
+              status = tab.value
+              ;(event.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            }
+          "
         >
           {{ tab.label
           }}<span v-if="tab.count() !== undefined" class="tab-count">{{
@@ -1546,7 +1551,33 @@ async function create() {
 .sort-idle {
   opacity: 0.35;
 }
+/* Status tabs and the create button share one row: tabs that do not fit scroll sideways instead of
+   dropping a lone tab onto a second line and the button onto a third. */
+.toolbar {
+  flex-wrap: nowrap;
+  padding-block: var(--space-3);
+}
+.toolbar .tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.toolbar .tabs::-webkit-scrollbar {
+  display: none;
+}
+.toolbar .tab {
+  flex: none;
+  padding-inline: 12px;
+  scroll-snap-align: start;
+}
 .toolbar-create {
+  flex: none;
   margin-left: auto;
 }
 .filter-bar .search-box {
