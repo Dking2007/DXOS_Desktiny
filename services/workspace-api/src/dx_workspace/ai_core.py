@@ -55,6 +55,7 @@ FEATURES = {
     "assistant_my_data": ("extend", "Trợ lý trả lời về dữ liệu của người hỏi", "Trợ lý xem được công việc (được giao, đã giao, điều phối, theo dõi), bàn giao và ủy quyền, hồ sơ, việc chờ duyệt, tài liệu của mình và được chia sẻ của chính người hỏi (theo quyền xem) để trả lời “Việc nào của tôi sắp quá hạn?”, “Ai chia sẻ tài liệu cho tôi?”.", False),
     "assistant_plugins": ("extend", "Trợ lý dùng công cụ của plugin", "Trợ lý hỏi công cụ chỉ đọc mà plugin kết nối cung cấp (đã được duyệt), bằng phiên của chính người hỏi, rồi trả lời kèm nguồn “theo plugin X”. Kết quả không đưa vào chỉ mục tri thức.", False),
     "package_scenarios": ("extend", "Sinh kịch bản thử cho Quy trình nghiệp vụ", "Đề xuất kịch bản kiểm thử (số tiền sát ngưỡng, thiếu tài liệu…) để chạy thử trước khi phát hành.", False),
+    "process_draft": ("extend", "Dựng quy trình từ mô tả", "Mô tả quy trình bằng lời, AI dựng sẵn các bước trên canvas (đề xuất cả biểu mẫu nếu chưa có) và sửa theo lời dặn; người dùng xem, chạy thử rồi mới phát hành.", False),
 }  # fmt: skip
 MAX_FILE_BYTES = 20 * 1024 * 1024
 # Flows run inside the API and the worker, deep below any request; each process records here

@@ -13,7 +13,13 @@ import FormDesigner from '../processes/FormDesigner.vue'
  * The questions a dossier asks, made while designing its process. Published forms never change in
  * place, so changing one makes a new form; dossiers already opened keep the one they used.
  */
-const props = defineProps<{ name?: string; description?: string; fields?: FormField[] }>()
+const props = defineProps<{
+  name?: string
+  description?: string
+  fields?: FormField[]
+  /** The fields come from an AI proposal for a new form, not from a published one being changed. */
+  proposed?: boolean
+}>()
 const emit = defineEmits<{ close: []; created: [formId: string] }>()
 const name = ref(props.name ?? '')
 const description = ref(props.description ?? '')
@@ -55,9 +61,17 @@ async function create() {
 }
 </script>
 <template>
-  <ModalDialog :title="fields.length && props.fields ? 'Sửa trường thông tin' : 'Tạo biểu mẫu mới'" wide @close="emit('close')">
+  <ModalDialog
+    :title="props.proposed ? 'Biểu mẫu AI đề xuất' : fields.length && props.fields ? 'Sửa trường thông tin' : 'Tạo biểu mẫu mới'"
+    wide
+    @close="emit('close')"
+  >
     <form class="stack" @submit.prevent="create">
-      <p v-if="props.fields" class="muted">
+      <p v-if="props.proposed" class="muted">
+        AI đề xuất các trường dưới đây từ mô tả của bạn. Sửa, thêm hoặc bớt trường rồi bấm Tạo biểu mẫu; quy trình sẽ
+        được dựng trên biểu mẫu này.
+      </p>
+      <p v-else-if="props.fields" class="muted">
         Biểu mẫu đã phát hành không sửa trực tiếp: hệ thống tạo biểu mẫu mới và gắn vào bản nháp này. Hồ sơ đã tạo vẫn dùng
         biểu mẫu cũ.
       </p>

@@ -92,7 +92,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | H, cộng tác người | Giao việc, nhắn tin, bảng tin, tìm kiếm chung |
 | P, quy trình | Hồ sơ, phê duyệt nhiều bước, quy trình vẽ trên canvas (xuất được BPMN 2.0), ủy quyền |
 | D, dữ liệu | Kho tài liệu có phiên bản, báo cáo (một phần), soạn thảo ONLYOFFICE tùy chọn |
-| I, trí tuệ | Trợ lý và 19 tính năng AI, mặc định tắt, chỉ đề xuất |
+| I, trí tuệ | Trợ lý và 20 tính năng AI, mặc định tắt, chỉ đề xuất |
 
 | Điểm nổi bật | Cơ chế cụ thể |
 |---|---|
@@ -101,7 +101,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | Quy trình không cần viết mã | Canvas kéo thả, chạy thử với dữ liệu mẫu, xem lại từng lượt chạy; hồ sơ ghim phiên bản quy trình đã phát hành |
 | Dấu vết không sửa lén được | Phiên bản tệp có SHA-256; nhật ký kiểm toán của Core nối chuỗi băm, kiểm bằng `GET /core/v1/audit-logs/verify` |
 | Bảo vệ ở biên | Gateway kiểm token và phiên trước khi chuyển lời gọi API, giới hạn tần suất, CSP `default-src 'self'`, `/internal/` trả 404; tệp tải lên kiểm định dạng và chữ ký nội dung, quét ClamAV khi bật; cảnh báo dữ liệu cá nhân trong tệp |
-| AI không tự quyết | 19 tính năng bật riêng từng cái, mặc định tắt; dùng được máy chủ AI tự cài (Ollama, vLLM) |
+| AI không tự quyết | 20 tính năng bật riêng từng cái, mặc định tắt; dùng được máy chủ AI tự cài (Ollama, vLLM) |
 | Chỉ phần mềm nguồn mở | Giấy phép OSI, header SPDX trên từng tệp, kiểm bằng `reuse lint` trong CI |
 | Đóng góp ngược | ONLYOFFICE đã merge plugin kiểm tra thể thức văn bản của nhóm ([PR #730](https://github.com/ONLYOFFICE/onlyoffice.github.io/pull/730)); PR cho Keycloak đang chờ xét ([chi tiết](#đóng-góp-ngược-cho-cộng-đồng-nguồn-mở)) |
 

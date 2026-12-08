@@ -34,6 +34,16 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+**MINOR**: thao tác API mới `POST /ai/processes/form-draft` và `POST /ai/processes/draft`; không có migration.
+
+### Added
+- **AI dựng quy trình từ mô tả** ([#175](https://github.com/Dking2007/DXOS_Desktiny/issues/175)), tính năng AI thứ 20,
+  mặc định tắt: trong trình vẽ *Quy trình nghiệp vụ*, nút *Dựng bằng AI* (hoặc thẻ *Mô tả bằng lời* khi tạo luồng) nhận
+  mô tả bằng lời. Đã chọn biểu mẫu thì AI dựng các bước trên đúng trường của biểu mẫu; chưa có thì AI đề xuất biểu mẫu
+  để người dùng sửa và tạo trước; canvas đã có bước thì mô tả là lời dặn sửa ("thêm bước hành chính sau kế toán").
+  Máy chủ chỉ giữ 10 loại bước, người, đơn vị, trường và nhánh có thật, bỏ phần còn lại và liệt kê ở *Cần bạn xác
+  nhận*; kết quả chỉ nạp lên canvas, chưa lưu, Ctrl+Z để quay lại, phát hành vẫn qua chạy thử như mọi quy trình.
+
 ### Changed
 - **Chạy thử Quy trình nghiệp vụ không cần gõ JSON** ([#171](https://github.com/Dking2007/DXOS_Desktiny/issues/171)):
   ngăn *Chạy thử với dữ liệu mẫu* hỏi câu trả lời biểu mẫu bằng đúng loại ô (số, ngày, lựa chọn, ô tích) và thông tin

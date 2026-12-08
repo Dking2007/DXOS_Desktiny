@@ -235,7 +235,7 @@ Nguồn đối chiếu ngày 21/11/2026: [Thể lệ](https://vfossa.vn/tin-tuc/
 Trạng thái I (Trí tuệ), đối chiếu mã trong `services/workspace-api/src/dx_workspace` và [docs/ai-features.md](docs/ai-features.md):
 
 - Trợ lý trả lời cách dùng phần mềm và quy trình (`assistant.py`, `POST /assistant/chat`), chỉ dựa trên bài tri thức do
-  quản trị viên viết hoặc sinh từ gói quy trình đã phát hành. 19 tính năng AI khai trong `ai_core.py` (`FEATURES`),
+  quản trị viên viết hoặc sinh từ gói quy trình đã phát hành. 20 tính năng AI khai trong `ai_core.py` (`FEATURES`),
   gồm hỏi đáp về hồ sơ, đọc tài liệu điền biểu mẫu, soạn văn bản hành chính, tóm tắt, giao việc bằng câu nói, tìm theo ý nghĩa.
 - Mặc định **tắt hết**; dự án **không kèm model**, quản trị viên khai một dịch vụ AI bên ngoài (Anthropic, OpenAI,
   Gemini, DeepSeek, Ollama, vLLM hoặc cổng tương thích). Tính năng chưa bật trả 409 `ai_feature_disabled`.

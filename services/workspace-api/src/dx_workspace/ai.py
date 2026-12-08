@@ -22,11 +22,11 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import ai_core, ai_docx, ai_index, ai_text, process_versions
+from . import ai_core, ai_docx, ai_index, ai_text, process_draft, process_versions
 from . import assistant_llm as llm
 from . import models as m
 from . import schemas as s
-from .automations import BRANCH_LABELS, OUTCOMES
+from .automations import BRANCH_LABELS, OUTCOMES, Graph
 from .policies import (
     approval_assignees,
     case_filter,
@@ -165,6 +165,17 @@ class SearchInput(s.Input):
 
 class TaskTextInput(s.Input):
     text: str = Field(min_length=3, max_length=2000)
+
+
+class ProcessFormDraftInput(s.Input):
+    description: str = Field(min_length=5, max_length=4000)
+
+
+class ProcessDraftInput(s.Input):
+    description: str = Field(min_length=3, max_length=4000)
+    form_id: str
+    # The flow on the canvas: given, the AI changes it as asked instead of drawing a new one.
+    graph: Graph | None = None
 
 
 class NarrativeInput(s.Input):
@@ -1385,6 +1396,104 @@ def build_router(app):
             fixtures.append(fixture)
         db.commit()
         return {"fixtures": fixtures[:10]}
+
+    # ---- 20. A process drawn from a description ------------------------------------------
+
+    def org_text(db) -> str:
+        """Who can be asked: roles, units with their leaders, and people, by the ids a flow stores."""
+        staff = people(db)
+        names = {person.id: person.display_name for person in staff}
+        departments = list(db.scalars(select(m.Department).order_by(m.Department.name)))
+        unit = {d.id: d.name for d in departments}
+        return (
+            "Vai trò (mã: nghĩa):\n"
+            + "\n".join(f"- {key}: {text}" for key, text in process_draft.ROLES.items())
+            + "\nĐơn vị (id | tên | lãnh đạo):\n"
+            + "\n".join(f"- {d.id} | {d.name} | {names.get(d.manager_id, 'chưa có')}" for d in departments)
+            + "\nNhân sự (id | tên | vai trò | đơn vị):\n"
+            + "\n".join(f"- {p.id} | {p.display_name} | {p.role} | {unit.get(p.department_id, '')}" for p in staff)
+        )
+
+    @router.post("/ai/processes/form-draft")
+    def process_form_draft(
+        body: ProcessFormDraftInput, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)
+    ):
+        """20. The form a described process needs, for the person to review in the form designer."""
+        user = user_for(db, actor)
+        ai_core.require_feature(db, "process_draft")
+        require(db, user, process_versions.MANAGE)
+        answer = ask_json(
+            db,
+            user,
+            "process_draft",
+            "Bạn thiết kế biểu mẫu hồ sơ cho phần mềm văn phòng. Từ mô tả quy trình, đề xuất các trường người "
+            "nộp hồ sơ phải điền: đủ để người duyệt quyết định và để quy trình rẽ nhánh (số tiền, loại, ngày…). "
+            "Trường dùng để so sánh phải có kiểu number hoặc date; lựa chọn cố định dùng select với options. "
+            "Không thêm trường tên hồ sơ, người nộp, đơn vị hay tệp đính kèm: phần mềm đã có sẵn.",
+            f"Mô tả quy trình:\n{ai_core.wrap(body.description)}\n\n"
+            'Trả về {"name": "tên biểu mẫu", "description": "một câu", "fields": [{"key": "ma_khong_dau", '
+            '"label": "Nhãn", "type": "text | textarea | number | date | select | checkbox", "required": true, '
+            '"options": ["chỉ cho select"]}], "understood": ["mỗi trường dùng để làm gì"]}, từ 2 đến 12 trường.',
+            max_tokens=2000,
+        )
+        form = process_draft.clean_form(answer)
+        if not form["fields"]:
+            raise AppError(502, "ai_bad_json", "AI chưa đề xuất được trường nào. Mô tả rõ hơn hồ sơ cần những gì.")
+        db.commit()
+        return form
+
+    @router.post("/ai/processes/draft")
+    def process_draft_graph(body: ProcessDraftInput, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)):
+        """20. A draft flow for a form from a description, or the canvas's flow changed as described.
+
+        Never saved here: the editor loads it as unsaved changes the person reviews, tests and publishes.
+        """
+        user = user_for(db, actor)
+        ai_core.require_feature(db, "process_draft")
+        require(db, user, process_versions.MANAGE)
+        form = db.get(m.Form, body.form_id)
+        if not form or form.state != "published":
+            raise AppError(422, "form_invalid", "Chọn một biểu mẫu đã phát hành trước khi dựng quy trình.")
+        current = body.graph.model_dump() if body.graph else None
+        task = (
+            "Đây là quy trình đang có. Sửa nó theo yêu cầu dưới đây, giữ nguyên id và cấu hình các bước không "
+            f"cần đổi, trả lại toàn bộ đồ thị sau khi sửa:\n{process_draft.compact(current)}\n\nYêu cầu sửa:"
+            if current
+            else "Dựng quy trình theo mô tả:"
+        )
+        answer = ask_json(
+            db,
+            user,
+            "process_draft",
+            "Bạn thiết kế quy trình nghiệp vụ cho phần mềm văn phòng Desktiny. Quy trình là đường đi của một hồ "
+            "sơ từ lúc được trình đến lúc kết thúc, vẽ thành đồ thị gồm các bước (nodes) và đường nối (edges). "
+            "Chỉ dùng loại bước, trường biểu mẫu, vai trò, đơn vị và người có trong dữ liệu; điều gì mô tả chưa "
+            "rõ thì chọn cách đơn giản nhất và ghi vào questions. Đặt nhãn bước ngắn, tiếng Việt, nói ai làm gì.\n\n"
+            + process_draft.STEP_GUIDE
+            + "\n\nVí dụ:\n"
+            + """{"name": "Đề nghị mua sắm", "graph": {"nodes": [
+ {"id": "trigger", "type": "trigger", "label": "", "data": {"event": "case.submitted", "required_documents": ["Báo giá"]}},
+ {"id": "truong_phong", "type": "approval", "label": "Trưởng phòng duyệt", "data": {"resolver": "department_manager", "due_in_days": 2}},
+ {"id": "lon", "type": "if", "label": "Từ 5 triệu trở lên", "data": {"conditions": [{"field": "form.so_tien", "operator": "gte", "value": 5000000}]}},
+ {"id": "giam_doc", "type": "approval", "label": "Giám đốc duyệt", "data": {"resolver": "role", "role": "director", "role_scope": "organization"}},
+ {"id": "xong", "type": "finish", "label": "Hoàn tất", "data": {"result": "approved"}}],
+ "edges": [{"source": "trigger", "target": "truong_phong", "branch": null},
+ {"source": "truong_phong", "target": "lon", "branch": "approve"},
+ {"source": "lon", "target": "giam_doc", "branch": "true"}, {"source": "lon", "target": "xong", "branch": "false"},
+ {"source": "giam_doc", "target": "xong", "branch": "approve"}]},
+ "understood": ["Trưởng phòng của người đề nghị duyệt trước, hạn 2 ngày", "Từ 5 triệu trở lên thì Giám đốc duyệt tiếp"],
+ "questions": []}""",
+            f"Biểu mẫu “{form.name}” (mã trường: nhãn):\n{form_fields_text(form)}\n\n{org_text(db)}\n\n"
+            f"{task}\n{ai_core.wrap(body.description)}\n\n"
+            'Trả về {"name": "tên quy trình", "graph": {"nodes": [...], "edges": [...]}, "understood": ["mỗi '
+            'dòng một ý: bước nào, ai làm, điều kiện gì"], "questions": ["điều mô tả chưa rõ, cần người dùng chọn"]}.',
+            max_tokens=6000,
+        )
+        result = process_draft.draft(db, settings, answer, form)
+        if len(result["graph"]["nodes"]) < 2:
+            raise AppError(502, "ai_bad_json", "AI chưa dựng được bước nào. Mô tả rõ hơn: ai duyệt, theo thứ tự nào.")
+        db.commit()
+        return result
 
     return router
 

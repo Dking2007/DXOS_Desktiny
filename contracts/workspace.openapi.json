@@ -10883,6 +10883,86 @@
         }
       }
     },
+    "/workspace/v1/ai/processes/form-draft": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Process Form Draft",
+        "description": "20. The form a described process needs, for the person to review in the form designer.",
+        "operationId": "process_form_draft_workspace_v1_ai_processes_form_draft_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessFormDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspace/v1/ai/processes/draft": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Process Draft Graph",
+        "description": "20. A draft flow for a form from a description, or the canvas's flow changed as described.\n\nNever saved here: the editor loads it as unsaved changes the person reviews, tests and publishes.",
+        "operationId": "process_draft_graph_workspace_v1_ai_processes_draft_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -13620,6 +13700,53 @@
           "body"
         ],
         "title": "PostEdit"
+      },
+      "ProcessDraftInput": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Description"
+          },
+          "form_id": {
+            "type": "string",
+            "title": "Form Id"
+          },
+          "graph": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Graph"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description",
+          "form_id"
+        ],
+        "title": "ProcessDraftInput"
+      },
+      "ProcessFormDraftInput": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 5,
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "ProcessFormDraftInput"
       },
       "ProcessSettings": {
         "properties": {

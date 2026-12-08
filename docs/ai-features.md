@@ -5,7 +5,7 @@ SPDX-FileCopyrightText: 2026 Desktiny contributors
 
 # Tính năng AI
 
-19 tính năng AI rải trong các màn hình. Ban giám đốc và Quản trị kỹ thuật (quyền `assistant.manage`, cùng
+20 tính năng AI rải trong các màn hình. Ban giám đốc và Quản trị kỹ thuật (quyền `assistant.manage`, cùng
 quyền với trợ lý AI) bật từng tính năng ở **Trợ lý AI › Tính năng AI**, chọn dịch vụ AI riêng cho từng tính
 năng nếu muốn. Tính năng chưa bật thì không có nút nào hiện ra. Mặc định mọi tính năng đều tắt.
 
@@ -49,6 +49,7 @@ model trò chuyện với model tạo vector (theo tên model; Gemini theo khả
 | | 16. Trợ lý trả lời về dữ liệu của người hỏi | Trợ lý AI | Thêm vào lời dặn: hồ sơ, việc, việc chờ duyệt của chính người hỏi. Không bao giờ của người khác. |
 | | 17. Trợ lý dùng công cụ của plugin | Trợ lý AI | Trợ lý chọn tối đa một công cụ chỉ đọc mà plugin kết nối cung cấp (đã được duyệt), gọi bằng phiên của chính người hỏi rồi trả lời kèm nguồn “theo plugin X”. Kết quả không đưa vào chỉ mục tri thức. |
 | | 18. Sinh kịch bản thử cho Quy trình nghiệp vụ | Quy trình nghiệp vụ › Phát hành › Kịch bản thử | Kết quả mong đợi lấy từ lần chạy thử thật của quy trình, người dùng kiểm tra lại trước khi lưu. |
+| | 20. Dựng quy trình từ mô tả | Quy trình nghiệp vụ › *Dựng bằng AI* (và thẻ *Mô tả bằng lời* khi tạo luồng) | AI chỉ dùng 10 loại bước, người, đơn vị và trường biểu mẫu có thật; máy chủ bỏ phần không hợp lệ và liệt kê ở *Cần bạn xác nhận*. Chưa có biểu mẫu thì AI đề xuất trường để người dùng sửa và tạo trước. Có bước trên canvas thì mô tả là lời dặn sửa. Kết quả chỉ nạp lên canvas, chưa lưu, hoàn tác được. |
 
 ## Đọc tài liệu
 
