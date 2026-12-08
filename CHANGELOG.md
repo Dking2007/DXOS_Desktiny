@@ -34,6 +34,14 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+**MINOR**: thao tác API mới `PUT /plugins/{id}/access`; không có migration.
+
+### Added
+- **Phân quyền người dùng plugin** ([#166](https://github.com/Dking2007/DXOS_Desktiny/issues/166)): ở **Quản trị › Plugin**,
+  nút *Người dùng* chọn vai trò và phòng ban được dùng từng plugin (để trống là mọi người). Người ngoài phạm vi không thấy
+  khung, trang, widget, công cụ trợ lý của plugin và không lấy được token phiên; khung đang mở bị chặn ngay. Bước quy trình
+  và sự kiện vẫn chạy. Giữ nguyên khi nâng cấp plugin; đổi phạm vi ghi nhật ký `plugin.access_changed`.
+
 ### Fixed
 - **Lùi bản không còn dừng ở bước migrate** (#168). Bản mới hơn đã nâng CSDL rồi lùi về bản cũ thì `core-migrate`,
   `workspace-migrate` (và `desktiny-migrate` của bản cài từ tệp phát hành) gặp revision mã không biết và dừng lỗi
