@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 890" width="1120" height="890" role="img" aria-labelledby="tt dd">
-<title id="tt">Desktiny: kiến trúc hai tầng và đường đi của một yêu cầu</title>
-<desc id="dd">Người dùng đi qua cổng Nginx (giới hạn tần suất, CSP, /internal/ trả 404). Cổng chia đường: / tới Workspace web, /workspace/v1/ tới workspace-api và workspace-worker, /console/ tới Core admin, /office/ tới ONLYOFFICE tùy chọn, /identity/ tới Keycloak, /core/v1/ tới core-api. Workspace gọi Core chỉ qua HTTP /core/v1/ bằng token OIDC. Core gồm core-api và core-worker: principal và ACL, schema và record có phiên bản, tệp có phiên bản kèm SHA-256, workflow và human task, nhật ký kiểm toán nối chuỗi băm; quét tệp bằng ClamAV khi bật. Lưu trữ: PostgreSQL với ba CSDL tách riêng dx_identity, dx_workspace, dx_core; RustFS (S3) giữ byte tệp; Valkey được cấp sẵn nhưng mã chưa dùng. Bên phải: máy chủ plugin nhận sự kiện ký HMAC và gọi lại API plugin bằng token có phạm vi; hệ thống ngoài như thiết bị, cổng nộp hồ sơ chỉ nói chuyện với máy chủ plugin. Sáu bước được đánh số và lần lượt sáng lên.</desc>
+<title id="tt">Desktiny: kiến trúc ba tầng và đường đi của một yêu cầu</title>
+<desc id="dd">Người dùng đi qua cổng Nginx (giới hạn tần suất, CSP, /internal/ trả 404). Cổng chia đường: / tới Workspace web, /workspace/v1/ tới workspace-api và workspace-worker, /console/ tới Core admin, /office/ tới ONLYOFFICE tùy chọn, /identity/ tới Keycloak, /core/v1/ tới core-api. Tầng 2 (Workspace) gọi Tầng 1 (Core) chỉ qua HTTP /core/v1/ bằng token OIDC. Core gồm core-api và core-worker: principal và ACL, schema và record có phiên bản, tệp có phiên bản kèm SHA-256, workflow và human task, nhật ký kiểm toán nối chuỗi băm; quét tệp bằng ClamAV khi bật. Lưu trữ: PostgreSQL với ba CSDL tách riêng dx_identity, dx_workspace, dx_core; RustFS (S3) giữ byte tệp; Valkey được cấp sẵn nhưng mã chưa dùng. Bên phải là Tầng 3, phần cắm–rút: gói giao diện và plugin dạng .zip do quản trị viên tải lên và duyệt quyền, cài vào Workspace mà không sửa mã; máy chủ plugin nhận sự kiện ký HMAC và gọi lại API plugin bằng token có phạm vi; hệ thống ngoài như thiết bị, cổng nộp hồ sơ chỉ nói chuyện với máy chủ plugin. Sáu bước được đánh số và lần lượt sáng lên.</desc>
 <style>
 svg{font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif}
 text{fill:#0F172A;font-size:14px}
@@ -47,12 +47,12 @@ text{fill:#0F172A;font-size:14px}
 <path id="r5a" d="M372,392V650"/>
 <path id="r5b" d="M534,580V650"/>
 <path id="r6a" d="M560,392V424H960V470"/>
-<path id="r6b" d="M1060,470V192H462V300"/>
+<path id="r6b" d="M1080,470V192H462V300"/>
 <path id="r7" d="M500,138V214H852V520H702"/>
 </defs>
 <rect width="1120" height="890" rx="16" fill="#F8FAFC"/>
-<text x="24" y="44" class="t">Desktiny · kiến trúc hai tầng</text>
-<text x="24" y="70" class="m" font-size="15">Mọi yêu cầu qua cổng Nginx · Workspace chỉ gọi Core qua HTTP /core/v1/</text>
+<text x="24" y="44" class="t">Desktiny · kiến trúc ba tầng</text>
+<text x="24" y="70" class="m" font-size="15">Mọi yêu cầu qua cổng Nginx · Tầng 2 chỉ gọi Tầng 1 qua HTTP /core/v1/ · Tầng 3 cắm–rút bằng .zip</text>
 
 <!-- người dùng -->
 <rect x="370" y="84" width="260" height="54" rx="10" class="box"/>
@@ -61,7 +61,7 @@ text{fill:#0F172A;font-size:14px}
 
 <!-- cổng -->
 <rect x="200" y="170" width="640" height="60" rx="10" fill="#E9EEF5" stroke="#1E3A5F" stroke-width="1.5"/>
-<text x="216" y="195" class="h">Cổng Nginx 1.28</text>
+<text x="216" y="195" class="h">Cổng Nginx 1.30</text>
 <text x="216" y="216" class="m c">127.0.0.1:8080</text>
 <rect x="380" y="187" width="144" height="26" rx="13" class="chip"/><text x="452" y="205" text-anchor="middle">giới hạn tần suất</text>
 <rect x="532" y="187" width="96" height="26" rx="13" class="chip"/><text x="580" y="205" text-anchor="middle">CSP 'self'</text>
@@ -74,6 +74,8 @@ text{fill:#0F172A;font-size:14px}
 <text x="826" y="460" class="k" text-anchor="end">TẦNG 1 · CORE HEADLESS</text>
 <rect x="200" y="628" width="640" height="134" rx="12" class="band"/>
 <text x="826" y="752" class="k" text-anchor="end">LƯU TRỮ</text>
+<rect x="866" y="262" width="244" height="338" rx="12" class="band"/>
+<text x="880" y="284" class="k">TẦNG 3 · CẮM–RÚT</text>
 
 <!-- đường tĩnh -->
 <path d="M500,138V168" class="l rq" marker-end="url(#aq)"/>
@@ -99,15 +101,15 @@ text{fill:#0F172A;font-size:14px}
 <path d="M392,518H354" class="l fi d" marker-end="url(#af)"/>
 <path d="M560,392V424H960V468" class="l ev" marker-end="url(#ae)"/>
 <text x="968" y="452">sự kiện ký HMAC</text>
-<path d="M1060,470V192H842" class="l rq" marker-end="url(#aq)"/>
+<path d="M1080,470V192H842" class="l rq" marker-end="url(#aq)"/>
 <text x="870" y="164">API plugin, token có phạm vi</text>
 <text x="870" y="183" class="c">/workspace/v1/plugin/v1</text>
 <path d="M990,638V582" class="l rq" marker-end="url(#aq)"/>
-<text x="998" y="614">HTTP, khóa riêng</text>
+<text x="998" y="622">HTTP, khóa riêng</text>
 
 <!-- Keycloak -->
 <rect x="20" y="280" width="160" height="112" rx="10" class="box"/>
-<text x="100" y="308" class="h" text-anchor="middle">Keycloak 26.2</text>
+<text x="100" y="308" class="h" text-anchor="middle">Keycloak 26.8</text>
 <text x="100" y="332" class="m" text-anchor="middle">SSO, OIDC + PKCE</text>
 <text x="100" y="352" class="m" text-anchor="middle">TOTP (MFA)</text>
 <text x="100" y="372" class="m" text-anchor="middle">cookie phiên BFF</text>
@@ -160,12 +162,17 @@ text{fill:#0F172A;font-size:14px}
 <text x="792" y="690" class="m" text-anchor="middle">cấp sẵn,</text>
 <text x="792" y="710" class="m" text-anchor="middle">chưa dùng</text>
 
-<!-- cột phải -->
-<rect x="880" y="470" width="220" height="110" rx="10" class="box"/>
-<text x="990" y="496" class="h" text-anchor="middle">Máy chủ plugin</text>
-<text x="990" y="518" class="m" text-anchor="middle">repo Expansion Pack</text>
-<text x="990" y="538" class="m" text-anchor="middle">Python, SQLite riêng</text>
-<text x="990" y="558" class="m" text-anchor="middle">trang: iframe sandbox</text>
+<!-- cột phải: Tầng 3 -->
+<rect x="880" y="300" width="176" height="92" rx="10" class="own"/>
+<text x="968" y="324" class="h w" text-anchor="middle">Gói .zip</text>
+<text x="968" y="344" class="wm" text-anchor="middle">gói giao diện, plugin</text>
+<text x="968" y="364" class="wm" text-anchor="middle">quản trị tải lên,</text>
+<text x="968" y="382" class="wm" text-anchor="middle">duyệt quyền</text>
+<rect x="880" y="470" width="220" height="110" rx="10" class="own"/>
+<text x="990" y="496" class="h w" text-anchor="middle">Máy chủ plugin</text>
+<text x="990" y="518" class="wm" text-anchor="middle">repo Expansion Pack</text>
+<text x="990" y="538" class="wm" text-anchor="middle">Python, SQLite riêng</text>
+<text x="990" y="558" class="wm" text-anchor="middle">trang: iframe sandbox</text>
 <rect x="880" y="640" width="220" height="88" rx="10" class="box"/>
 <text x="990" y="668" class="h" text-anchor="middle">Hệ thống ngoài</text>
 <text x="990" y="690" class="m" text-anchor="middle">thiết bị, cổng nộp hồ sơ,</text>
@@ -177,14 +184,14 @@ text{fill:#0F172A;font-size:14px}
 <circle cx="518" cy="440" r="16" class="ring s3"/>
 <circle cx="702" cy="604" r="16" class="ring s4"/>
 <circle cx="940" cy="450" r="16" class="ring s5"/>
-<circle cx="874" cy="380" r="16" class="ring s6"/>
+<circle cx="852" cy="284" r="16" class="ring s6"/>
 <g class="bd">
 <circle cx="478" cy="154" r="11"/><text x="478" y="159">1</text>
 <circle cx="78" cy="240" r="11"/><text x="78" y="245">2</text>
 <circle cx="518" cy="440" r="11"/><text x="518" y="445">3</text>
 <circle cx="702" cy="604" r="11"/><text x="702" y="609">4</text>
 <circle cx="940" cy="450" r="11"/><text x="940" y="455">5</text>
-<circle cx="874" cy="380" r="11"/><text x="874" y="385">6</text>
+<circle cx="852" cy="284" r="11"/><text x="852" y="289">6</text>
 </g>
 
 <!-- chấm chạy, vòng 12 giây, mỗi bước 2 giây -->

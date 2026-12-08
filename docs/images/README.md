@@ -12,8 +12,8 @@ chuyển động bằng CSS và SMIL, không có script, phông hay ảnh ngoài
 
 | Tệp | Nội dung | Dùng ở | Nguồn |
 |---|---|---|---|
-| `banner.svg` | Tên sản phẩm, câu giới thiệu, sơ đồ Core với ứng dụng, gói và plugin cắm vào | README, README_EN | Vẽ tay SVG |
-| `kien-truc-dong.svg` | Sơ đồ kiến trúc động: cổng, Tầng 2, Tầng 1, lưu trữ, Keycloak, máy chủ plugin; 6 bước khớp danh sách trong mục Kiến trúc | README, README_EN mục Kiến trúc | Vẽ tay SVG, 2026 |
+| `banner.svg` | Tên sản phẩm, câu giới thiệu, sơ đồ ba tầng: Core, ứng dụng, gói và plugin cắm vào | README, README_EN | Vẽ tay SVG |
+| `kien-truc-dong.svg` | Sơ đồ kiến trúc động ba tầng: cổng, Tầng 2, Tầng 1, lưu trữ, Keycloak, Tầng 3 (gói `.zip`, máy chủ plugin); 6 bước khớp danh sách trong mục Kiến trúc | README, README_EN mục Kiến trúc | Vẽ tay SVG, 2026 |
 | `mo-rong-dong.svg` | Sơ đồ động gói giao diện và plugin: cài, duyệt quyền, chạy (sự kiện ký HMAC, API có phạm vi, hệ thống ngoài) | README, README_EN | Vẽ tay SVG |
 | `luong-du-lieu-dong.svg` | Dữ liệu đi đâu: thao tác của người dùng, dịch vụ ghi, nơi dữ liệu nằm | README, README_EN mục Kiến trúc › Dữ liệu nằm ở đâu | Vẽ tay SVG, 2026 |
 | `luong-ho-so-dong.svg` | Một hồ sơ trình duyệt qua bốn làn, 10 bước, nơi ghi dữ liệu của từng bước | README, README_EN mục Luồng nghiệp vụ | Vẽ tay SVG, 2026 |
