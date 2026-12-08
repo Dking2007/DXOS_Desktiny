@@ -199,7 +199,15 @@ export interface CaseDetail extends CaseItem {
   submissions: Submission[]
   approval_tasks: ApprovalTask[]
   history: HistoryEvent[]
-  files?: DriveFile[]
+  files?: CaseAttachment[]
+}
+/** A file attached to a dossier, with when and by whom it was attached. `added_known` is false for a file
+ * attached before the time was recorded: `added_at` is then the dossier's creation time. */
+export interface CaseAttachment extends DriveFile {
+  added_at?: string
+  added_by?: string
+  added_by_name?: string
+  added_known?: boolean
 }
 export interface Notification {
   id: string
