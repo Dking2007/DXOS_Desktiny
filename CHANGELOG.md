@@ -34,6 +34,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- **Tìm quy trình nghiệp vụ** ([#173](https://github.com/Dking2007/DXOS_Desktiny/issues/173)): trang *Quy trình nghiệp vụ*
+  có ô tìm không phân biệt dấu, khớp tên, mô tả, biểu mẫu, sự kiện kích hoạt và tên từng bước (gõ "giám đốc duyệt" ra mọi
+  quy trình có bước đó), cùng bộ lọc Tất cả / Quy trình hồ sơ / Luồng tự động và số luồng khớp. Từ khóa giữ trên địa chỉ
+  (`?q=`, `?kind=`).
+
 ### Changed
 - **Chạy thử Quy trình nghiệp vụ không cần gõ JSON** ([#171](https://github.com/Dking2007/DXOS_Desktiny/issues/171)):
   ngăn *Chạy thử với dữ liệu mẫu* hỏi câu trả lời biểu mẫu bằng đúng loại ô (số, ngày, lựa chọn, ô tích) và thông tin
