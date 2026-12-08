@@ -428,7 +428,7 @@ Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.jso
 | Dịch vụ | FastAPI · Starlette · Uvicorn | 0.165.0 · 1.10.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | thư viện pip |
 | Quy trình | dx-flowkit (của dự án) | 0.2.0 | Apache-2.0 | Kiểm và chạy đồ thị quy trình | gói trong kho |
 | Quy trình | jsonschema | 4.25.1 | MIT | Kiểm dữ liệu biểu mẫu | thư viện pip |
-| Giao diện | Vue · Vue Router · Pinia | 3.5.46 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | thư viện npm |
+| Giao diện | Vue · Vue Router · Pinia | 3.5.47 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | thư viện npm |
 | Giao diện | TanStack Vue Query · Vue Flow | 5.66.11 · 1.48.2 | MIT | Gọi API có cache; canvas quy trình | thư viện npm |
 | Giao diện | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | Xem PDF; icon | thư viện npm |
 | Giao diện | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Phông chữ, tự phục vụ | thư viện npm |
