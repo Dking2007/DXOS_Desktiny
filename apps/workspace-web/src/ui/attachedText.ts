@@ -7,7 +7,7 @@ const STATUS: Record<string, string> = {
   draft: 'bản nháp',
   pending_workflow_start: 'đang khởi tạo',
   submitted: 'đã trình',
-  processing: 'đang chờ duyệt',
+  processing: 'đang xử lý',
   needs_revision: 'bị trả lại, đang bổ sung',
 }
 

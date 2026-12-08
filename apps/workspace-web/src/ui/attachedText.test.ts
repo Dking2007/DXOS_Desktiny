@@ -65,7 +65,7 @@ describe('attachedWhere', () => {
         added_status: 'processing',
         added_round: 1,
       }),
-    ).toBe('Bước Trưởng phòng duyệt · hồ sơ đang chờ duyệt (sau lần trình 1)')
+    ).toBe('Bước Trưởng phòng duyệt · hồ sơ đang xử lý (sau lần trình 1)')
   })
   it('says a file came while the dossier was returned, without repeating the step', () => {
     expect(

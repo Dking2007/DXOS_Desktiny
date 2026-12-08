@@ -87,7 +87,7 @@ def test_files_attached_before_times_were_recorded_keep_the_dossier_time(world):
     )
     assert patched.status_code == 200, patched.text
     detail, files = files_of(world, case["id"])
-    assert files["cu.txt"]["added_known"] is True
+    assert files["cu.txt"]["added_known"] is False  # written down with the dossier's time, still not a real one
     assert files["cu.txt"]["added_at"] == detail["created_at"]
     assert files["moi.txt"]["added_known"] is True
     assert files["moi.txt"]["added_at"] > detail["created_at"]

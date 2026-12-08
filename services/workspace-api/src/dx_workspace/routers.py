@@ -1180,7 +1180,8 @@ def build_router(app):
 
     def case_file_times(db: Session, value: m.Case) -> tuple[dict, dict]:
         """When and by whom each attached file was added. Files attached before this was recorded show the
-        dossier's creation time and owner, with `added_known` false so the page can say so."""
+        dossier's creation time and owner, with `added_known` false so the page can say so; that stays false
+        once they are written down with that time (no status recorded), so a guess never reads as a fact."""
         rows = db.scalars(select(m.CaseFile).where(m.CaseFile.case_id == value.id)).all()
         people = {row.added_by for row in rows if not row.added_by.startswith(("plugin:", "flow:"))} | {value.owner_id}
         names = {u.id: u.display_name for u in db.scalars(select(m.User).where(m.User.id.in_(people)))}
@@ -1201,7 +1202,7 @@ def build_router(app):
 
         times = {
             row.file_id: {"added_at": row.added_at, "added_by": row.added_by, "added_by_name": who(row.added_by),
-                          "added_known": True, "added_status": row.case_status, "added_step": row.step_label,
+                          "added_known": row.case_status is not None, "added_status": row.case_status, "added_step": row.step_label,
                           "added_round": row.submission_no}  # fmt: skip
             for row in rows
         }
