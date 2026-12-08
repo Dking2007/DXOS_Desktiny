@@ -18,7 +18,15 @@ from sqlalchemy.orm import Session
 
 from . import models as m
 from . import schemas as s
-from .automations import DATA_MODELS, MAX_NODES, PROCESS_FIELDS, ROLE_RECIPIENTS, offered, validate_graph
+from .automations import (
+    DATA_MODELS,
+    MAX_NODES,
+    PROCESS_FIELDS,
+    ROLE_RECIPIENTS,
+    TERMINAL,
+    offered,
+    validate_graph,
+)
 from .text import fold
 
 # Steps a drafted process may use: the ones people understand from a description.
@@ -46,7 +54,8 @@ STEP_GUIDE = """Các loại bước được dùng (type: data; các nhánh ra):
 - input (một người điền thêm thông tin): {"resolver": "owner | user | department_manager", "user_id": "id", "fields": [{"key": "ma_truong", "label": "Nhãn", "type": "text | textarea | number | date | select"}]}; nhánh "submitted".
 - request_info (trả hồ sơ, yêu cầu người tạo bổ sung; kết thúc lượt này): {"message": "cần bổ sung gì"}; không có nhánh ra.
 - notify (gửi thông báo): {"recipients": ["owner | department_manager | id người"], "title": "nội dung, chèn {title} là tên hồ sơ"}; một nhánh ra (branch null).
-- finish (kết thúc hồ sơ): {"result": "approved | rejected", "message": "lời nhắn"}; không có nhánh ra.
+- finish (kết thúc hồ sơ): {"result": "approved | rejected", "message": "lời nhắn"}; luôn là bước cuối, không nối tiếp
+  sang bước nào. Muốn báo kết quả thì đặt bước notify TRƯỚC finish.
 Nhánh duyệt, trả lại, từ chối để trống thì hồ sơ kết thúc đúng như tên nhánh. Lãnh đạo đơn vị của người tạo hồ sơ là "resolver": "department_manager". Người cụ thể dùng đúng id trong danh sách nhân sự; không chắc là ai thì để "resolver": "user" với "user_id": null và nêu trong "questions"."""
 
 
@@ -243,6 +252,12 @@ class Cleaner:
             if not source or not target or source == target or target == trigger_id:
                 continue
             node = by_id[source]
+            if node["type"] in TERMINAL:
+                self.note(
+                    f"Bỏ đường nối sau “{node['label'] or source}”: bước này kết thúc quy trình. "
+                    f"Nối “{by_id[target]['label'] or target}” vào trước nó nếu vẫn cần."
+                )
+                continue
             exits = offered(node["type"], node["data"])
             branch = item.get("branch") or None
             if exits and branch not in exits:

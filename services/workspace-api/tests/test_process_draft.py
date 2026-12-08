@@ -75,11 +75,12 @@ def test_a_draft_names_only_what_exists_and_says_what_it_dropped(world):  # noqa
                 node("gd", "approval", "Giám đốc duyệt", resolver="user", user_id="khong-ton-tai", allow_return="có"),
                 node("goi", "http_request", "Gọi kế toán"),
                 node("bao", "notify", "Báo người nộp", recipients=["owner", "ai-do"], title="Đã duyệt {title}"),
+                node("xong", "finish", "Xong", result="approved"),
             ],
             "edges": [
                 link("tp", "lon", "approve"), link("lon", "kt", "true"), link("lon", "bao", "false"),
                 link("kt", "gd", "approve"), link("gd", "bao", "approve"), link("gd", "goi", "approve"),
-                link("kt", "bao", "maybe"), link("tp", "lon", "approve"),
+                link("kt", "bao", "maybe"), link("tp", "lon", "approve"), link("bao", "xong"), link("xong", "bao"),
             ],
         },
         "understood": ["Trưởng phòng duyệt trước"],
@@ -101,12 +102,14 @@ def test_a_draft_names_only_what_exists_and_says_what_it_dropped(world):  # noqa
     assert nodes["bao"]["data"]["recipients"] == ["owner"]
     edges = {(e["source"], e["branch"], e["target"]) for e in draft["graph"]["edges"]}
     assert ("trigger", None, "tp") in edges and ("kt", "maybe", "bao") not in edges
-    assert len(draft["graph"]["edges"]) == len(edges) == 6
+    # Nothing follows the end of the process: the AI tends to notify after it.
+    assert ("bao", None, "xong") in edges and ("xong", None, "bao") not in edges
+    assert len(draft["graph"]["edges"]) == len(edges) == 7
     # Laid out left to right from the trigger.
     assert nodes["trigger"]["position"]["x"] < nodes["tp"]["position"]["x"] < nodes["lon"]["position"]["x"]
     notes = " ".join(draft["questions"])
     assert draft["questions"][0] == "Kế toán là ai?" and draft["understood"] == ["Trưởng phòng duyệt trước"]
-    for said in ("Gọi kế toán", "so_tien", "Giám đốc duyệt", "Báo người nộp", "maybe", "allow_return"):
+    for said in ("Gọi kế toán", "so_tien", "Giám đốc duyệt", "Báo người nộp", "maybe", "allow_return", "sau “Xong”"):
         assert said in notes, said
     # The canvas shows what is still to fill in; once it is, the draft saves like any flow.
     assert any(e["node_id"] == "gd" for e in draft["errors"])
