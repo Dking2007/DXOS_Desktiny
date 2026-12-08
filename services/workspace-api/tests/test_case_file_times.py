@@ -8,7 +8,7 @@ from dx_workspace import models as m
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 from test_task_files import act, upload
-from test_workspace import make_case, make_form
+from test_workspace import drain, make_case, make_form
 from test_workspace import world as world  # Reuse the real two-service HTTP integration fixture.
 
 API = "/workspace/v1"
@@ -91,3 +91,66 @@ def test_files_attached_before_times_were_recorded_keep_the_dossier_time(world):
     assert files["cu.txt"]["added_at"] == detail["created_at"]
     assert files["moi.txt"]["added_known"] is True
     assert files["moi.txt"]["added_at"] > detail["created_at"]
+
+
+def test_files_can_be_added_while_the_dossier_is_with_the_approvers(world):  # noqa: F811
+    engine, users = world[2], world[7]
+    form = make_form(world, two_steps=True)
+    case = make_case(world, form, files=[upload(world, "staff", "to-trinh-2.txt")["id"]])
+    staff = act(world, "staff")
+    assert (
+        staff.post(
+            f"{API}/cases/{case['id']}/submit", json={"expected_revision": 1}, headers={"Idempotency-Key": "s-164"}
+        ).status_code
+        == 202
+    )
+    drain(world)
+
+    # The owner adds a file after submitting: no edit mode needed, the status stays as it was.
+    extra = upload(world, "staff", "bo-sung.txt")
+    added = staff.post(f"{API}/cases/{case['id']}/files", json={"file_ids": [extra["id"]]})
+    assert added.status_code == 200, added.text
+    assert extra["id"] in added.json()["file_ids"]
+    detail, files = files_of(world, case["id"])
+    assert detail["status"] == case_status(world, case["id"]) != "draft"
+    assert files["bo-sung.txt"]["added_by"] == users["staff"] and files["bo-sung.txt"]["added_known"] is True
+
+    # The approver on the current step adds one too; the owner is told, and adding it again changes nothing.
+    note = upload(world, "manager", "y-kien.txt")
+    manager = act(world, "manager")
+    assert manager.post(f"{API}/cases/{case['id']}/files", json={"file_ids": [note["id"]]}).status_code == 200
+    again = manager.post(f"{API}/cases/{case['id']}/files", json={"file_ids": [note["id"]]})
+    assert again.status_code == 200 and again.json()["file_ids"].count(note["id"]) == 1
+    _, files = files_of(world, case["id"])
+    assert files["y-kien.txt"]["added_by"] == users["manager"]
+    with Session(engine) as db:
+        told = db.scalars(select(m.Notification).where(m.Notification.user_id == users["staff"])).all()
+        assert any("gắn thêm 1 tài liệu" in n.title for n in told)
+        assert db.scalar(select(m.Audit).where(m.Audit.action == "case.files_added", m.Audit.actor_id == users["manager"]))
+
+    # Someone outside the dossier cannot, and nobody can once it is settled.
+    stray = upload(world, "outsider", "la.txt")
+    assert act(world, "outsider").post(f"{API}/cases/{case['id']}/files", json={"file_ids": [stray["id"]]}).status_code == 404
+    with Session(engine) as db:
+        db.execute(update(m.Case).where(m.Case.id == case["id"]).values(status="approved"))
+        db.commit()
+    late = upload(world, "staff", "muon.txt")
+    closed = staff.post(f"{API}/cases/{case['id']}/files", json={"file_ids": [late["id"]]})
+    assert closed.status_code == 409 and closed.json()["code"] == "case_closed"
+
+
+def test_a_reader_who_is_not_on_the_dossier_cannot_add_files(world):  # noqa: F811
+    actors, current = world[5], world[6]
+    form = make_form(world)
+    case = make_case(world, form)
+    mine = upload(world, "manager", "khong-lien-quan.txt")
+    # The manager reads the department's dossiers but has no step on this one.
+    current[0] = actors["manager"]
+    seen = world[0].get(f"{API}/cases/{case['id']}")
+    response = world[0].post(f"{API}/cases/{case['id']}/files", json={"file_ids": [mine["id"]]})
+    assert seen.status_code == 200
+    assert response.status_code == 403 and response.json()["code"] == "case_attach_denied"
+
+
+def case_status(env, case_id):
+    return act(env, "staff").get(f"{API}/cases/{case_id}").json()["status"]

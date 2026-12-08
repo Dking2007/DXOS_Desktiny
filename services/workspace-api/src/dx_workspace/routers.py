@@ -1322,6 +1322,49 @@ def build_router(app):
         db.commit()
         return ticket
 
+    @router.post("/cases/{case_id}/files", tags=["cases"])
+    def add_case_files(
+        case_id: str, body: s.CaseFilesAdd, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)
+    ):
+        """Attach more files to a dossier at any open stage, not only while it is a draft.
+
+        The person who filed it and the people on its approval steps may add; nobody removes here, and a
+        file added after a submission is not part of that submission's snapshot. Each file keeps its own
+        time and person in `case_files`; the owner is told when someone else added one.
+        """
+        user = context(db, actor)
+        db.scalar(select(m.Case).where(m.Case.id == case_id).with_for_update())
+        value = get_case(db, user, case_id)
+        participating = db.scalar(
+            select(m.ApprovalTask.id).where(
+                m.ApprovalTask.case_id == value.id, m.ApprovalTask.assignee_id.in_(approval_assignees(db, user))
+            )
+        )
+        if value.owner_id != user.id and not participating:
+            raise AppError(403, "case_attach_denied", "Chỉ người lập và người xử lý hồ sơ được gắn thêm tài liệu.")
+        if value.archived_at or value.status in {"approved", "rejected", "cancelled", "withdrawn"}:
+            raise AppError(409, "case_closed", "Hồ sơ đã kết thúc, không gắn thêm tài liệu được.")
+        files = [get_file(db, user, file_id) for file_id in dict.fromkeys(body.file_ids)]
+        before = list(value.file_ids or [])
+        value.file_ids = list(dict.fromkeys([*before, *(file.id for file in files)]))
+        added, _ = track_case_files(db, value, before, user.id)
+        if added:
+            value.revision += 1
+            value.updated_at = m.utcnow()
+            names = {file.id: file.name for file in files}
+            audit(db, user, "case.files_added", value.id, {"files_added": [{"id": i, "name": names[i]} for i in added]})
+            emit(db, "case.file_added", value.id, {**case_event(value), "file_ids": added})
+            if value.owner_id != user.id:
+                notify(
+                    db,
+                    value.owner_id,
+                    f"case-files:{value.id}:{added[0]}",
+                    f"{user.display_name} gắn thêm {len(added)} tài liệu vào hồ sơ: {value.title}",
+                    value.id,
+                )
+        db.commit()
+        return case_data(db, db.get(m.Case, case_id))
+
     @router.patch("/cases/{case_id}", tags=["cases"])
     def patch_case(
         case_id: str,

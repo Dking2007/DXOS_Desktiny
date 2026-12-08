@@ -45,4 +45,14 @@ describe('caseEventLabel', () => {
     expect(caseEventLabel('case.submitted')).toBe('Đã trình duyệt')
     expect(caseEventLabel('case.cancelled')).toBe('Hồ sơ: hủy hồ sơ')
   })
+  it('names the files added or removed', () => {
+    const files = (...names: string[]) => names.map((name, i) => ({ id: `f${i}`, name }))
+    expect(caseEventLabel('case.files_added', { files_added: files('bao-gia.xlsx', 'to-trinh.docx') })).toBe(
+      'Gắn thêm tài liệu: bao-gia.xlsx, to-trinh.docx',
+    )
+    expect(
+      caseEventLabel('case.updated', { files_added: files('moi.pdf'), files_removed: files('cu.pdf'), payload_revision: 2 }),
+    ).toBe('Đã cập nhật bản nháp · thêm moi.pdf; bỏ cu.pdf')
+    expect(caseEventLabel('case.updated', { payload_revision: 2 })).toBe('Đã cập nhật bản nháp')
+  })
 })

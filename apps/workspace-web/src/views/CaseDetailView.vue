@@ -74,6 +74,7 @@ import type { AttachedFile } from '../components/attachments'
 import { toast } from '../ui/toast'
 import { isOfficeFile, previewKind } from '../ui/preview'
 import { attachedText } from '../ui/attachedText'
+import CaseAddFiles from '../components/CaseAddFiles.vue'
 import { initialsOf } from '../ui/people'
 import { caseEventLabel } from '../ui/audit'
 import FilePreview from '../components/FilePreview.vue'
@@ -333,6 +334,16 @@ const canWithdraw = computed(
     ),
 )
 const isOwner = computed(() => detail.data.value?.owner_id === session.user?.id)
+/** The owner and the people on its steps may add files while the dossier is open (the server checks too). */
+const canAddFiles = computed(() => {
+  const value = detail.data.value
+  if (!value || value.archived_at || ['approved', 'rejected', 'cancelled', 'withdrawn'].includes(value.status)) return false
+  return isOwner.value || !!myTask.value || value.approval_tasks.some((task) => task.assignee_id === session.user?.id)
+})
+async function filesAdded() {
+  await queryClient.invalidateQueries({ queryKey: ['case', id] })
+  await queryClient.invalidateQueries({ queryKey: ['cases'] })
+}
 const canDelete = computed(
   () => isOwner.value && detail.data.value?.status === 'draft' && !detail.data.value?.submission_no,
 )
@@ -1044,7 +1055,13 @@ function moveTab(step: number) {
           <section v-if="!editing" class="card">
             <header class="card-header">
               <h2>Tài liệu đính kèm</h2>
-              <Paperclip :size="18" class="muted" />
+              <CaseAddFiles
+                v-if="canAddFiles"
+                :case-id="id"
+                :exclude="detail.data.value.file_ids ?? []"
+                @added="filesAdded"
+              />
+              <Paperclip v-else :size="18" class="muted" />
             </header>
             <div
               v-for="file in detail.data.value.files || []"

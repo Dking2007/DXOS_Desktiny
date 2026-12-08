@@ -523,6 +523,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspace/v1/cases/{case_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Case Files
+         * @description Attach more files to a dossier at any open stage, not only while it is a draft.
+         *
+         *     The person who filed it and the people on its approval steps may add; nobody removes here, and a
+         *     file added after a submission is not part of that submission's snapshot. Each file keeps its own
+         *     time and person in `case_files`; the owner is told when someone else added one.
+         */
+        post: operations["add_case_files_workspace_v1_cases__case_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspace/v1/cases/{case_id}/eligible-recipients": {
         parameters: {
             query?: never;
@@ -3711,6 +3735,14 @@ export interface components {
             /** Due At */
             due_at?: string | null;
         };
+        /**
+         * CaseFilesAdd
+         * @description Files added to a dossier already submitted: added only, never taken off, so what was decided on stays.
+         */
+        CaseFilesAdd: {
+            /** File Ids */
+            file_ids: string[];
+        };
         /** CasePatch */
         CasePatch: {
             /** Expected Revision */
@@ -6156,6 +6188,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_case_files_workspace_v1_cases__case_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseFilesAdd"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

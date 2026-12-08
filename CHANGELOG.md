@@ -34,13 +34,17 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-**MINOR**: migration `workspace_0029` thêm bảng `case_files`; API chi tiết hồ sơ trả thêm trường, không bỏ trường nào.
+**MINOR**: migration `workspace_0029` thêm bảng `case_files`; thao tác API mới `POST /cases/{id}/files`; API chi tiết hồ sơ trả
+thêm trường, không bỏ trường nào.
 
 ### Added
 - Hồ sơ ghi **thời gian và người thêm** từng tài liệu đính kèm ([#164](https://github.com/Dking2007/DXOS_Desktiny/issues/164)):
   thẻ *Tài liệu* hiện "Thêm bởi … · ngày giờ" dưới tên tệp; tệp do plugin hay quy trình tự động gắn thì ghi tên plugin hay
   "Quy trình tự động". Nhật ký `case.updated` ghi tên tệp được thêm, được gỡ. Tệp gắn trước bản này hiện "Gắn trước khi có
   ghi nhận giờ thêm"; lần sửa danh sách tệp sau đó ghi chúng với giờ lập hồ sơ, chỉ tệp mới mang giờ thật.
+- **Gắn thêm tài liệu** vào hồ sơ đã trình, ngay ở thẻ *Tài liệu* (nút *Tải tệp lên* / *Chọn từ kho*), không cần chờ bị trả
+  lại: người lập và người xử lý các bước được gắn thêm khi hồ sơ chưa kết thúc; chỉ thêm, không gỡ, nên bản đã trình giữ
+  nguyên. Người lập được báo khi người khác gắn thêm; lịch sử hồ sơ ghi tên tệp. API mới `POST /cases/{id}/files`.
 
 ## [1.0.2] - 2026-12-08
 

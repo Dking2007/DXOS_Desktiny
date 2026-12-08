@@ -221,6 +221,12 @@ class CaseCreate(Input):
         return value
 
 
+class CaseFilesAdd(Input):
+    """Files added to a dossier already submitted: added only, never taken off, so what was decided on stays."""
+
+    file_ids: list[str] = Field(min_length=1, max_length=30)
+
+
 class CasePatch(Revision):
     title: str | None = Field(default=None, min_length=1, max_length=250)
     payload: dict[str, Any] | None = None

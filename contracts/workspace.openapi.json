@@ -2228,6 +2228,57 @@
         }
       }
     },
+    "/workspace/v1/cases/{case_id}/files": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Add Case Files",
+        "description": "Attach more files to a dossier at any open stage, not only while it is a draft.\n\nThe person who filed it and the people on its approval steps may add; nobody removes here, and a\nfile added after a submission is not part of that submission's snapshot. Each file keeps its own\ntime and person in `case_files`; the owner is told when someone else added one.",
+        "operationId": "add_case_files_workspace_v1_cases__case_id__files_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseFilesAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspace/v1/cases/{case_id}/eligible-recipients": {
       "get": {
         "tags": [
@@ -11577,6 +11628,26 @@
           "payload"
         ],
         "title": "CaseCreate"
+      },
+      "CaseFilesAdd": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "File Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_ids"
+        ],
+        "title": "CaseFilesAdd",
+        "description": "Files added to a dossier already submitted: added only, never taken off, so what was decided on stays."
       },
       "CasePatch": {
         "properties": {

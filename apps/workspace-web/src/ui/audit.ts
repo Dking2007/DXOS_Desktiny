@@ -56,6 +56,7 @@ const VERBS: Record<string, string> = {
   version_created: 'tạo phiên bản',
   imported_template: 'tạo từ mẫu',
   attachment_download: 'tải tệp đính kèm',
+  files_added: 'gắn thêm tài liệu',
   file_download: 'tải tệp đính kèm',
   source_download: 'tải tài liệu gốc',
   uploaded: 'tải lên',
@@ -127,6 +128,7 @@ export function auditLink(action: string, resourceId: string): string | null {
 const CASE_EVENTS: Record<string, string> = {
   'case.created': 'Đã tạo hồ sơ',
   'case.updated': 'Đã cập nhật bản nháp',
+  'case.files_added': 'Gắn thêm tài liệu',
   'case.submitted': 'Đã trình duyệt',
   'case.withdrawn': 'Người tạo đã thu hồi hồ sơ',
   'case.approved': 'Hồ sơ được phê duyệt',
@@ -146,5 +148,20 @@ export function caseEventLabel(action: string, detail?: unknown): string {
     const decision = (detail as { decision?: unknown } | null)?.decision
     return typeof decision === 'string' && DECISIONS[decision] ? `Quyết định: ${DECISIONS[decision]}` : 'Quyết định'
   }
-  return CASE_EVENTS[action] ?? auditLabel(action)
+  const label = CASE_EVENTS[action] ?? auditLabel(action)
+  const added = fileNames(detail, 'files_added')
+  const removed = fileNames(detail, 'files_removed')
+  if (action === 'case.files_added') return added ? `${label}: ${added}` : label
+  const parts = [added && `thêm ${added}`, removed && `bỏ ${removed}`].filter(Boolean)
+  return parts.length ? `${label} · ${parts.join('; ')}` : label
+}
+
+/** Names of the files an entry added or removed, as the backend logs them: `[{ id, name }]`. */
+function fileNames(detail: unknown, key: 'files_added' | 'files_removed'): string {
+  const list = (detail as Record<string, unknown> | null | undefined)?.[key]
+  if (!Array.isArray(list)) return ''
+  return list
+    .map((item) => (item && typeof item === 'object' ? (item as { name?: unknown }).name : null))
+    .filter((name): name is string => typeof name === 'string' && name.length > 0)
+    .join(', ')
 }
