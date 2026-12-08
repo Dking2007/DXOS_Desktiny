@@ -394,7 +394,7 @@ def build_router(app):
         """Pick at most one approved plugin tool for the question, ask it as the asker, return its data."""
         from .plugins import assistant_tools, call_tool
 
-        tools = {f"{plugin.plugin_id}/{tool['name']}": (plugin, tool) for plugin, tool in assistant_tools(db, settings)}
+        tools = {f"{plugin.plugin_id}/{tool['name']}": (plugin, tool) for plugin, tool in assistant_tools(db, settings, user)}
         if not tools or not questions:
             return None
         catalog = "\n".join(
