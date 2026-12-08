@@ -5,6 +5,7 @@ from dx_core.models import Base
 from dx_platform.auth import AuthBase
 from dx_platform.config import Settings
 from dx_platform.database import make_engine
+from dx_platform.migrations import run_migrations
 
 metadata = [Base.metadata, AuthBase.metadata]
 
@@ -15,6 +16,4 @@ if context.is_offline_mode():
 else:
     engine = make_engine(Settings().database_url)
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=metadata, compare_type=True)
-        with context.begin_transaction():
-            context.run_migrations()
+        run_migrations(connection, target_metadata=metadata, compare_type=True)

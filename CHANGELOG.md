@@ -34,6 +34,13 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Fixed
+- **Lùi bản không còn dừng ở bước migrate** (#168). Bản mới hơn đã nâng CSDL rồi lùi về bản cũ thì `core-migrate`,
+  `workspace-migrate` (và `desktiny-migrate` của bản cài từ tệp phát hành) gặp revision mã không biết và dừng lỗi
+  *Can't locate revision*, kéo theo các dịch vụ chờ migrate. Nay lệnh `upgrade` ghi "CSDL đang ở revision …, mới hơn bản
+  mã này" rồi kết thúc thành công, không đổi gì; các lệnh alembic khác (downgrade, stamp…) vẫn báo lỗi như cũ. Đúng như
+  `docs/operations.md` hứa: migration chỉ thêm nên bản cũ chạy được trên CSDL đã nâng.
+
 ## [1.0.2] - 2026-12-08
 
 **PATCH**: giao diện Hồ sơ và Kho tài liệu, sửa lỗi *Trao đổi*; không đổi API, không có migration. Nâng từ 1.0.1: thay mã rồi
