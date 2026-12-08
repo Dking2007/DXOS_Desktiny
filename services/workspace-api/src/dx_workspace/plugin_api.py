@@ -50,7 +50,7 @@ from .plugins import (
 )
 from .policies import case_filter, get_case
 from .processes import lock_run, step_limits
-from .services import audit, case_event, emit, enqueue, idem_begin, notify, page
+from .services import audit, case_event, emit, enqueue, idem_begin, notify, page, track_case_files
 from .tasks import TaskCreate, TaskSource, TaskTransition, add_comment, apply_transition, create_task
 from .tasks import visible as task_visible
 
@@ -490,7 +490,9 @@ def plugin_api(app) -> APIRouter:
                                 grants_revision=grants.get("revision", 1))  # fmt: skip
             db.add(value)
             db.flush()
+            before = list(case.file_ids or [])
             case.file_ids = list(dict.fromkeys([*(case.file_ids or []), value.id]))
+            track_case_files(db, case, before, f"plugin:{who.plugin.plugin_id}")
             case.revision += 1
             case.updated_at = m.utcnow()
             emit(db, "case.file_added", case.id, {**case_event(case), "file_ids": [value.id]})

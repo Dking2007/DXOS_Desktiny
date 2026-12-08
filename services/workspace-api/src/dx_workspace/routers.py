@@ -48,6 +48,7 @@ from .services import (
     notify,
     page,
     serial,
+    track_case_files,
 )
 from .text import matches
 
@@ -1170,11 +1171,42 @@ def build_router(app):
         )
         db.add(value)
         db.flush()
+        track_case_files(db, value, [], user.id)
         audit(db, user, "case.created", value.id)
         response = case_data(db, value)
         idem.response = response
         db.commit()
         return response
+
+    def case_file_times(db: Session, value: m.Case) -> tuple[dict, dict]:
+        """When and by whom each attached file was added. Files attached before this was recorded show the
+        dossier's creation time and owner, with `added_known` false so the page can say so."""
+        rows = db.scalars(select(m.CaseFile).where(m.CaseFile.case_id == value.id)).all()
+        people = {row.added_by for row in rows if not row.added_by.startswith(("plugin:", "flow:"))} | {value.owner_id}
+        names = {u.id: u.display_name for u in db.scalars(select(m.User).where(m.User.id.in_(people)))}
+        plugins = {row.added_by.removeprefix("plugin:") for row in rows if row.added_by.startswith("plugin:")}
+        plugin_names = (
+            {p.plugin_id: p.name for p in db.scalars(select(m.Plugin).where(m.Plugin.plugin_id.in_(plugins)))}
+            if plugins
+            else {}
+        )
+
+        def who(by: str) -> str:
+            if by.startswith("flow:"):
+                return "Quy trình tự động"
+            if by.startswith("plugin:"):
+                plugin_id = by.removeprefix("plugin:")
+                return f"Plugin {plugin_names.get(plugin_id, plugin_id)}"
+            return names.get(by, "")
+
+        times = {
+            row.file_id: {"added_at": row.added_at, "added_by": row.added_by, "added_by_name": who(row.added_by),
+                          "added_known": True}  # fmt: skip
+            for row in rows
+        }
+        fallback = {"added_at": value.created_at, "added_by": value.owner_id,
+                    "added_by_name": names.get(value.owner_id, ""), "added_known": False}  # fmt: skip
+        return times, fallback
 
     @router.get("/cases/{case_id}", tags=["cases"])
     def case_detail(case_id: str, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)):
@@ -1184,6 +1216,7 @@ def build_router(app):
         form = db.get(m.Form, value.form_id)
         record = app.state.core_service.get(f"/records/{value.payload_record_id}")
         allowed_fields, hide_files = processes.step_limits(db, user, value)
+        attached, attached_default = case_file_times(db, value)
         result.update(
             files=[
                 {
@@ -1192,6 +1225,7 @@ def build_router(app):
                     "mime": file.mime,
                     "size": file.size,
                     "core_file_id": file.core_file_id,
+                    **attached.get(file.id, attached_default),
                 }
                 for file in (db.get(m.DriveFile, file_id) for file_id in value.file_ids)
                 if file
@@ -1314,15 +1348,17 @@ def build_router(app):
             )
             changes["payload_revision"] = record["revision"]
         changes["updated_at"] = m.utcnow()
-        added = [file_id for file_id in body.file_ids or [] if file_id not in (value.file_ids or [])]
+        before = list(value.file_ids or [])
         cas(db, m.Case, case_id, body.expected_revision, changes)
-        audit(
-            db,
-            user,
-            "case.updated",
-            case_id,
-            {"payload_revision": changes.get("payload_revision", value.payload_revision)},
-        )
+        added, removed = track_case_files(db, db.get(m.Case, case_id), before, user.id)
+        detail = {"payload_revision": changes.get("payload_revision", value.payload_revision)}
+        if added or removed:
+            names = {f.id: f.name for f in db.scalars(select(m.DriveFile).where(m.DriveFile.id.in_(added + removed)))}
+            detail.update(
+                files_added=[{"id": i, "name": names.get(i)} for i in added],
+                files_removed=[{"id": i, "name": names.get(i)} for i in removed],
+            )
+        audit(db, user, "case.updated", case_id, detail)
         if added:
             emit(db, "case.file_added", case_id, {**case_event(db.get(m.Case, case_id)), "file_ids": added})
         db.commit()
@@ -1684,8 +1720,9 @@ def build_router(app):
             item = get_file(db, user, file_id)
             files.append({"id": item.id, "name": item.name})
         if files and case:
-            added = [f["id"] for f in files if f["id"] not in case.file_ids]
+            before = list(case.file_ids)
             case.file_ids = list(dict.fromkeys([*case.file_ids, *body.file_ids]))
+            added, _ = track_case_files(db, case, before, user.id)
             if added:
                 emit(db, "case.file_added", case.id, {**case_event(case), "file_ids": added})
         if corrections:

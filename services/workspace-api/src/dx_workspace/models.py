@@ -209,6 +209,21 @@ class Case(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class CaseFile(Base):
+    """When a file was attached to a dossier and by whom. `Case.file_ids` keeps the order and stays the list
+    every reader uses; this table only adds the time and the person. A dossier attached before this table
+    existed has no row: readers fall back to the dossier's creation time and owner."""
+
+    __tablename__ = "case_files"
+    __table_args__ = (UniqueConstraint("case_id", "file_id"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), index=True)
+    file_id: Mapped[str] = mapped_column(String(36))
+    # A user id, or `plugin:<id>` / `flow:<run id>` when no person attached it.
+    added_by: Mapped[str] = mapped_column(String(200))
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Counter(Base):
     __tablename__ = "counters"
     key: Mapped[str] = mapped_column(String(50), primary_key=True)

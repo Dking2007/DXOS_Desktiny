@@ -26,7 +26,7 @@ from . import models as m
 from . import schemas as s
 from .flow_values import check_url, render
 from .policies import permissions
-from .services import audit, enqueue, next_number, notify
+from .services import audit, enqueue, next_number, notify, track_case_files
 
 MAX_RESPONSE_BYTES = 20_000
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -181,7 +181,9 @@ def create_document(execution, data: dict) -> dict:
     file = store_file(execution, owner, name, ai_docx.MIME, ai_docx.build(draft), data.get("folder_id"))
     case = execution.db.get(m.Case, execution.data["case_id"]) if execution.data.get("case_id") else None
     if case and data.get("attach", True):
+        before = list(case.file_ids)
         case.file_ids = list(dict.fromkeys([*case.file_ids, file.id]))
+        track_case_files(execution.db, case, before, f"flow:{execution.run.id}")
     audit(execution.db, owner, "file.uploaded", file.id, {"run_id": execution.run.id})
     return {"file_id": file.id, "name": file.name}
 

@@ -115,6 +115,32 @@ def case_event(case) -> dict:
     }
 
 
+def track_case_files(db: Session, case, before: list, by: str) -> tuple[list[str], list[str]]:
+    """Match the `case_files` rows to `case.file_ids` after the list changed from `before`: a new file gets
+    the current time and `by`, a removed file loses its row, a file kept keeps its first time.
+
+    A dossier attached before this table existed has no row; its earlier files are recorded first with the
+    dossier's creation time and owner, the same fallback readers show, so they are not dated today.
+    Returns (added, removed)."""
+    from .models import CaseFile
+
+    rows = {row.file_id: row for row in db.scalars(select(CaseFile).where(CaseFile.case_id == case.id))}
+    if not rows:
+        for file_id in dict.fromkeys(before or []):
+            rows[file_id] = CaseFile(case_id=case.id, file_id=file_id, added_by=case.owner_id, added_at=case.created_at)
+            db.add(rows[file_id])
+        db.flush()
+    wanted = list(dict.fromkeys(case.file_ids or []))
+    added = [file_id for file_id in wanted if file_id not in rows]
+    removed = [file_id for file_id in rows if file_id not in wanted]
+    for file_id in added:
+        db.add(CaseFile(case_id=case.id, file_id=file_id, added_by=by))
+    for file_id in removed:
+        db.delete(rows[file_id])
+    db.flush()
+    return added, removed
+
+
 def next_number(db: Session, key="case") -> int:
     counter = db.scalar(select(Counter).where(Counter.key == key).with_for_update())
     if not counter:
