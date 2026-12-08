@@ -2,9 +2,9 @@
 <!-- SPDX-FileCopyrightText: 2026 Desktiny contributors -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ArrowRight, CirclePause, FileCheck2, Paperclip, Plug, Plus, Trash2, Workflow, Zap } from 'lucide-vue-next'
+import { ArrowRight, CirclePause, FileCheck2, Paperclip, Plug, Plus, Search, Trash2, Workflow, Zap } from 'lucide-vue-next'
 import { api } from '../api'
 import { ApiError, errorText, formatDate } from '@dx/web-shared/api.ts'
 import { confirmDiscard } from '../ui/unsaved'
@@ -17,6 +17,8 @@ import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
 import { KINDS, TEMPLATES } from '../flow/nodes'
 import { usePackTemplates } from '../flow/templates'
 import ProcessFormDialog from '../flow/ProcessFormDialog.vue'
+import { filterRules } from '../flow/processSearch'
+import type { KindFilter } from '../flow/processSearch'
 import '../flow/flow.css'
 import type { ApiGraph, FlowKind } from '../flow/nodes'
 interface Rule {
@@ -45,6 +47,7 @@ interface Connection {
   timeout_seconds: number
 }
 const router = useRouter()
+const route = useRoute()
 const queryClient = useQueryClient()
 const catalog = useQuery({
   queryKey: ['automations', 'catalog'],
@@ -78,6 +81,23 @@ function openProcess(query: Record<string, string>) {
 const triggerLabel = computed(() =>
   Object.fromEntries((catalog.data.value?.triggers ?? []).map((t) => [t.key, t.label])),
 )
+// The search lives in the address (?q=, ?kind=) so going back to the list or sharing the link keeps it.
+const typed = ref(typeof route.query.q === 'string' ? route.query.q : '')
+const kind = ref<KindFilter>(route.query.kind === 'process' || route.query.kind === 'automation' ? route.query.kind : 'all')
+const KIND_FILTERS: { value: KindFilter; label: string }[] = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'process', label: 'Quy trình hồ sơ' },
+  { value: 'automation', label: 'Luồng tự động' },
+]
+watch([typed, kind], ([q, k]) => {
+  const query = { ...route.query, q: q.trim() || undefined, kind: k === 'all' ? undefined : k }
+  void router.replace({ query })
+})
+const visible = computed(() => filterRules(shown.value, typed.value, kind.value, triggerLabel.value))
+function clearSearch() {
+  typed.value = ''
+  kind.value = 'all'
+}
 const error = ref<unknown>(null)
 const busy = ref(false)
 const showTemplates = ref(false)
@@ -209,8 +229,41 @@ async function saveConnection() {
       </button></StatePanel
     >
   </section>
+  <div v-if="shown.length" class="flow-search" role="search">
+    <label class="search-box"
+      ><Search :size="17" aria-hidden="true" /><input
+        v-model="typed"
+        type="search"
+        placeholder="Tìm theo tên, biểu mẫu, sự kiện hoặc tên bước…"
+        aria-label="Tìm quy trình nghiệp vụ"
+    /></label>
+    <div class="segmented" role="radiogroup" aria-label="Loại luồng">
+      <button
+        v-for="item in KIND_FILTERS"
+        :key="item.value"
+        type="button"
+        role="radio"
+        :aria-checked="kind === item.value"
+        :class="{ active: kind === item.value }"
+        @click="kind = item.value"
+      >
+        {{ item.label }}
+      </button>
+    </div>
+    <small class="muted" aria-live="polite"
+      >{{ visible.length === shown.length ? `${shown.length} luồng` : `${visible.length}/${shown.length} luồng` }}</small
+    >
+  </div>
+  <section v-if="shown.length && !visible.length" class="card">
+    <StatePanel
+      :empty="true"
+      title="Không tìm thấy luồng nào"
+      :description="typed.trim() ? `Không có luồng nào khớp “${typed.trim()}”. Thử từ khác hoặc tên một bước trong luồng.` : 'Không có luồng nào thuộc loại này.'"
+      ><button class="button secondary small" @click="clearSearch">Xóa tìm kiếm</button></StatePanel
+    >
+  </section>
   <div class="flow-cards">
-    <article v-for="rule in shown" :key="rule.id" class="card flow-card">
+    <article v-for="rule in visible" :key="rule.id" class="card flow-card">
       <RouterLink :to="`/processes/${rule.id}`" class="flow-card-sketch" :aria-label="`Mở ${rule.name}`">
         <svg viewBox="0 0 200 70" aria-hidden="true">
           <path

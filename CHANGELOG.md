@@ -34,6 +34,12 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- **Tìm quy trình nghiệp vụ** ([#173](https://github.com/Dking2007/DXOS_Desktiny/issues/173)): trang *Quy trình nghiệp vụ*
+  có ô tìm không phân biệt dấu, khớp tên, mô tả, biểu mẫu, sự kiện kích hoạt và tên từng bước (gõ "giám đốc duyệt" ra mọi
+  quy trình có bước đó), cùng bộ lọc Tất cả / Quy trình hồ sơ / Luồng tự động và số luồng khớp. Từ khóa giữ trên địa chỉ
+  (`?q=`, `?kind=`).
+
 ## [1.1.0] - 2026-12-08
 
 **MINOR**: thao tác API mới `PUT /plugins/{id}/access`; không có migration. Nâng từ 1.0.x: thay mã rồi `up --build -d`.
