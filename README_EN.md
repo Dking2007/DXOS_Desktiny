@@ -436,7 +436,7 @@ Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` an
 | Services | FastAPI · Starlette · Uvicorn | 0.165.0 · 1.10.0 · 0.37.0 | MIT · BSD-3-Clause · BSD-3-Clause | `core-api`, `workspace-api` | pip library |
 | Workflow | dx-flowkit (this project) | 0.2.0 | Apache-2.0 | Validates and runs process graphs | package in this repo |
 | Workflow | jsonschema | 4.25.1 | MIT | Form data validation | pip library |
-| Interface | Vue · Vue Router · Pinia | 3.5.46 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | npm library |
+| Interface | Vue · Vue Router · Pinia | 3.5.47 · 4.5.1 · 2.3.1 | MIT | Workspace web, Core admin | npm library |
 | Interface | TanStack Vue Query · Vue Flow | 5.66.11 · 1.48.2 | MIT | Cached API calls; process canvas | npm library |
 | Interface | pdfjs-dist · lucide-vue-next | 4.10.38 · 0.468.0 | Apache-2.0 · ISC | PDF viewer; icons | npm library |
 | Interface | Be Vietnam Pro · Source Sans 3 | 5.1.1 | OFL-1.1 | Self-hosted fonts | npm library |
