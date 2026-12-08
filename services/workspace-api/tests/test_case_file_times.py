@@ -114,6 +114,10 @@ def test_files_can_be_added_while_the_dossier_is_with_the_approvers(world):  # n
     detail, files = files_of(world, case["id"])
     assert detail["status"] == case_status(world, case["id"]) != "draft"
     assert files["bo-sung.txt"]["added_by"] == users["staff"] and files["bo-sung.txt"]["added_known"] is True
+    # It says where the dossier stood: waiting on the first step, after the first submission.
+    assert files["bo-sung.txt"]["added_status"] == "processing"
+    assert files["bo-sung.txt"]["added_round"] == 1
+    assert files["bo-sung.txt"]["added_step"]
 
     # The approver on the current step adds one too; the owner is told, and adding it again changes nothing.
     note = upload(world, "manager", "y-kien.txt")
@@ -123,6 +127,8 @@ def test_files_can_be_added_while_the_dossier_is_with_the_approvers(world):  # n
     assert again.status_code == 200 and again.json()["file_ids"].count(note["id"]) == 1
     _, files = files_of(world, case["id"])
     assert files["y-kien.txt"]["added_by"] == users["manager"]
+    assert files["y-kien.txt"]["added_step"] == files["bo-sung.txt"]["added_step"]  # the manager's own step
+    assert files["to-trinh-2.txt"]["added_status"] == "draft" and files["to-trinh-2.txt"]["added_round"] == 0
     with Session(engine) as db:
         told = db.scalars(select(m.Notification).where(m.Notification.user_id == users["staff"])).all()
         assert any("gắn thêm 1 tài liệu" in n.title for n in told)

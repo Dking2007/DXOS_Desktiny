@@ -1201,11 +1201,13 @@ def build_router(app):
 
         times = {
             row.file_id: {"added_at": row.added_at, "added_by": row.added_by, "added_by_name": who(row.added_by),
-                          "added_known": True}  # fmt: skip
+                          "added_known": True, "added_status": row.case_status, "added_step": row.step_label,
+                          "added_round": row.submission_no}  # fmt: skip
             for row in rows
         }
         fallback = {"added_at": value.created_at, "added_by": value.owner_id,
-                    "added_by_name": names.get(value.owner_id, ""), "added_known": False}  # fmt: skip
+                    "added_by_name": names.get(value.owner_id, ""), "added_known": False, "added_status": None,
+                    "added_step": None, "added_round": None}  # fmt: skip
         return times, fallback
 
     @router.get("/cases/{case_id}", tags=["cases"])
@@ -1347,7 +1349,14 @@ def build_router(app):
         files = [get_file(db, user, file_id) for file_id in dict.fromkeys(body.file_ids)]
         before = list(value.file_ids or [])
         value.file_ids = list(dict.fromkeys([*before, *(file.id for file in files)]))
-        added, _ = track_case_files(db, value, before, user.id)
+        own_step = db.scalar(
+            select(m.ApprovalTask.label).where(
+                m.ApprovalTask.case_id == value.id,
+                m.ApprovalTask.state == "pending",
+                m.ApprovalTask.assignee_id.in_(approval_assignees(db, user)),
+            )
+        )
+        added, _ = track_case_files(db, value, before, user.id, step=own_step)
         if added:
             value.revision += 1
             value.updated_at = m.utcnow()
@@ -1765,7 +1774,7 @@ def build_router(app):
         if files and case:
             before = list(case.file_ids)
             case.file_ids = list(dict.fromkeys([*case.file_ids, *body.file_ids]))
-            added, _ = track_case_files(db, case, before, user.id)
+            added, _ = track_case_files(db, case, before, user.id, step=task.label)
             if added:
                 emit(db, "case.file_added", case.id, {**case_event(case), "file_ids": added})
         if corrections:

@@ -73,7 +73,7 @@ import CaseFilesField from '../components/CaseFilesField.vue'
 import type { AttachedFile } from '../components/attachments'
 import { toast } from '../ui/toast'
 import { isOfficeFile, previewKind } from '../ui/preview'
-import { attachedText } from '../ui/attachedText'
+import { attachedText, attachedWhere } from '../ui/attachedText'
 import CaseAddFiles from '../components/CaseAddFiles.vue'
 import { initialsOf } from '../ui/people'
 import { caseEventLabel } from '../ui/audit'
@@ -1071,7 +1071,10 @@ function moveTab(step: number) {
               <span class="file-icon"><FileText :size="19" /></span>
               <div class="grow">
                 <strong class="ellipsis" :title="file.name">{{ file.name }}</strong
-                ><small>{{ attachedText(file, (at) => formatDate(at, true)) }} · bản mới nhất được chốt lại khi trình</small>
+                ><small title="Mở ra là bản mới nhất trong kho; bản được chốt lại khi trình">{{
+                  attachedText(file, (at) => formatDate(at, true))
+                }}</small
+                ><small v-if="attachedWhere(file)" class="muted">{{ attachedWhere(file) }}</small>
               </div>
               <RouterLink
                 v-if="canEdit && isOfficeFile(file.name)"

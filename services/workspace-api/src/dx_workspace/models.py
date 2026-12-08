@@ -222,6 +222,11 @@ class CaseFile(Base):
     # A user id, or `plugin:<id>` / `flow:<run id>` when no person attached it.
     added_by: Mapped[str] = mapped_column(String(200))
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Where the dossier stood when the file came: its status (draft, processing, needs_revision…), the step
+    # being worked on and how many times it had been submitted. Empty for files recorded after the fact.
+    case_status: Mapped[str | None] = mapped_column(String(40))
+    step_label: Mapped[str | None] = mapped_column(String(200))
+    submission_no: Mapped[int | None] = mapped_column(Integer)
 
 
 class Counter(Base):

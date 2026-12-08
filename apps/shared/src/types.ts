@@ -208,6 +208,10 @@ export interface CaseAttachment extends DriveFile {
   added_by?: string
   added_by_name?: string
   added_known?: boolean
+  /** Where the dossier stood when the file came: its status, the step, how many times it had been submitted. */
+  added_status?: string | null
+  added_step?: string | null
+  added_round?: number | null
 }
 export interface Notification {
   id: string

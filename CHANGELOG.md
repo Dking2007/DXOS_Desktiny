@@ -39,7 +39,8 @@ thêm trường, không bỏ trường nào.
 
 ### Added
 - Hồ sơ ghi **thời gian và người thêm** từng tài liệu đính kèm ([#164](https://github.com/Dking2007/DXOS_Desktiny/issues/164)):
-  thẻ *Tài liệu* hiện "Thêm bởi … · ngày giờ" dưới tên tệp; tệp do plugin hay quy trình tự động gắn thì ghi tên plugin hay
+  thẻ *Tài liệu* hiện "Thêm bởi … · ngày giờ" dưới tên tệp, dòng dưới ghi hồ sơ lúc đó ở **bước nào** và **tình trạng gì**
+  ("Bước Trưởng phòng duyệt · hồ sơ đang chờ duyệt (sau lần trình 1)", "hồ sơ bị trả lại, đang bổ sung"); tệp do plugin hay quy trình tự động gắn thì ghi tên plugin hay
   "Quy trình tự động". Nhật ký `case.updated` ghi tên tệp được thêm, được gỡ. Tệp gắn trước bản này hiện "Gắn trước khi có
   ghi nhận giờ thêm"; lần sửa danh sách tệp sau đó ghi chúng với giờ lập hồ sơ, chỉ tệp mới mang giờ thật.
 - **Gắn thêm tài liệu** vào hồ sơ đã trình, ngay ở thẻ *Tài liệu* (nút *Tải tệp lên* / *Chọn từ kho*), không cần chờ bị trả

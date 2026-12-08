@@ -115,13 +115,32 @@ def case_event(case) -> dict:
     }
 
 
-def track_case_files(db: Session, case, before: list, by: str) -> tuple[list[str], list[str]]:
+def case_step(db: Session, case) -> str | None:
+    """The step a dossier is at, in words: drafting, completing after a return, or the steps waiting now."""
+    from .models import ApprovalTask
+
+    if case.status == "draft":
+        return "Soạn hồ sơ"
+    if case.status == "needs_revision":
+        return "Bổ sung sau khi bị trả lại"
+    labels = db.scalars(
+        select(ApprovalTask.label)
+        .where(ApprovalTask.case_id == case.id, ApprovalTask.state == "pending")
+        .order_by(ApprovalTask.step_index)
+    ).all()
+    return " · ".join(dict.fromkeys(labels)) or None
+
+
+def track_case_files(
+    db: Session, case, before: list, by: str, step: str | None = None
+) -> tuple[list[str], list[str]]:
     """Match the `case_files` rows to `case.file_ids` after the list changed from `before`: a new file gets
     the current time and `by`, a removed file loses its row, a file kept keeps its first time.
 
     A dossier attached before this table existed has no row; its earlier files are recorded first with the
     dossier's creation time and owner, the same fallback readers show, so they are not dated today.
-    Returns (added, removed)."""
+    `step` names the step the file came with (an approver's own step); otherwise it is worked out from the
+    dossier. Returns (added, removed)."""
     from .models import CaseFile
 
     rows = {row.file_id: row for row in db.scalars(select(CaseFile).where(CaseFile.case_id == case.id))}
@@ -133,8 +152,18 @@ def track_case_files(db: Session, case, before: list, by: str) -> tuple[list[str
     wanted = list(dict.fromkeys(case.file_ids or []))
     added = [file_id for file_id in wanted if file_id not in rows]
     removed = [file_id for file_id in rows if file_id not in wanted]
+    where = step or case_step(db, case) if added else None
     for file_id in added:
-        db.add(CaseFile(case_id=case.id, file_id=file_id, added_by=by))
+        db.add(
+            CaseFile(
+                case_id=case.id,
+                file_id=file_id,
+                added_by=by,
+                case_status=case.status,
+                step_label=where,
+                submission_no=case.submission_no,
+            )
+        )
     for file_id in removed:
         db.delete(rows[file_id])
     db.flush()
