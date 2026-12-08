@@ -41,6 +41,13 @@ const emit = defineEmits<{
 
 const description = ref('')
 const source = ref<'existing' | 'new'>(props.forms.length ? 'existing' : 'new')
+// The form list often arrives after the panel opens: default to an existing form once there is one.
+watch(
+  () => props.forms.length,
+  (count, before) => {
+    if (count && !before && !chosenForm.value) source.value = 'existing'
+  },
+)
 const chosenForm = ref('')
 const steps = computed(
   () => props.graph.nodes.filter((node) => node.type !== 'trigger').length,
