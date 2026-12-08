@@ -43,6 +43,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   để người dùng sửa và tạo trước; canvas đã có bước thì mô tả là lời dặn sửa ("thêm bước hành chính sau kế toán").
   Máy chủ chỉ giữ 10 loại bước, người, đơn vị, trường và nhánh có thật, bỏ phần còn lại và liệt kê ở *Cần bạn xác
   nhận*; kết quả chỉ nạp lên canvas, chưa lưu, Ctrl+Z để quay lại, phát hành vẫn qua chạy thử như mọi quy trình.
+- **Tìm quy trình nghiệp vụ** ([#173](https://github.com/Dking2007/DXOS_Desktiny/issues/173)): trang *Quy trình nghiệp vụ*
+  có ô tìm không phân biệt dấu, khớp tên, mô tả, biểu mẫu, sự kiện kích hoạt và tên từng bước (gõ "giám đốc duyệt" ra mọi
+  quy trình có bước đó), cùng bộ lọc Tất cả / Quy trình hồ sơ / Luồng tự động và số luồng khớp. Từ khóa giữ trên địa chỉ
+  (`?q=`, `?kind=`).
 
 ### Changed
 - **Chạy thử Quy trình nghiệp vụ không cần gõ JSON** ([#171](https://github.com/Dking2007/DXOS_Desktiny/issues/171)):
