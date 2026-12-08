@@ -94,8 +94,17 @@ def test_migrations_build_the_schema_the_models_describe(service, package):
         with engine.connect() as connection:
             context = MigrationContext.configure(connection, opts={"compare_type": True})
             differences = compare_metadata(context, [models.Base.metadata, AuthBase.metadata])
-        engine.dispose()
         assert differences == [], differences
+        # Rolled back to this code after a newer release upgraded the database: the migrate job must not stop (#168).
+        with engine.begin() as connection:
+            connection.execute(text("UPDATE alembic_version SET version_num = 'ban_moi_hon_9999'"))
+        again = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=root / "services" / service,
+                               env={**os.environ, "DATABASE_URL": url}, capture_output=True, text=True)  # fmt: skip
+        assert again.returncode == 0, again.stderr[-2000:]
+        assert "mới hơn bản mã này" in again.stderr
+        with engine.connect() as connection:
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar() == "ban_moi_hon_9999"
+        engine.dispose()
     finally:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
