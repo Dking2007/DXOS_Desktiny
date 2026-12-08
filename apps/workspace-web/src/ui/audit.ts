@@ -31,6 +31,7 @@ const VERBS: Record<string, string> = {
   avatar_changed: 'đổi ảnh đại diện',
   installed: 'cài đặt',
   approved: 'duyệt quyền',
+  access_changed: 'đổi người được dùng',
   rotated: 'đổi khoá',
   retried: 'gửi lại sự kiện',
   upgraded: 'nâng cấp',

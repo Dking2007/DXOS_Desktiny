@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  Users,
 } from 'lucide-vue-next'
 import { api } from '../api'
 import PublisherSignature, { type PublisherCheck } from '../components/packs/PublisherSignature.vue'
@@ -40,6 +41,8 @@ import StatePanel from '@dx/web-shared/components/StatePanel.vue'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
 import { toast } from '../ui/toast'
 import { confirmDialog } from '@dx/web-shared/confirm.ts'
+import { roleLabel } from '../ui/labels'
+import { accessSummary, PLUGIN_ROLES } from '../ui/pluginAccess'
 
 interface Labelled {
   key: string
@@ -81,8 +84,11 @@ interface PluginRow extends PluginSummary {
     list_forms: string[]
     frame_permissions: string[]
     assistant_tools?: string[]
+    /** Who sees and uses the plugin; empty lists mean everyone. */
+    access?: { roles: string[]; departments: string[] }
   }
   list_form_names: Record<string, string>
+  access_department_names?: Record<string, string>
   pack: { id: string; name: string; version: string } | null
   files: number
   revision: number
@@ -440,6 +446,41 @@ async function act(row: PluginRow, path: 'enabled' | 'rotate', body: Record<stri
     working.value = ''
   }
 }
+// Who may use a plugin: roles and departments; applies at once.
+const limiting = ref<PluginRow | null>(null)
+const accessRoles = ref<string[]>([])
+const accessDepartments = ref<string[]>([])
+const departmentList = useQuery({
+  queryKey: ['departments'],
+  queryFn: () => api.request<{ items: { id: string; name: string }[] }>('/departments'),
+  enabled: computed(() => limiting.value !== null),
+})
+function openAccess(row: PluginRow) {
+  limiting.value = row
+  accessRoles.value = [...(row.granted.access?.roles ?? [])]
+  accessDepartments.value = [...(row.granted.access?.departments ?? [])]
+}
+async function saveAccess() {
+  if (!limiting.value || busy.value) return
+  busy.value = true
+  try {
+    await api.request(`/plugins/${encodeURIComponent(limiting.value.id)}/access`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        expected_revision: limiting.value.revision,
+        roles: accessRoles.value,
+        departments: accessDepartments.value,
+      }),
+    })
+    toast.success('Đã lưu người được dùng plugin.')
+    limiting.value = null
+    await refresh()
+  } catch (cause) {
+    toast.error(cause)
+  } finally {
+    busy.value = false
+  }
+}
 async function remove() {
   if (!removing.value || busy.value) return
   busy.value = true
@@ -592,6 +633,10 @@ async function copy(text: string) {
                 >{{ item.label }}</span
               >
             </li>
+            <li v-if="row.state !== 'pending'">
+              <strong>Người dùng:</strong>
+              {{ accessSummary(row.granted.access, roleLabel, row.access_department_names ?? {}) }}
+            </li>
             <li v-if="row.state !== 'pending'" class="muted">
               24 giờ qua: {{ row.last_day.sent ?? 0 }} lần thành công<template v-if="row.last_day.failed">
                 · <span class="overdue-text">{{ row.last_day.failed }} bị từ chối</span></template
@@ -626,6 +671,9 @@ async function copy(text: string) {
           </button>
           <button v-if="row.state !== 'pending'" class="button ghost small" :disabled="busy" @click="openApprove(row)">
             <ShieldCheck :size="15" />Quyền
+          </button>
+          <button v-if="row.state !== 'pending'" class="button ghost small" :disabled="busy" @click="openAccess(row)">
+            <Users :size="15" />Người dùng
           </button>
           <button
             v-if="row.state !== 'pending' && !row.packaged"
@@ -946,6 +994,32 @@ async function copy(text: string) {
         <Loader2 v-if="busy" :size="16" class="spin" /><ShieldCheck v-else :size="16" />{{ busy ? 'Đang duyệt…' : 'Duyệt và bật' }}
       </button>
     </div>
+  </ModalDialog>
+
+  <ModalDialog v-if="limiting" :title="`Người được dùng: ${limiting.name}`" @close="closeUnlessBusy(() => (limiting = null))">
+    <form class="stack" @submit.prevent="saveAccess">
+      <p class="muted">
+        Để trống là mọi người dùng được. Chọn cả vai trò và phòng ban thì người dùng phải khớp cả hai. Người ngoài phạm vi
+        không thấy khung, trang hay công cụ trợ lý của plugin; khung đang mở đóng ngay. Bước quy trình và sự kiện vẫn chạy
+        như cũ.
+      </p>
+      <fieldset class="field">
+        <legend>Vai trò được dùng</legend>
+        <label v-for="role in PLUGIN_ROLES" :key="role" class="check-row">
+          <input v-model="accessRoles" type="checkbox" :value="role" />{{ roleLabel(role) }}
+        </label>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Phòng ban được dùng</legend>
+        <label v-for="item in departmentList.data.value?.items" :key="item.id" class="check-row">
+          <input v-model="accessDepartments" type="checkbox" :value="item.id" />{{ item.name }}
+        </label>
+      </fieldset>
+      <div class="form-actions">
+        <button type="button" class="button ghost" :disabled="busy" @click="limiting = null">Hủy</button>
+        <button class="button" :disabled="busy" :aria-busy="busy">{{ busy ? 'Đang lưu…' : 'Lưu' }}</button>
+      </div>
+    </form>
   </ModalDialog>
 
   <ModalDialog v-if="configuring" :title="`Cấu hình: ${configuring.name}`" @close="closeUnlessBusy(() => (configuring = null))">

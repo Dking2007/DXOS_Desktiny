@@ -1,7 +1,7 @@
 Tiếng Việt | [English](README_EN.md)
 
 <p align="center">
-  <img src="docs/images/banner.svg" width="100%" alt="Desktiny: khối Core dùng chung ở dưới, Workspace, console và client khác cắm vào qua API, gói giao diện và plugin cắm vào Workspace">
+  <img src="docs/images/banner.svg" width="100%" alt="Desktiny, ba tầng: Tầng 1 là khối Core dùng chung ở dưới; Tầng 2 là Workspace, console và client khác cắm vào qua API; Tầng 3 là gói giao diện và plugin cắm vào Workspace">
 </p>
 
 <p align="center"><img src="design-system/desktiny/logo/desktiny-logo.svg" width="96" alt="Logo Desktiny"></p>
@@ -84,6 +84,7 @@ riêng của từng cơ quan nằm trong **gói giao diện** và **plugin**, c�
 | Tầng 1: Core headless (chỉ API `/core/v1/`) | `core-api`, `core-worker`, Keycloak, cổng Nginx, PostgreSQL, RustFS | Principal/ACL, schema/record, tệp có phiên bản, workflow, nhật ký kiểm toán |
 | Tầng 2: ứng dụng có giao diện | Workspace (`workspace-api`, `workspace-worker`, web Vue) | Tổ chức, việc, hồ sơ, phê duyệt, kho tài liệu, nhắn tin, plugin, AI tùy chọn |
 | Tầng 2: công cụ quản trị kỹ thuật | Core admin (`apps/core-admin`, `/console/`) | Chỉ là client của Core API, không chứa logic Core |
+| Tầng 3: gói và plugin cắm–rút | Gói giao diện, plugin `.zip`; máy chủ plugin (kho [Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_pack)) | Nghiệp vụ riêng từng cơ quan: quản trị tải lên, duyệt quyền, cài vào Workspace mà không sửa mã |
 | Tích hợp tùy chọn | ONLYOFFICE Docs, ClamAV | Dịch vụ chạy riêng, mặc định tắt |
 
 | Không gian H-P-D-I của đề | Trong Desktiny |
@@ -177,7 +178,7 @@ từng tính năng: [docs/tinh-nang.md](docs/tinh-nang.md); tính năng AI: [doc
 ## Kiến trúc
 
 <p align="center">
-  <img src="docs/images/kien-truc-dong.svg" width="100%" alt="Sơ đồ kiến trúc động. Người dùng đi qua cổng Nginx (giới hạn tần suất, CSP, /internal/ trả 404). Cổng chia đường: / tới Workspace web, /workspace/v1/ tới workspace-api và workspace-worker, /console/ tới Core admin, /office/ tới ONLYOFFICE tùy chọn, /identity/ tới Keycloak ở bên trái, /core/v1/ tới core-api. Tầng 2 gọi Tầng 1 chỉ qua HTTP /core/v1/ bằng token OIDC. Tầng 1 là core-api và core-worker, ClamAV tùy chọn. Lưu trữ: PostgreSQL với ba CSDL dx_identity, dx_workspace, dx_core; RustFS giữ byte tệp; Valkey cấp sẵn nhưng chưa dùng. Bên phải: máy chủ plugin nhận sự kiện ký HMAC, gọi lại API plugin bằng token có phạm vi; hệ thống ngoài chỉ nói chuyện với máy chủ plugin. Sáu bước đánh số lần lượt sáng lên, khớp danh sách bên dưới">
+  <img src="docs/images/kien-truc-dong.svg" width="100%" alt="Sơ đồ kiến trúc động ba tầng. Người dùng đi qua cổng Nginx (giới hạn tần suất, CSP, /internal/ trả 404). Cổng chia đường: / tới Workspace web, /workspace/v1/ tới workspace-api và workspace-worker, /console/ tới Core admin, /office/ tới ONLYOFFICE tùy chọn, /identity/ tới Keycloak ở bên trái, /core/v1/ tới core-api. Tầng 2 gọi Tầng 1 chỉ qua HTTP /core/v1/ bằng token OIDC. Tầng 1 là core-api và core-worker, ClamAV tùy chọn. Lưu trữ: PostgreSQL với ba CSDL dx_identity, dx_workspace, dx_core; RustFS giữ byte tệp; Valkey cấp sẵn nhưng chưa dùng. Bên phải là Tầng 3, cắm–rút: gói giao diện và plugin .zip do quản trị tải lên, duyệt quyền; máy chủ plugin nhận sự kiện ký HMAC, gọi lại API plugin bằng token có phạm vi; hệ thống ngoài chỉ nói chuyện với máy chủ plugin. Sáu bước đánh số lần lượt sáng lên, khớp danh sách bên dưới">
 </p>
 
 <details>
@@ -203,7 +204,10 @@ flowchart TB
         AV["ClamAV<br/>tùy chọn, profile security"]
     end
 
-    PL["Máy chủ plugin<br/>repo Expansion Pack"]
+    subgraph T3["Tầng 3 · gói và plugin cắm–rút"]
+        PK["Gói .zip<br/>gói giao diện, plugin<br/>quản trị tải lên, duyệt quyền"]
+        PL["Máy chủ plugin<br/>repo Expansion Pack"]
+    end
 
     U --> GW
     GW -- "/" --> WEB
@@ -219,9 +223,10 @@ flowchart TB
     CAPI --> S3
     CAPI -. "quét tệp" .-> AV
     WAPI <-->|"sự kiện và API ký HMAC"| PL
+    PK -. "cài vào Workspace" .-> WAPI
 
     classDef own fill:#1E3A5F,stroke:#0F172A,color:#FFFFFF
-    class WEB,WAPI,ADM,CAPI own
+    class WEB,WAPI,ADM,CAPI,PK,PL own
 ```
 
 </details>

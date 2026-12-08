@@ -47,6 +47,7 @@ from .plugins import (
     log,
     secret_of,
     sign,
+    usable_by,
 )
 from .policies import case_filter, get_case
 from .processes import lock_run, step_limits
@@ -157,6 +158,9 @@ def plugin_api(app) -> APIRouter:
         user = db.get(m.User, row.user_id) if row.user_id else None
         if row.user_id and (not user or not user.active):
             raise AppError(401, "plugin_token_invalid", "Người dùng của phiên này không còn hoạt động.")
+        # A person moved out of the plugin's roles or departments stops at once, whatever token they hold.
+        if user and (row.context or {}).get("slot") != "admin.page" and not usable_by(plugin, user):
+            raise AppError(403, "plugin_not_for_user", "Plugin này không dành cho vai trò hoặc phòng ban của người dùng.")
         return Caller(plugin, row, user)
 
     def channel(name: str):

@@ -47,6 +47,10 @@ khởi động (chỉ biến `PLUGIN_*` được thay).
    cấp cho plugin (chỉ trong số nó xin). Plugin chuyển **đang bật**; Desktiny cấp **khoá ký** (HMAC) và **token cài
    đặt**, hiện **một lần**. Plugin có `settings_schema` thì điền **Cấu hình** cho cơ quan.
 3. **Tắt / bật**: tắt thì ngừng gửi sự kiện, khung biến mất, token cài đặt và token phiên hết hiệu lực ngay.
+   **Người dùng** (nút *Người dùng*, `PUT /plugins/{id}/access`): chọn **vai trò** và **phòng ban** được dùng plugin; để
+   trống là mọi người, chọn cả hai thì phải khớp cả hai (như phân quyền quy trình). Người ngoài phạm vi không thấy khung,
+   trang, widget hay công cụ trợ lý của plugin, không xin được token phiên, và token phiên đang có bị từ chối ngay. Bước
+   quy trình và sự kiện không theo người xem nên vẫn chạy. Phạm vi này giữ nguyên khi nâng cấp plugin.
 4. **Đổi khoá**: cấp khoá ký và token mới; cái cũ hết hiệu lực.
 5. **Nâng cấp**: cài lại manifest cùng `id`. Xin thêm quyền/sự kiện thì plugin quay về chờ duyệt.
 6. **Gỡ**: token hết hiệu lực; bước quy trình của plugin báo lỗi có lý do thay vì chạy sai âm thầm.

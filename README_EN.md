@@ -1,7 +1,7 @@
 [Tiếng Việt](README.md) | English
 
 <p align="center">
-  <img src="docs/images/banner.svg" width="100%" alt="Desktiny: a shared Core at the bottom; Workspace, the console and other clients plug into it through the API; interface packs and plugins plug into Workspace">
+  <img src="docs/images/banner.svg" width="100%" alt="Desktiny, three tiers: Tier 1 is the shared Core at the bottom; Tier 2 is Workspace, the console and other clients plugging into it through the API; Tier 3 is interface packs and plugins plugging into Workspace">
 </p>
 
 <p align="center"><img src="design-system/desktiny/logo/desktiny-logo.svg" width="96" alt="Desktiny logo"></p>
@@ -85,6 +85,7 @@ Each organisation's specific business lives in **interface packs** and **plugins
 | Tier 1: headless Core (API `/core/v1/` only) | `core-api`, `core-worker`, Keycloak, Nginx gateway, PostgreSQL, RustFS | Principal/ACL, schema/record, versioned files, workflow, audit log |
 | Tier 2: user-facing applications | Workspace (`workspace-api`, `workspace-worker`, Vue web) | Organisation, tasks, cases, approvals, documents, messaging, plugins, optional AI |
 | Tier 2: technical admin tool | Core admin (`apps/core-admin`, `/console/`) | Only a client of the Core API, holds no Core logic |
+| Tier 3: pluggable packs and plugins | Interface packs, plugin `.zip` files; plugin server ([Expansion Pack](https://github.com/Dking2007/Desktiny_expansion_pack) repo) | Each organisation's own business: an admin uploads, approves permissions, installs into Workspace without code changes |
 | Optional integrations | ONLYOFFICE Docs, ClamAV | Separate services, off by default |
 
 | H-P-D-I space of the brief | In Desktiny |
@@ -178,7 +179,7 @@ description and scope (Vietnamese): [docs/tinh-nang.md](docs/tinh-nang.md); AI f
 ## Architecture
 
 <p align="center">
-  <img src="docs/images/kien-truc-dong.svg" width="100%" alt="Animated architecture diagram (Vietnamese labels). Users go through the Nginx gateway (rate limits, CSP, /internal/ returns 404). The gateway routes / to Workspace web, /workspace/v1/ to workspace-api and workspace-worker, /console/ to Core admin, /office/ to optional ONLYOFFICE, /identity/ to Keycloak on the left, /core/v1/ to core-api. Tier 2 reaches Tier 1 only over HTTP /core/v1/ with an OIDC token. Tier 1 is core-api and core-worker, with optional ClamAV. Storage: PostgreSQL with three databases dx_identity, dx_workspace, dx_core; RustFS holds file bytes; Valkey is provisioned but unused. On the right: the plugin server receives HMAC-signed events and calls back the plugin API with a scoped token; external systems only talk to the plugin server. Six numbered steps light up in turn, matching the list below">
+  <img src="docs/images/kien-truc-dong.svg" width="100%" alt="Animated three-tier architecture diagram (Vietnamese labels). Users go through the Nginx gateway (rate limits, CSP, /internal/ returns 404). The gateway routes / to Workspace web, /workspace/v1/ to workspace-api and workspace-worker, /console/ to Core admin, /office/ to optional ONLYOFFICE, /identity/ to Keycloak on the left, /core/v1/ to core-api. Tier 2 reaches Tier 1 only over HTTP /core/v1/ with an OIDC token. Tier 1 is core-api and core-worker, with optional ClamAV. Storage: PostgreSQL with three databases dx_identity, dx_workspace, dx_core; RustFS holds file bytes; Valkey is provisioned but unused. On the right is Tier 3, pluggable: interface packs and plugin .zip files an admin uploads and approves; the plugin server receives HMAC-signed events and calls back the plugin API with a scoped token; external systems only talk to the plugin server. Six numbered steps light up in turn, matching the list below">
   <br><sub>Animated diagram, labels in Vietnamese: a request travels through the gateway, the two tiers, storage and the plugin server; steps 1–6 match the list below.</sub>
 </p>
 
@@ -205,7 +206,10 @@ flowchart TB
         AV["ClamAV<br/>optional, profile security"]
     end
 
-    PL["Plugin server<br/>Expansion Pack repo"]
+    subgraph T3["Tier 3 · pluggable packs and plugins"]
+        PK[".zip packs<br/>interface packs, plugins<br/>admin uploads, approves permissions"]
+        PL["Plugin server<br/>Expansion Pack repo"]
+    end
 
     U --> GW
     GW -- "/" --> WEB
@@ -221,9 +225,10 @@ flowchart TB
     CAPI --> S3
     CAPI -. "file scan" .-> AV
     WAPI <-->|"HMAC-signed events and API"| PL
+    PK -. "installs into Workspace" .-> WAPI
 
     classDef own fill:#1E3A5F,stroke:#0F172A,color:#FFFFFF
-    class WEB,WAPI,ADM,CAPI own
+    class WEB,WAPI,ADM,CAPI,PK,PL own
 ```
 
 </details>

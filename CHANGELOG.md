@@ -34,8 +34,8 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-**MINOR**: migration `workspace_0029` thêm bảng `case_files`; thao tác API mới `POST /cases/{id}/files`; API chi tiết hồ sơ trả
-thêm trường, không bỏ trường nào.
+**MINOR**: migration `workspace_0029` thêm bảng `case_files`; thao tác API mới `POST /cases/{id}/files` và
+`PUT /plugins/{id}/access`; API chi tiết hồ sơ trả thêm trường, không bỏ trường nào.
 
 ### Added
 - Hồ sơ ghi **thời gian và người thêm** từng tài liệu đính kèm ([#164](https://github.com/Dking2007/DXOS_Desktiny/issues/164)):
@@ -46,6 +46,10 @@ thêm trường, không bỏ trường nào.
 - **Gắn thêm tài liệu** vào hồ sơ đã trình, ngay ở thẻ *Tài liệu* (nút *Tải tệp lên* / *Chọn từ kho*), không cần chờ bị trả
   lại: người lập và người xử lý các bước được gắn thêm khi hồ sơ chưa kết thúc; chỉ thêm, không gỡ, nên bản đã trình giữ
   nguyên. Người lập được báo khi người khác gắn thêm; lịch sử hồ sơ ghi tên tệp. API mới `POST /cases/{id}/files`.
+- **Phân quyền người dùng plugin** ([#166](https://github.com/Dking2007/DXOS_Desktiny/issues/166)): ở **Quản trị › Plugin**,
+  nút *Người dùng* chọn vai trò và phòng ban được dùng từng plugin (để trống là mọi người). Người ngoài phạm vi không thấy
+  khung, trang, widget, công cụ trợ lý của plugin và không lấy được token phiên; khung đang mở bị chặn ngay. Bước quy trình
+  và sự kiện vẫn chạy. Giữ nguyên khi nâng cấp plugin; đổi phạm vi ghi nhật ký `plugin.access_changed`.
 
 ## [1.0.2] - 2026-12-08
 
