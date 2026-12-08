@@ -666,3 +666,46 @@ def test_ai_reads_and_later_steps_use_what_it_found(world):  # noqa: F811
     assert case_status(world, case) == "approved"
     step = next(s for s in view(world, case)["steps"] if s["node_id"] == "doc")
     assert step["state"] == "succeeded"
+
+
+# ---- Dry run picks every exit ----
+
+
+def test_a_dry_run_takes_the_exit_picked_for_each_step(world):  # noqa: F811
+    connection_id = http_flow(world)
+    director = as_(world, "director")
+    graph = {
+        "nodes": [node("start", "trigger", event="task.submitted"),
+                  node("api", "http_request", connection_id=connection_id),
+                  node("hoi", "ai", question="Việc này gấp không?", choices=["Gấp", "Thường"], output="muc"),
+                  node("c", "if", conditions=[{"field": "muc", "operator": "eq", "value": "Thường"}]),
+                  node("ok", "notify", recipients=["assignee"], title="Thường"),
+                  node("loi", "notify", recipients=["assignee"], title="Lỗi")],
+        "edges": [edge("start", "api"), edge("api", "hoi", "success"), edge("api", "loi", "error"),
+                  edge("hoi", "c"), edge("c", "ok", "true")],
+    }
+
+    def dry(decisions):
+        with (patch.object(ai_core, "enabled_features", return_value={"automation_ai"}),
+              patch.object(ai_core, "classify", return_value="Gấp") as asked):
+            response = director.post(API + "/automations/test", json={"graph": graph, "data": {"decisions": decisions}})
+        assert response.status_code == 200, response.text
+        return response.json()["steps"], asked.called
+
+    steps, asked = dry({"api": "error"})
+    assert [s["node_id"] for s in steps] == ["start", "api", "loi"] and not asked
+    steps, asked = dry({"hoi": "Thường"})
+    assert [s["node_id"] for s in steps] == ["start", "api", "hoi", "c", "ok"] and not asked
+    assert next(s for s in steps if s["node_id"] == "hoi")["value"] == "Thường"
+    # An exit the step does not have: the call works. No answer picked: the AI is asked as before.
+    steps, asked = dry({"api": "timeout", "hoi": "Không có"})
+    assert next(s for s in steps if s["node_id"] == "api")["branch"] == "success"
+    assert asked and next(s for s in steps if s["node_id"] == "c")["branch"] == "false"
+
+
+def test_the_catalog_lists_each_form_field_with_its_type(world):  # noqa: F811
+    form = make_form(world)
+    listed = next(f for f in as_(world, "director").get(API + "/automations/catalog").json()["process"]["forms"]
+                  if f["id"] == form["id"])
+    assert listed["inputs"] and set(listed["inputs"][0]) == {"key", "label", "type", "options", "required"}
+    assert [i["key"] for i in listed["inputs"]] == [k.removeprefix("form.") for k in listed["fields"]]

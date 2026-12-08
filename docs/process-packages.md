@@ -83,7 +83,9 @@ người tạo quy trình được báo.
 `GET /workspace/v1/cases/{id}/process` trả đồ thị và trạng thái từng bước theo quyền xem hồ sơ; tab **Quy trình**
 trong chi tiết hồ sơ vẽ nó dạng chỉ đọc. Hồ sơ theo bước duyệt tuyến tính cũng được vẽ (mỗi bước một node Duyệt,
 bước có điều kiện đứng sau node Điều kiện). Chạy thử trên canvas nhận `decisions` (theo id node) để giả lập
-quyết định từng bước; chạy thử không tạo nhiệm vụ, việc hay thông báo.
+nhánh từng bước: quyết định của bước cần người, nhánh Thành công/Lỗi của Gọi API và Plugin, Đến lúc/Hết giờ của Chờ
+đến khi, câu trả lời của Hỏi AI (có câu trả lời thì không gọi AI). Ngăn chạy thử dựng `decisions` từ các nút chọn nhánh
+nên người dùng không phải gõ JSON. Chạy thử không tạo nhiệm vụ, việc hay thông báo.
 
 
 ## Cấu hình từng bước

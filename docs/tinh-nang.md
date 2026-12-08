@@ -37,7 +37,8 @@ Tệp này mô tả từng tính năng của ứng dụng Workspace và Core, k�
   chuyển về đây), dựng trên Vue Flow. Kéo thả node Kích hoạt, Điều kiện (nhánh Đúng/Sai, "tất cả" hoặc "ít nhất
   một"), Chờ, Gửi thông báo, Tạo công việc, Gọi webhook; nối dây, cấu hình ở panel bên phải, chèn biến `{title}`…
   bằng một click; có 4 mẫu luồng. Lỗi cấu hình hiện ngay trên từng node (thiếu kết nối, vòng lặp, node treo…).
-  **Chạy thử** với dữ liệu mẫu tô sáng đường đi trên canvas mà không tác động thật; **Lịch sử chạy** vẽ lại từng
+  **Chạy thử** với dữ liệu mẫu (điền như biểu mẫu, chọn nhánh cho từng bước có nhiều nhánh; JSON cho người quen
+  dùng) tô sáng đường đi trên canvas mà không tác động thật; **Lịch sử chạy** vẽ lại từng
   lượt chạy thật lên canvas. Luồng lưu dạng đồ thị DAG; mỗi lượt chạy ghim bản đồ thị lúc bắt đầu nên sửa luồng
   không ảnh hưởng lượt đang chạy; node Chờ tiếp tục qua outbox (tối đa 7 ngày, luồng bị tắt trong lúc chờ thì lượt
   chạy bị hủy). Luồng mới ở trạng thái tắt; mỗi sự kiện chạy một lần cho mỗi luồng; luồng không tự kích hoạt lại

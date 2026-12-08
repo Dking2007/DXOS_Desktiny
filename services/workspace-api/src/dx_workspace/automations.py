@@ -1532,7 +1532,10 @@ class Execution:
             self.record(node, self.done if self.dry_run else "succeeded", value=value)
             return self.successors(node["id"])
         if kind in {"wait_until", "http_request", "plugin_action"} and self.dry_run:
-            branch = "done" if kind == "wait_until" else "success"
+            # The person running the test picks the exit; otherwise the call works and the wait ends.
+            default = "done" if kind == "wait_until" else "success"
+            wanted = (self.data.get("decisions") or {}).get(node["id"])
+            branch = wanted if wanted in offered(kind, data) else default
             self.record(node, "would_run", branch=branch)
             return self.successors(node["id"], branch)
         if kind == "trigger":
@@ -1546,6 +1549,13 @@ class Execution:
             return self.successors(node["id"], branch)
         if kind == "ai":
             choices = [c.strip() for c in data.get("choices", []) if c.strip()]
+            wanted = (self.data.get("decisions") or {}).get(node["id"]) if self.dry_run else None
+            if wanted in choices:
+                # A dry run given the answer for this step does not ask the AI.
+                label = wanted
+                self.data = {**self.data, data.get("output") or "ai_label": label}
+                self.record(node, "would_run", output=data.get("output") or "ai_label", value=label)
+                return self.successors(node["id"])
             try:
                 label = ai_core.classify(self.db, ai_core.runtime_settings(), data.get("question", ""), choices, self.data)
             except AppError as exc:
@@ -2020,7 +2030,10 @@ def build_router(app):
                 # The drawer's own unit, so "leader of the unit" resolves to someone in a dry run.
                 "sample": {**PROCESS_SAMPLE, "department_id": user.department_id, "owner_id": None},
                 "forms": [
-                    {"id": form.id, "name": form.name, "fields": form_fields(db, form.id)}
+                    {"id": form.id, "name": form.name, "fields": form_fields(db, form.id),
+                     # What the dry-run drawer asks for, typed the way the form itself asks.
+                     "inputs": [{key: field.get(key) for key in ("key", "label", "type", "options", "required")}
+                                for field in form.fields or []]}
                     for form in db.scalars(
                         select(m.Form).where(m.Form.state == "published").order_by(m.Form.name)
                     )
