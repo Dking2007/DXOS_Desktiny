@@ -76,11 +76,12 @@ import { isMac, isTypingTarget, shortcutFor } from '../flow/shortcuts'
 import NodeInspector from '../flow/NodeInspector.vue'
 import ProcessFormDialog from '../flow/ProcessFormDialog.vue'
 import ProcessPanel from '../flow/ProcessPanel.vue'
+import DryRunPanel from '../flow/DryRunPanel.vue'
+import type { FormInput } from '../flow/dryRun'
 import { FLOW_CONTEXT } from '../flow/context'
 import { bpmnFileName, toBpmn } from '../flow/bpmn'
 import {
   KINDS,
-  OUTCOMES,
   nodeOutputs,
   plainCopy,
   TEMPLATES,
@@ -103,6 +104,7 @@ interface ProcessForm {
   id: string
   name: string
   fields: Record<string, string>
+  inputs?: FormInput[]
 }
 interface Run {
   id: string
@@ -945,35 +947,10 @@ function clearOverlay() {
   }))
 }
 const drawer = ref<'test' | 'runs' | null>(null)
-const sample = ref('')
-/** Process samples also carry the form's answers and the decision each person takes. */
-function processSample() {
-  const decisions = Object.fromEntries(
-    nodes.value
-      .filter((node) => outputs(node.data!.kind, node.data!.config).length && node.data!.kind !== 'if')
-      .map((node) => [node.id, outputs(node.data!.kind, node.data!.config)[0]]),
-  )
-  const answers = Object.fromEntries(Object.keys(processForm.value?.fields ?? {}).map((key) => [key.slice(5), null]))
-  return { ...(trigger.value?.sample ?? {}), form: answers, decisions }
-}
-watch(
-  () => [trigger.value?.key, processForm.value?.id, catalog.data.value ? 1 : 0],
-  () => {
-    sample.value = JSON.stringify(isProcess.value ? processSample() : (trigger.value?.sample ?? {}), null, 2)
-  },
-  { immediate: true },
-)
 const testResult = ref<{ valid: boolean; matched?: boolean; steps: Step[]; outcome?: string | null } | null>(null)
 const testing = ref(false)
-async function runTest() {
+async function runTest(data: Record<string, unknown>) {
   error.value = null
-  let data: Record<string, unknown>
-  try {
-    data = JSON.parse(sample.value || '{}')
-  } catch {
-    error.value = new Error('Dữ liệu mẫu chưa đúng định dạng JSON.')
-    return
-  }
   busy.value = true
   testing.value = true
   try {
@@ -1632,47 +1609,20 @@ function toggleGroup(group: string) {
               <PanelBottomClose :size="16" />
             </button>
           </header>
-          <div v-if="drawer === 'test'" class="drawer-test">
-            <div class="field">
-              <label for="sample-data"
-                >{{ isProcess ? 'Hồ sơ mẫu' : 'Dữ liệu sự kiện' }} “{{ trigger?.label ?? 'chưa chọn' }}” (JSON)</label
-              ><textarea id="sample-data" v-model="sample" class="code-editor" spellcheck="false" />
-              <small v-if="isProcess" class="muted"
-                >Điền câu trả lời biểu mẫu vào <code>form</code>, số tệp vào <code>file_count</code>. Mục
-                <code>decisions</code> chọn quyết định giả lập cho từng bước: <code>approve</code>, <code>return</code>,
-                <code>reject</code> (Xin ý kiến: <code>approve</code> = đồng ý), <code>completed</code>/<code>cancelled</code>
-                cho Giao việc.</small
-              >
-            </div>
-            <div class="drawer-result">
-              <button
-                class="button"
-                :disabled="busy"
-                :aria-busy="testing"
-                :title="busy && !testing ? 'Đợi thao tác đang chạy xong' : ''"
-                @click="runTest"
-              >
-                <Play :size="15" />{{ testing ? 'Đang chạy thử…' : 'Chạy thử luồng' }}
-              </button>
-              <p class="muted">
-                <Info :size="13" /> Chạy thử không gửi thông báo, không tạo việc, không gọi ra ngoài{{
-                  isProcess ? ', không giao hồ sơ cho ai duyệt' : ''
-                }}.
-              </p>
-              <template v-if="testResult">
-                <p v-if="!testResult.valid" class="overdue-text">Luồng còn lỗi cấu hình, sửa các node được đánh dấu.</p>
-                <p v-else-if="isProcess && testResult.outcome">
-                  Hồ sơ mẫu kết thúc: <strong>{{ OUTCOMES[testResult.outcome] ?? testResult.outcome }}</strong>, xem đường sáng
-                  trên canvas.
-                </p>
-                <p v-else-if="isProcess" class="overdue-text">
-                  Hồ sơ mẫu dừng giữa chừng, chưa có kết quả. Xem node báo lỗi, hoặc nối thêm bước Kết thúc.
-                </p>
-                <p v-else-if="testResult.matched">Dữ liệu này đi qua <strong>{{ testResult.steps.length }}</strong> bước, xem đường sáng trên canvas.</p>
-                <p v-else>Dữ liệu này <strong>không thỏa điều kiện</strong>; không hành động nào chạy.</p>
-              </template>
-            </div>
-          </div>
+          <DryRunPanel
+            v-if="drawer === 'test'"
+            :nodes="nodes"
+            :edges="edges"
+            :trigger="trigger"
+            :is-process="isProcess"
+            :inputs="isProcess ? (processForm?.inputs ?? []) : []"
+            :busy="busy"
+            :testing="testing"
+            :result="testResult"
+            @run="runTest"
+            @focus="focusNode"
+            @invalid="(message) => (error = new Error(message))"
+          />
           <div v-else class="drawer-runs">
             <StatePanel
               v-if="runs.isPending.value || runs.error.value"
