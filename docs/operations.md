@@ -100,7 +100,7 @@ docker compose --env-file .env -f infra/compose/compose.yaml --profile workspace
 ```
 
 **Lùi bản:** `git checkout <tag cũ>` (hoặc thư mục giải nén cũ) rồi cùng lệnh `up --build -d`. `reconcile.py` tự làm việc
-này khi bản mới không khỏe. Từ bản phát hành sau 1.0.2, job migrate của bản cũ gặp CSDL đã ở migration mới hơn thì ghi "CSDL đang ở revision
+này khi bản mới không khỏe. Từ 1.1.0, job migrate của bản cũ gặp CSDL đã ở migration mới hơn thì ghi "CSDL đang ở revision
 …, mới hơn bản mã này" và bỏ qua; bản 1.0.2 trở về trước dừng lỗi *Can't locate revision* ở bước này. Chỉ khôi phục bản sao lưu khi bản mới đã sửa dữ liệu theo cách bản cũ không đọc được; CHANGELOG
 ghi rõ ở mục **Changed** khi có trường hợp đó.
 

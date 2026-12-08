@@ -34,13 +34,21 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-**MINOR**: thao tác API mới `PUT /plugins/{id}/access`; không có migration.
+## [1.1.0] - 2026-12-08
+
+**MINOR**: thao tác API mới `PUT /plugins/{id}/access`; không có migration. Nâng từ 1.0.x: thay mã rồi `up --build -d`.
+Cặp nộp bài vẫn là Core v1.0.1 + Expansion Pack v1.3.3.
 
 ### Added
 - **Phân quyền người dùng plugin** ([#166](https://github.com/Dking2007/DXOS_Desktiny/issues/166)): ở **Quản trị › Plugin**,
   nút *Người dùng* chọn vai trò và phòng ban được dùng từng plugin (để trống là mọi người). Người ngoài phạm vi không thấy
   khung, trang, widget, công cụ trợ lý của plugin và không lấy được token phiên; khung đang mở bị chặn ngay. Bước quy trình
   và sự kiện vẫn chạy. Giữ nguyên khi nâng cấp plugin; đổi phạm vi ghi nhật ký `plugin.access_changed`.
+
+### Changed
+- Sơ đồ kiến trúc trong README vẽ đủ ba tầng: khung riêng cho Tầng 3 (gói giao diện, plugin `.zip`, máy chủ plugin), bảng tầng
+  thêm dòng Tầng 3, banner ghi nhãn Tầng 1/2/3; hình ghi Nginx 1.30, Keycloak 26.8 khớp compose
+  ([#163](https://github.com/Dking2007/DXOS_Desktiny/pull/163)).
 
 ### Fixed
 - **Lùi bản không còn dừng ở bước migrate** (#168). Bản mới hơn đã nâng CSDL rồi lùi về bản cũ thì `core-migrate`,
@@ -652,7 +660,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.6...v1.0.0

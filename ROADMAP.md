@@ -66,6 +66,10 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 - Hồ sơ: tab trạng thái và nút *Tạo hồ sơ* trên một hàng; sửa và xem tệp Office ngay từ hồ sơ; Kho tài liệu tải nhiều tệp một lần;
   sửa lỗi *Trao đổi* trên hồ sơ.
 
+**1.1.0**
+- Phân quyền người dùng plugin theo vai trò và phòng ban; lùi bản không dừng khi CSDL đã ở migration mới hơn; sơ đồ kiến trúc
+  vẽ đủ ba tầng.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).

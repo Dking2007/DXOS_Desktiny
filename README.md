@@ -37,7 +37,7 @@ Bài dự thi OLP Phần mềm nguồn mở 2026 của nhóm **PSA_BN**, đội 
 **Tầng 1** Core headless (định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, workflow, chỉ có API);
 **Tầng 2** Workspace, văn phòng số trong không gian H-P-D-I; **Tầng 3** gói `.zip` và plugin cắm–rút. Bốn nguyên lý
 kỹ thuật mỗi cái một lệnh demo ([bên dưới](#bốn-nguyên-lý-kỹ-thuật)). Bản phát hành mới nhất:
-**v1.0.2** (08/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
+**v1.1.0** (08/12/2026); thay đổi từng bản ở [CHANGELOG](CHANGELOG.md). *Desk + destiny*;
 tên cũ DX Workspace, nên mã, cơ sở dữ liệu và container vẫn dùng tên `dx_workspace` / `dx-workspace`.
 
 > Từ 1.0.0, Desktiny cam kết **API và định dạng gói ổn định**; về vận hành vẫn là bản thử nghiệm: Compose trong kho là cấu hình phát triển, không phải production. **Cặp nộp bài:
