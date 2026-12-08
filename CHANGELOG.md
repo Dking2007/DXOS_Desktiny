@@ -34,6 +34,15 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Changed
+- **Chạy thử Quy trình nghiệp vụ không cần gõ JSON** ([#171](https://github.com/Dking2007/DXOS_Desktiny/issues/171)):
+  ngăn *Chạy thử với dữ liệu mẫu* hỏi câu trả lời biểu mẫu bằng đúng loại ô (số, ngày, lựa chọn, ô tích) và thông tin
+  chung của hồ sơ; mỗi bước có nhiều nhánh hiện dãy nút để chọn nhánh sẽ đi (Duyệt/Trả lại/Từ chối, Đồng ý, Thành công/
+  Lỗi, câu trả lời của bước Hỏi AI…), bấm tên bước thì sơ đồ nhảy tới bước đó, bước lần chạy không đi tới được làm mờ.
+  JSON vẫn xem và sửa được qua *Xem dạng JSON*. Khi chạy thử, bước Chờ đến khi, Gọi API lấy dữ liệu và Plugin đi theo
+  nhánh đã chọn (trước đây luôn là Đến lúc/Thành công); bước Hỏi AI có câu trả lời chọn sẵn thì không gọi AI.
+  `GET /automations/catalog` trả thêm `inputs` (khóa, nhãn, loại, lựa chọn, bắt buộc) cho từng biểu mẫu.
+
 ## [1.1.0] - 2026-12-08
 
 **MINOR**: thao tác API mới `PUT /plugins/{id}/access`; không có migration. Nâng từ 1.0.x: thay mã rồi `up --build -d`.
