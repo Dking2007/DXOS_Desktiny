@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Changed
+- Trang **Hồ sơ**: các tab trạng thái và nút *Tạo hồ sơ* nằm trên một hàng; tab không đủ chỗ thì cuộn ngang, có nút ‹ › ở hai đầu và cuộn được bằng bánh xe chuột, thay vì một tab
+  rớt xuống dòng hai và nút xuống dòng ba.
+
 ### Added
 - **Kho tài liệu** tải nhiều tệp một lần: chọn hoặc kéo thả nhiều tệp, bỏ bớt từng tệp trước khi tải, thấy đang tải tệp thứ mấy; tệp nào
   lỗi thì những tệp đã tải vẫn giữ, danh sách chỉ còn các tệp chưa tải để thử lại. Trước đây mỗi lần một tệp, kéo thả nhiều tệp bị bỏ bớt.
