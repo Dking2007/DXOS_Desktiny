@@ -16,8 +16,7 @@ from dx_platform.migrations import run_migrations
 from sqlalchemy import create_engine
 
 with create_engine(context.config.get_main_option("sqlalchemy.url")).connect() as connection:
-    run_migrations(connection)
-    connection.commit()
+    run_migrations(connection)  # no commit here, like the services' env.py: run_migrations must commit itself
 '''
 REVISION = '''
 revision = "r1"

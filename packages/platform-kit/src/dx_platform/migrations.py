@@ -20,7 +20,12 @@ from sqlalchemy.engine import Connection
 def newer_revisions(env: EnvironmentContext, connection: Connection) -> list[str]:
     """Revisions the database is at that this code's migration scripts do not know."""
     unknown = []
-    for revision in MigrationContext.configure(connection).get_current_heads():
+    current = MigrationContext.configure(connection).get_current_heads()
+    # That read began a transaction on its own. Left open, alembic's begin_transaction() would run the migrations
+    # inside it and never commit them: the connection closes, everything is rolled back. End it here.
+    if connection.in_transaction():
+        connection.rollback()
+    for revision in current:
         try:
             known = env.script.get_revision(revision) is not None
         except CommandError:  # alembic's "Can't locate revision identified by …"
