@@ -62,6 +62,10 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 **1.0.1**
 - Công việc mở dạng giấy, Hồ sơ mở dạng tập hồ sơ; đủ tương phản ở hai kiểu xem; test chạy được trên Windows.
 
+**1.0.2**
+- Hồ sơ: tab trạng thái và nút *Tạo hồ sơ* trên một hàng; sửa và xem tệp Office ngay từ hồ sơ; Kho tài liệu tải nhiều tệp một lần;
+  sửa lỗi *Trao đổi* trên hồ sơ.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).

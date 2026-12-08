@@ -34,9 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
-### Changed
-- Trang **Hồ sơ**: các tab trạng thái và nút *Tạo hồ sơ* nằm trên một hàng; tab không đủ chỗ thì cuộn ngang, có nút ‹ › ở hai đầu và cuộn được bằng bánh xe chuột, thay vì một tab
-  rớt xuống dòng hai và nút xuống dòng ba.
+## [1.0.2] - 2026-12-08
+
+**PATCH**: giao diện Hồ sơ và Kho tài liệu, sửa lỗi *Trao đổi*; không đổi API, không có migration. Nâng từ 1.0.1: thay mã rồi
+`up --build -d`. Cặp nộp bài vẫn là Core v1.0.1 + Expansion Pack v1.3.3.
 
 ### Added
 - **Kho tài liệu** tải nhiều tệp một lần: chọn hoặc kéo thả nhiều tệp, bỏ bớt từng tệp trước khi tải, thấy đang tải tệp thứ mấy; tệp nào
@@ -45,15 +46,19 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
   *Về hồ sơ* đưa trở lại; bản sửa được chốt khi trình. Người duyệt
   có nút **Xem** mở tệp Word, Excel, PowerPoint ở chế độ chỉ xem (trước chỉ tải về được).
 
+### Changed
+- Trang **Hồ sơ**: các tab trạng thái và nút *Tạo hồ sơ* nằm trên một hàng; tab không đủ chỗ thì cuộn ngang, có nút ‹ › ở hai đầu và cuộn được bằng bánh xe chuột, thay vì một tab
+  rớt xuống dòng hai và nút xuống dòng ba.
+- README mục Demo: ghi rõ bản trực tuyến dùng Google Gemini vì máy chủ thuê không có GPU (giới hạn phần cứng của bản demo); phần mềm vẫn
+  hỗ trợ Ollama, vLLM, cổng tương thích OpenAI, Claude, OpenAI, DeepSeek. Mục Giới hạn ghi đã chạy Gemini thật trên bản trực tuyến.
+- Vue 3.5.46 → 3.5.47 (bản vá, [#160](https://github.com/Dking2007/DXOS_Desktiny/pull/160)); các action của CI lên bản mới
+  ([#161](https://github.com/Dking2007/DXOS_Desktiny/pull/161)), không vào bản chạy.
+
 ### Fixed
 - Hộp *Chọn từ kho tài liệu* (đính tệp vào hồ sơ, công việc) chỉ liệt kê tệp ở thư mục gốc của mình, không mở được thư mục: nay có hai mục
   *Của tôi* / *Được chia sẻ*, mở thư mục con, đường dẫn để quay lại; tìm theo tên vẫn tìm ở mọi thư mục.
 - Bấm *Trao đổi* trên một hồ sơ báo "Không thể hoàn tất thao tác" (500): mã tạo cuộc trò chuyện của hồ sơ còn đọc `assignee_id`, cột đã bỏ từ 0.3.0.
   Người tham gia là người lập và những người duyệt hồ sơ; có test.
-
-### Changed
-- README mục Demo: ghi rõ bản trực tuyến dùng Google Gemini vì máy chủ thuê không có GPU (giới hạn phần cứng của bản demo); phần mềm vẫn
-  hỗ trợ Ollama, vLLM, cổng tương thích OpenAI, Claude, OpenAI, DeepSeek. Mục Giới hạn ghi đã chạy Gemini thật trên bản trực tuyến.
 
 ## [1.0.1] - 2026-12-05
 
@@ -632,7 +637,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.6...v1.0.0
 [0.8.6]: https://github.com/Dking2007/DXOS_Desktiny/compare/v0.8.5...v0.8.6
