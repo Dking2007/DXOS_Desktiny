@@ -6673,6 +6673,57 @@
         }
       }
     },
+    "/workspace/v1/plugins/{plugin_id}/access": {
+      "put": {
+        "tags": [
+          "plugins"
+        ],
+        "summary": "Set Access",
+        "description": "Limit who sees and uses the plugin; applies at once and stays across upgrades.",
+        "operationId": "set_access_workspace_v1_plugins__plugin_id__access_put",
+        "parameters": [
+          {
+            "name": "plugin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plugin Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Access"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspace/v1/plugins/{plugin_id}/rotate": {
       "post": {
         "tags": [
@@ -10873,6 +10924,43 @@
   },
   "components": {
     "schemas": {
+      "Access": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "roles": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "manager",
+                "director",
+                "technical_admin"
+              ]
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Departments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "Access",
+        "description": "Who may use a plugin; empty lists mean everyone."
+      },
       "AiEvidenceImport": {
         "properties": {
           "field_key": {

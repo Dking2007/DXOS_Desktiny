@@ -1962,6 +1962,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspace/v1/plugins/{plugin_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Access
+         * @description Limit who sees and uses the plugin; applies at once and stays across upgrades.
+         */
+        put: operations["set_access_workspace_v1_plugins__plugin_id__access_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspace/v1/plugins/{plugin_id}/rotate": {
         parameters: {
             query?: never;
@@ -3469,6 +3489,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Access
+         * @description Who may use a plugin; empty lists mean everyone.
+         */
+        Access: {
+            /** Expected Revision */
+            expected_revision: number;
+            /** Roles */
+            roles?: ("staff" | "manager" | "director" | "technical_admin")[];
+            /** Departments */
+            departments?: string[];
+        };
         /** AiEvidenceImport */
         AiEvidenceImport: {
             /** Field Key */
@@ -9248,6 +9280,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Approval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_access_workspace_v1_plugins__plugin_id__access_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Access"];
             };
         };
         responses: {

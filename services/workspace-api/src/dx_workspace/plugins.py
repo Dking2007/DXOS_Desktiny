@@ -625,10 +625,29 @@ def alert_failing(db: Session, plugin: m.Plugin, streak: int = 5):
 # ---- Assistant tools ----------------------------------------------------------------------
 
 
-def assistant_tools(db: Session, settings) -> list[tuple[m.Plugin, dict]]:
-    """Tools of switched-on plugins an administrator approved for the assistant."""
+def access_of(plugin: m.Plugin) -> dict:
+    """Who may use the plugin: roles and departments chosen by an administrator; empty means everyone."""
+    access = (plugin.granted or {}).get("access") or {}
+    return {"roles": list(access.get("roles") or []), "departments": list(access.get("departments") or [])}
+
+
+def usable_by(plugin: m.Plugin, user: m.User) -> bool:
+    """Whether this person sees the plugin's frames and reaches its assistant tools.
+
+    Same rule as a process: with both lists set, a person must match both. It limits people only; a flow
+    step or an event goes to the plugin whoever caused it.
+    """
+    access = access_of(plugin)
+    roles, departments = access["roles"], access["departments"]
+    return (not roles or user.role in roles) and (not departments or user.department_id in departments)
+
+
+def assistant_tools(db: Session, settings, user: m.User | None = None) -> list[tuple[m.Plugin, dict]]:
+    """Tools of switched-on plugins an administrator approved for the assistant, for this person if given."""
     found = []
     for plugin in db.scalars(select(m.Plugin).where(m.Plugin.state == "enabled").order_by(m.Plugin.name)):
+        if user is not None and not usable_by(plugin, user):
+            continue
         approved = set((plugin.granted or {}).get("assistant_tools", []))
         if approved and host_allowed(settings, plugin.base_url):
             found += [(plugin, t) for t in (plugin.manifest or {}).get("assistant_tools", []) if t["name"] in approved]
@@ -640,6 +659,8 @@ def call_tool(db: Session, settings, plugin: m.Plugin, tool: dict, arguments: di
 
     Returns the answer as text (at most 8 KB), or None when the plugin did not answer usefully.
     """
+    if not usable_by(plugin, user):
+        return None
     readable = [p for p in (plugin.granted or {}).get("permissions", []) if p.endswith((".read", ".list"))]
     token, _ = issue(db, plugin, "session", readable, user_id=user.id, context={"tool": tool["name"]}, minutes=2)
     row = log(db, plugin.plugin_id, "tool", event_type=tool["name"], event_id=user.id, state="pending")
@@ -851,6 +872,13 @@ class Approval(s.Revision):
     list_forms: list[str] = Field(default_factory=list, max_length=100)
 
 
+class Access(s.Revision):
+    """Who may use a plugin; empty lists mean everyone."""
+
+    roles: list[Literal["staff", "manager", "director", "technical_admin"]] = Field(default_factory=list)
+    departments: list[str] = Field(default_factory=list, max_length=200)
+
+
 class Toggle(s.Revision):
     enabled: bool
 
@@ -983,7 +1011,12 @@ def build_router(app):
         return {
             **summary(row.manifest),
             "state": row.state,
-            "granted": {key: [] for key in asked({})} | {"list_forms": []} | (row.granted or {}),
+            "granted": {key: [] for key in asked({})} | {"list_forms": []} | (row.granted or {}) | {"access": access_of(row)},
+            "access_department_names": {
+                department_id: department.name
+                for department_id in access_of(row)["departments"]
+                if (department := db.get(m.Department, department_id))
+            },
             "list_form_names": {
                 form_id: form.name
                 for form_id in (row.granted or {}).get("list_forms", [])
@@ -1153,6 +1186,27 @@ def build_router(app):
         audit(db, user, "plugin.approved", row.id, {"plugin_id": plugin_id, **row.granted})
         db.commit()
         return {**plugin_data(db, row), "issued": issued}
+
+    @router.put("/plugins/{plugin_id}/access")
+    def set_access(plugin_id: str, body: Access, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)):
+        """Limit who sees and uses the plugin; applies at once and stays across upgrades."""
+        user = manager(db, actor)
+        row = get_plugin(db, plugin_id, lock=True)
+        if row.revision != body.expected_revision:
+            raise AppError(409, "revision_conflict", "Plugin vừa được người khác thay đổi. Tải lại để xem.")
+        departments = sorted(set(body.departments))
+        for department_id in departments:
+            if not db.get(m.Department, department_id):
+                raise AppError(422, "department_invalid", "Phòng ban được chọn không tồn tại.")
+        access = {"roles": sorted(set(body.roles)), "departments": departments}
+        row.granted = {**(row.granted or {}), "access": access}
+        # People taken out lose the frames they have open: their short tokens stop now, not in ten minutes.
+        revoke(db, row.plugin_id, "session")
+        row.revision += 1
+        row.updated_at = m.utcnow()
+        audit(db, user, "plugin.access_changed", row.id, {"plugin_id": plugin_id, **access})
+        db.commit()
+        return plugin_data(db, row)
 
     @router.post("/plugins/{plugin_id}/rotate")
     def rotate(plugin_id: str, body: s.Revision, db: Session = Depends(db_dep), actor: Actor = Depends(actor_dep)):
@@ -1336,6 +1390,8 @@ def build_router(app):
         for row in db.scalars(select(m.Plugin).where(m.Plugin.state == "enabled").order_by(m.Plugin.name)):
             if row.base_url and not host_allowed(settings, row.base_url):
                 continue
+            if slot != "admin.page" and not usable_by(row, user):
+                continue
             for index, ui in enumerate((row.manifest or {}).get("ui", [])):
                 if ui["slot"] == slot:
                     parts = urlsplit(row.base_url) if row.base_url else None
@@ -1388,6 +1444,8 @@ def build_router(app):
             raise AppError(404, "plugin_slot_not_found", "Plugin không có khung ở vị trí này hoặc đang tắt.")
         if body.slot == "admin.page" and MANAGE not in permissions(db, user):
             raise AppError(403, "permission_denied", "Trang quản trị của plugin dành cho người quản lý tổ chức.")
+        if body.slot != "admin.page" and not usable_by(row, user):
+            raise AppError(403, "plugin_not_for_user", "Plugin này không dành cho vai trò hoặc phòng ban của bạn.")
         context = {"slot": body.slot}
         if body.case_id:
             context["case_id"] = get_case(db, user, body.case_id).id
