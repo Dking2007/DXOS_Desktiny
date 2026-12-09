@@ -416,7 +416,8 @@ Mỗi nguyên lý của đề có một bản chạy thật trong Core và một
 ## Công nghệ và giấy phép
 
 Phiên bản lấy từ `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` và tag image trong
-[`compose.yaml`](infra/compose/compose.yaml).
+[`compose.yaml`](infra/compose/compose.yaml). Bảng đầy đủ theo từng tầng, ghi rõ mỗi thành phần chạy ở đâu và để làm gì:
+[COPYRIGHT.md](COPYRIGHT.md).
 
 | Lớp | Thành phần | Phiên bản | Giấy phép (SPDX) | Vai trò trong Desktiny | Cách dùng |
 |---|---|---|---|---|---|

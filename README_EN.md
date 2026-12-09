@@ -424,7 +424,8 @@ Vietnamese: [docs/doi-chieu-de-thi.md](docs/doi-chieu-de-thi.md).
 ## Technology and licences
 
 Versions come from `THIRD_PARTY.md`, `requirements.lock`, `package-lock.json` and the image tags in
-[`compose.yaml`](infra/compose/compose.yaml).
+[`compose.yaml`](infra/compose/compose.yaml). The full table per tier, with where each component runs and what it is for
+(in Vietnamese): [COPYRIGHT.md](COPYRIGHT.md).
 
 | Layer | Component | Version | Licence (SPDX) | Role in Desktiny | How it is used |
 |---|---|---|---|---|---|

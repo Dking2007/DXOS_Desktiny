@@ -34,6 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Added
+- `COPYRIGHT.md`: thông báo bản quyền và bảng mọi thành phần dùng trực tiếp, xếp theo ba tầng kiến trúc, bốn nguyên lý,
+  AI, mã tự viết, công cụ dựng và chuỗi cung ứng CI; mỗi dòng ghi phiên bản, giấy phép, chạy ở đâu và để làm gì.
+  `tests/test_copyright.py` đối chiếu phiên bản với compose, Dockerfile, tệp khóa và tệp khai báo của từng gói.
+
 ## [1.2.0] - 2026-12-09
 
 **MINOR**: thao tác API mới `POST /ai/processes/form-draft` và `POST /ai/processes/draft`, `GET /automations/catalog`

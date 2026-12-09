@@ -9,6 +9,7 @@ version = 1
 path = [
   "LICENSE",
   "NOTICE",
+  "COPYRIGHT.md",
   "README.md",
   "README_EN.md",
   "BUILD.md",
