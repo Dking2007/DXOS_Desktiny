@@ -37,7 +37,7 @@ Entry of team **PSA_BN**, competing for the **People's Security Academy** (Học
 **Tier 1** a headless Core (identity, API gateway, structured and unstructured data, workflow; API only);
 **Tier 2** Workspace, a digital office in the H-P-D-I space; **Tier 3** pluggable `.zip` packs and plugins. Each of the
 four technical principles has a one-command demo ([below](#four-technical-principles)). Latest
-release: **v1.1.0** (8 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
+release: **v1.2.0** (9 Dec 2026); changes per release are in the [CHANGELOG](CHANGELOG.md).
 *Desk + destiny*; the former name was DX Workspace, so code, databases and containers still use `dx_workspace` /
 `dx-workspace`. The user interface is in Vietnamese only.
 
