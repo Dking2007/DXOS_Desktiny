@@ -276,10 +276,56 @@ class Cleaner:
             )
             if first:
                 edges.insert(0, {"id": f"{trigger_id}-next-{first}", "source": trigger_id, "target": first, "branch": None})
+        self.split_rejections(nodes, edges)
         for node in nodes:
             node["position"] = {"x": 0, "y": 0}
         place(nodes, edges, trigger_id)
         return {"nodes": nodes, "edges": edges}
+
+    def split_rejections(self, nodes: list[dict], edges: list[dict]):
+        """A "reject" branch that runs into an "approved" ending would close the dossier as approved. AI drafts do this
+        when both branches share one "notify, then finish" tail: give the rejection its own copy of that tail."""
+        by_id = {node["id"]: node for node in nodes}
+        copies: dict[str, str] = {}
+        for edge in list(edges):
+            if edge["branch"] != "reject":
+                continue
+            chain, current = [], edge["target"]
+            while by_id[current]["type"] == "notify" and current not in chain:
+                following = [e for e in edges if e["source"] == current]
+                if len(following) != 1:
+                    break
+                chain.append(current)
+                current = following[0]["target"]
+            end = by_id[current]
+            if end["type"] != "finish" or end["data"].get("result") != "approved":
+                continue
+            chain.append(current)
+            if edge["target"] not in copies:
+                if len(nodes) + len(chain) > MAX_NODES:
+                    self.note(f"Nhánh từ chối dẫn tới “{end['label'] or end['id']}”, bước kết thúc là Đã duyệt: tách riêng.")
+                    continue
+                previous = None
+                for node_id in chain:
+                    original, new_id = by_id[node_id], f"{node_id}_tu_choi"
+                    while new_id in by_id:
+                        new_id += "_"
+                    copy = {**original, "id": new_id, "data": dict(original["data"])}
+                    if original["type"] == "finish":
+                        copy["label"], copy["data"]["result"], copy["data"]["message"] = "Kết thúc (từ chối)", "rejected", ""
+                    nodes.append(copy)
+                    by_id[new_id] = copy
+                    if previous:
+                        edges.append({"id": f"{previous}-next-{new_id}"[:90], "source": previous, "target": new_id, "branch": None})
+                    else:
+                        copies[edge["target"]] = new_id
+                    previous = new_id
+                self.note(
+                    f"Nhánh từ chối dẫn tới “{end['label'] or end['id']}” (kết thúc Đã duyệt): đã tách thành bước "
+                    "“Kết thúc (từ chối)” riêng."
+                )
+            edge["target"] = copies[edge["target"]]
+            edge["id"] = f"{edge['source']}-reject-{edge['target']}"[:90]
 
 
 def place(nodes: list[dict], edges: list[dict], start: str):

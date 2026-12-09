@@ -119,6 +119,44 @@ def test_a_draft_names_only_what_exists_and_says_what_it_dropped(world):  # noqa
     assert saved.json()["kind"] == "process" and saved.json()["enabled"] is False
 
 
+def test_a_rejection_never_ends_on_the_approved_ending(world):  # noqa: F811
+    """Gemini drafted this one-stop flow: both branches share "notify, then finish (approved)"."""
+    fake = setup(world, ["process_draft"])
+    form = make_form(world)
+    fake.answers["thiết kế quy trình"] = json.dumps({"graph": {
+        "nodes": [
+            node("kt", "approval", "Tư pháp kiểm tra", resolver="user", user_id=world[7]["manager"]),
+            node("bao", "notify", "Thông báo kết quả", recipients=["owner"], title="Kết quả {title}"),
+            node("xong", "finish", "Hoàn tất", result="approved", message="Hồ sơ đã được duyệt"),
+        ],
+        "edges": [link("kt", "bao", "approve"), link("kt", "bao", "reject"), link("bao", "xong")],
+    }}, ensure_ascii=False)  # fmt: skip
+    response = as_(world, "director").post(
+        API + "/ai/processes/draft", json={"description": "Kiểm tra, duyệt hay từ chối đều báo người dân", "form_id": form["id"]}
+    )
+    assert response.status_code == 200, response.text
+    draft = response.json()
+    nodes = {n["id"]: n for n in draft["graph"]["nodes"]}
+    edges = {(e["source"], e["branch"], e["target"]) for e in draft["graph"]["edges"]}
+    assert {("kt", "approve", "bao"), ("bao", None, "xong")} <= edges
+    assert {("kt", "reject", "bao_tu_choi"), ("bao_tu_choi", None, "xong_tu_choi")} <= edges
+    assert ("kt", "reject", "bao") not in edges
+    assert nodes["bao_tu_choi"]["data"]["recipients"] == ["owner"]
+    assert nodes["xong_tu_choi"]["data"]["result"] == "rejected" and nodes["xong_tu_choi"]["label"] == "Kết thúc (từ chối)"
+    assert nodes["xong"]["data"]["result"] == "approved"
+    assert any("Kết thúc (từ chối)" in q for q in draft["questions"])
+    assert draft["errors"] == []
+    # The dry run agrees: rejected stays rejected, and the person is still told.
+    for decision, outcome in (("reject", "rejected"), ("approve", "approved")):
+        run = as_(world, "director").post(
+            API + "/automations/test",
+            json={"graph": draft["graph"], "data": {"decisions": {"kt": decision}}},
+        )
+        assert run.status_code == 200, run.text
+        assert run.json()["outcome"] == outcome, run.json()
+        assert any(step["type"] == "notify" for step in run.json()["steps"])
+
+
 def test_changing_the_canvas_by_words_sends_the_current_flow(world):  # noqa: F811
     fake = setup(world, ["process_draft"])
     form = make_form(world)
