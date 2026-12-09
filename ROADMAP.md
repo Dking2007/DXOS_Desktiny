@@ -74,6 +74,9 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 - AI dựng quy trình nghiệp vụ từ mô tả (đề xuất cả biểu mẫu, sửa bằng lời); tìm quy trình nghiệp vụ; chạy thử quy trình
   bằng biểu mẫu và chọn nhánh từng bước thay cho JSON.
 
+**1.2.1**
+- `COPYRIGHT.md`: mọi thành phần theo tầng kiến trúc, ghi rõ chạy ở đâu và để làm gì.
+
 ## Đang làm
 
 - Ký các gói `.zip` của kho Expansion Pack ([#95](https://github.com/Dking2007/DXOS_Desktiny/issues/95)).

@@ -34,6 +34,11 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-09
+
+**PATCH**: chỉ tài liệu và test; API và CSDL không đổi, không có migration. Nâng từ 1.2.0: thay mã rồi `up --build -d`.
+Cặp nộp bài vẫn là Core v1.0.1 + Expansion Pack v1.3.3.
+
 ### Added
 - `COPYRIGHT.md`: thông báo bản quyền và bảng mọi thành phần dùng trực tiếp, xếp theo ba tầng kiến trúc, bốn nguyên lý,
   AI, mã tự viết, công cụ dựng và chuỗi cung ứng CI; mỗi dòng ghi phiên bản, giấy phép, chạy ở đâu và để làm gì.
@@ -692,7 +697,8 @@ báo thành phần ngoài, hướng dẫn biên dịch, phát hành và tài li�
 ### Fixed
 - Thứ tự import trong `auth.py` để CI backend qua ruff — `d495abb`.
 
-[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/Dking2007/DXOS_Desktiny/compare/v1.0.1...v1.0.2
