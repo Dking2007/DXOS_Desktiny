@@ -9,7 +9,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = sorted(
-    [ROOT / name for name in ("README.md", "README_EN.md", "BUILD.md", "SECURITY.md", "SELF_REVIEW.md", "CONTRIBUTING.md")]
+    [ROOT / name for name in ("README.md", "README_EN.md", "BUILD.md", "SECURITY.md", "SELF_REVIEW.md", "CONTRIBUTING.md", "COPYRIGHT.md")]
     + list((ROOT / "docs").glob("*.md"))
 )
 LINK = re.compile(r"\]\(([^)\s]+)\)")
