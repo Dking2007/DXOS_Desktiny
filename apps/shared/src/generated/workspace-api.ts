@@ -3451,6 +3451,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspace/v1/ai/processes/form-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Process Form Draft
+         * @description 20. The form a described process needs, for the person to review in the form designer.
+         */
+        post: operations["process_form_draft_workspace_v1_ai_processes_form_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspace/v1/ai/processes/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Process Draft Graph
+         * @description 20. A draft flow for a form from a description, or the canvas's flow changed as described.
+         *
+         *     Never saved here: the editor loads it as unsaved changes the person reviews, tests and publishes.
+         */
+        post: operations["process_draft_graph_workspace_v1_ai_processes_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -4461,6 +4503,19 @@ export interface components {
             expected_revision: number;
             /** Body */
             body: string;
+        };
+        /** ProcessDraftInput */
+        ProcessDraftInput: {
+            /** Description */
+            description: string;
+            /** Form Id */
+            form_id: string;
+            graph?: components["schemas"]["Graph"] | null;
+        };
+        /** ProcessFormDraftInput */
+        ProcessFormDraftInput: {
+            /** Description */
+            description: string;
         };
         /** ProcessSettings */
         ProcessSettings: {
@@ -12186,6 +12241,72 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    process_form_draft_workspace_v1_ai_processes_form_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcessFormDraftInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    process_draft_graph_workspace_v1_ai_processes_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcessDraftInput"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

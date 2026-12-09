@@ -27,6 +27,7 @@ export type AiFeature =
   | 'assistant_my_data'
   | 'assistant_plugins'
   | 'package_scenarios'
+  | 'process_draft'
 
 export const ALL_FEATURES: AiFeature[] = [
   'case_extract',
@@ -48,13 +49,14 @@ export const ALL_FEATURES: AiFeature[] = [
   'assistant_my_data',
   'assistant_plugins',
   'package_scenarios',
+  'process_draft',
 ]
 
 /**
  * What most offices can switch on safely to start with: features that only read what the person
  * already sees and answer in text. Left for a deliberate choice: search by meaning (needs a
  * vector model), the flow step (runs on every event), the chat reading people's own work or asking
- * plugins, and test scenarios for packages.
+ * plugins, test scenarios for packages, and drafting processes (it writes flows).
  */
 export const RECOMMENDED_FEATURES: AiFeature[] = ALL_FEATURES.filter(
   (key) =>
@@ -64,6 +66,7 @@ export const RECOMMENDED_FEATURES: AiFeature[] = ALL_FEATURES.filter(
       'assistant_my_data',
       'assistant_plugins',
       'package_scenarios',
+      'process_draft',
     ].includes(key),
 )
 

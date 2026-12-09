@@ -147,7 +147,7 @@ Tệp này mô tả từng tính năng của ứng dụng Workspace và Core, k�
   khi đó chỉ dữ liệu của chính người hỏi theo quyền xem. Lịch sử hội thoại chỉ giữ trong tab trình duyệt. Giới hạn
   câu hỏi/người/ngày, chỉ trừ lượt khi có câu trả lời. Container `workspace-api` cần được ra Internet (hoặc tới máy
   chủ AI nội bộ) của dịch vụ đã chọn.
-- Ngoài trợ lý có 19 tính năng AI rải trong các màn hình, bật từng cái: xem [ai-features.md](ai-features.md).
+- Ngoài trợ lý có 20 tính năng AI rải trong các màn hình, bật từng cái: xem [ai-features.md](ai-features.md).
   - Phạm vi hiện tại: chưa có trả lời dạng stream; kho kiến thức của trợ lý tìm bằng BM25, chưa dùng vector, và chưa
     nhập tệp PDF/Word làm kiến thức.
 

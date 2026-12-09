@@ -76,7 +76,7 @@ Chuẩn bị: `make up` (tự sinh `.env`, dựng stack, nạp dữ liệu mẫu
 | **[H]** Con người số | Môi trường số | Trang chủ cá nhân, nhắn tin `/chat`, bảng tin `/feed`, công việc `/tasks`, ủy quyền, bản trên điện thoại | Hoàn thiện |
 | **[P]** Quy trình số | Chuẩn hóa luồng nghiệp vụ | Hồ sơ `/cases` (trình, trả lại, trình lại, duyệt), duyệt `/approvals`, vẽ quy trình trên canvas `/processes`, quy trình theo gói ngành | Hoàn thiện |
 | **[D]** Dữ liệu số | Quản trị dựa trên dữ liệu thực chứng | Kho tài liệu `/drive` có phiên bản, báo cáo `/reports`, hồ dữ liệu và phả hệ ở Core (mục 4) | Dùng được |
-| **[I]** Trí tuệ số | Tự động hóa bằng AI | 19 tính năng AI, mặc định tắt, AI chỉ đề xuất, người dùng xác nhận; chỉ nhận dữ liệu người dùng được xem; chạy được với Ollama tại chỗ ([ai-features.md](ai-features.md)) | Dùng được |
+| **[I]** Trí tuệ số | Tự động hóa bằng AI | 20 tính năng AI, mặc định tắt, AI chỉ đề xuất, người dùng xác nhận; chỉ nhận dữ liệu người dùng được xem; chạy được với Ollama tại chỗ ([ai-features.md](ai-features.md)) | Dùng được |
 
 ## 4. Bốn nguyên lý kỹ thuật (mục 4 của đề)
 

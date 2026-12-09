@@ -14,7 +14,7 @@ Chỉ ghi việc có thật trong kho hoặc trong bug tracker. Thứ tự trong
 - Core headless `/core/v1/`: principal/ACL, schema/record có phiên bản, tệp có phiên bản kèm SHA-256, workflow,
   nhật ký kiểm toán nối chuỗi băm.
 - Workspace: giao việc, hồ sơ và phê duyệt, quy trình vẽ trên canvas, kho tài liệu, nhắn tin, bảng tin, báo cáo,
-  19 tính năng AI mặc định tắt.
+  20 tính năng AI mặc định tắt.
 - Gói giao diện `desktiny-pack/1`, plugin kết nối `desktiny-plugin/1` (0.3.0), plugin đóng gói `desktiny-plugin/2` (0.4.0).
 
 **0.5.0 – 0.5.1**

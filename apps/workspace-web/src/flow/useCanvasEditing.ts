@@ -104,6 +104,19 @@ export function useCanvasEditing(o: CanvasEditingOptions) {
     version.value += 1
     return true
   }
+  /** Puts a whole new graph on the canvas (an AI draft) as one step that undo takes back. */
+  function replace(next: ApiGraph) {
+    commit()
+    o.beforeChange?.()
+    const canvas = toCanvas(next)
+    o.nodes.value = canvas.nodes
+    o.edges.value = canvas.edges
+    o.open(null)
+    void nextTick(() => {
+      commit()
+      void fitOpening(300)
+    })
+  }
   function undo() {
     commit()
     if (!restore(history.undo())) o.notify('Không còn thao tác nào để hoàn tác.')
@@ -348,5 +361,6 @@ export function useCanvasEditing(o: CanvasEditingOptions) {
     align,
     tidy,
     fitOpening,
+    replace,
   }
 }

@@ -93,7 +93,7 @@ Each organisation's specific business lives in **interface packs** and **plugins
 | H, human collaboration | Tasks, messaging, news feed, unified search |
 | P, process | Cases, multi-step approval, canvas-drawn processes, delegation |
 | D, data | Versioned document store, reports (partial), optional ONLYOFFICE editing |
-| I, intelligence | Assistant and 19 AI features, off by default, suggestions only |
+| I, intelligence | Assistant and 20 AI features, off by default, suggestions only |
 
 | Highlight | Concrete mechanism |
 |---|---|

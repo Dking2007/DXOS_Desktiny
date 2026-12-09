@@ -4,7 +4,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ArrowRight, CirclePause, FileCheck2, Paperclip, Plug, Plus, Search, Trash2, Workflow, Zap } from 'lucide-vue-next'
+import { ArrowRight, CirclePause, FileCheck2, Paperclip, Plug, Plus, Search, Sparkles, Trash2, Workflow, Zap } from 'lucide-vue-next'
 import { api } from '../api'
 import { ApiError, errorText, formatDate } from '@dx/web-shared/api.ts'
 import { confirmDiscard } from '../ui/unsaved'
@@ -17,6 +17,7 @@ import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
 import { KINDS, TEMPLATES } from '../flow/nodes'
 import { usePackTemplates } from '../flow/templates'
 import ProcessFormDialog from '../flow/ProcessFormDialog.vue'
+import { useAi } from '../ai/useAi'
 import { filterRules } from '../flow/processSearch'
 import type { KindFilter } from '../flow/processSearch'
 import '../flow/flow.css'
@@ -60,6 +61,7 @@ const catalog = useQuery({
     }>('/automations/catalog'),
 })
 const packTemplates = usePackTemplates()
+const ai = useAi()
 const forms = computed(() => catalog.data.value?.process.forms ?? [])
 const rules = useQuery({
   queryKey: ['automations'],
@@ -75,7 +77,7 @@ const templateForm = ref('')
 function openProcess(query: Record<string, string>) {
   void router.push({
     path: '/processes/new',
-    query: { ...(query.template?.startsWith('process') || query.from_form ? (templateForm.value ? { form: templateForm.value } : {}) : {}), ...query },
+    query: { ...(query.template?.startsWith('process') || query.from_form || query.ai ? (templateForm.value ? { form: templateForm.value } : {}) : {}), ...query },
   })
 }
 const triggerLabel = computed(() =>
@@ -401,6 +403,18 @@ async function saveConnection() {
       <div v-if="formError" class="notice error error-inline" role="alert">{{ formErrorText }}</div>
     </div>
     <div class="template-grid">
+      <button
+        v-if="ai.on('process_draft')"
+        class="template-card template-ai"
+        @click="openProcess({ template: 'blank', ai: '1' })"
+      >
+        <span class="template-dots"><Sparkles :size="16" aria-hidden="true" /></span>
+        <strong>Mô tả bằng lời, AI dựng sẵn</strong>
+        <small
+          >Gõ quy trình như khi kể cho đồng nghiệp; AI dựng các bước trên canvas, đề xuất cả biểu mẫu nếu chưa chọn. Bạn
+          xem lại rồi mới lưu.</small
+        >
+      </button>
       <button
         class="template-card"
         :disabled="!templateForm"

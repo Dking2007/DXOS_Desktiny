@@ -33,6 +33,8 @@ class FakeAi:
 
     def __init__(self, users):
         self.users, self.calls = users, []
+        # Phrase of a feature's instructions → the answer a test wants for it.
+        self.answers: dict[str, str] = {}
 
     def __call__(self, request: httpx.Request):
         body = json.loads(request.content)
@@ -49,6 +51,9 @@ class FakeAi:
             )
         self.calls.append(body)
         system, prompt = body["messages"][0]["content"], body["messages"][-1]["content"]
+        for phrase, answer in self.answers.items():
+            if phrase in system:
+                return reply(answer)
         if "điền biểu mẫu" in system:
             return reply(
                 json.dumps(

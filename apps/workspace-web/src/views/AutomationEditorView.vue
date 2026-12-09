@@ -55,6 +55,7 @@ import {
   ZoomOut,
   FilePen,
   Rocket,
+  Sparkles,
 } from 'lucide-vue-next'
 import ModalDialog from '@dx/web-shared/components/ModalDialog.vue'
 import { api } from '../api'
@@ -77,6 +78,8 @@ import NodeInspector from '../flow/NodeInspector.vue'
 import ProcessFormDialog from '../flow/ProcessFormDialog.vue'
 import ProcessPanel from '../flow/ProcessPanel.vue'
 import DryRunPanel from '../flow/DryRunPanel.vue'
+import AiDraftPanel from '../flow/AiDraftPanel.vue'
+import type { FormProposal, ProcessDraft } from '../flow/AiDraftPanel.vue'
 import type { FormInput } from '../flow/dryRun'
 import { FLOW_CONTEXT } from '../flow/context'
 import { bpmnFileName, toBpmn } from '../flow/bpmn'
@@ -946,7 +949,33 @@ function clearOverlay() {
     class: edge.sourceHandle ? `edge-${tone(edge.sourceHandle)}` : undefined,
   }))
 }
-const drawer = ref<'test' | 'runs' | null>(null)
+const drawer = ref<'test' | 'runs' | 'ai' | null>(route.query.ai ? 'ai' : null)
+// ---- 20. Drafting the process with AI ----
+const aiPanel = ref<InstanceType<typeof AiDraftPanel> | null>(null)
+const triggerFormId = computed(() => String(triggerNode.value?.data?.config.form_id ?? ''))
+const canvasGraph = computed(() => toApi(nodes.value, edges.value))
+/** Drafting only makes sense for a dossier's process: an open process, or a flow not saved yet. */
+const canDraft = computed(() => ai.on('process_draft') && (isProcess.value || !ruleId.value))
+function putFormOnTrigger(formId: string) {
+  const start = triggerNode.value
+  if (start?.data)
+    start.data = { ...start.data, config: { ...start.data.config, event: 'case.submitted', form_id: formId } }
+}
+function applyDraft(draft: ProcessDraft) {
+  editing.replace(draft.graph)
+  if (!ruleId.value) name.value = draft.name
+  notify('AI đã dựng bản nháp trên canvas. Xem lại, chạy thử rồi bấm Lưu.', true)
+}
+const proposedForm = ref<FormProposal | null>(null)
+async function proposedFormSaved(formId: string) {
+  proposedForm.value = null
+  await Promise.all([catalog.refetch(), formDetails.refetch()])
+  putFormOnTrigger(formId)
+}
+function proposedFormClosed() {
+  proposedForm.value = null
+  aiPanel.value?.formDismissed()
+}
 const testResult = ref<{ valid: boolean; matched?: boolean; steps: Step[]; outcome?: string | null } | null>(null)
 const testing = ref(false)
 async function runTest(data: Record<string, unknown>) {
@@ -1206,6 +1235,17 @@ function toggleGroup(group: string) {
           @click="editingForm = true"
         >
           <FilePen :size="15" /><span class="btn-label wide-label">Sửa biểu mẫu</span>
+        </button>
+        <button
+          v-if="canDraft"
+          class="button secondary small"
+          :class="{ active: drawer === 'ai' }"
+          :aria-pressed="drawer === 'ai'"
+          aria-label="Dựng bằng AI"
+          title="Mô tả quy trình bằng lời, AI dựng sẵn các bước"
+          @click="drawer = drawer === 'ai' ? null : 'ai'"
+        >
+          <Sparkles :size="15" /><span class="btn-label wide-label">Dựng bằng AI</span>
         </button>
         <button
           class="button secondary small"
@@ -1604,6 +1644,7 @@ function toggleGroup(group: string) {
         <section v-if="drawer" class="flow-drawer">
           <header>
             <strong v-if="drawer === 'test'"><FlaskConical :size="15" /> Chạy thử với dữ liệu mẫu</strong>
+            <strong v-else-if="drawer === 'ai'"><Sparkles :size="15" /> Dựng quy trình bằng AI</strong>
             <strong v-else><History :size="15" /> Lịch sử chạy</strong>
             <button class="icon-button" aria-label="Đóng ngăn dưới" title="Đóng" @click="drawer = null">
               <PanelBottomClose :size="16" />
@@ -1622,6 +1663,16 @@ function toggleGroup(group: string) {
             @run="runTest"
             @focus="focusNode"
             @invalid="(message) => (error = new Error(message))"
+          />
+          <AiDraftPanel
+            v-else-if="drawer === 'ai'"
+            ref="aiPanel"
+            :forms="forms"
+            :form-id="triggerFormId"
+            :graph="canvasGraph"
+            @apply="applyDraft"
+            @pick-form="putFormOnTrigger"
+            @propose-form="(proposal) => (proposedForm = proposal)"
           />
           <div v-else class="drawer-runs">
             <StatePanel
@@ -1803,5 +1854,14 @@ function toggleGroup(group: string) {
     :fields="processFormDetail.fields"
     @close="editingForm = false"
     @created="formRevised"
+  />
+  <ProcessFormDialog
+    v-if="proposedForm"
+    :name="proposedForm.name"
+    :description="proposedForm.description"
+    :fields="proposedForm.fields"
+    proposed
+    @close="proposedFormClosed"
+    @created="proposedFormSaved"
   />
 </template>
