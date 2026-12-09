@@ -135,12 +135,12 @@ Toàn bộ theo Apache-2.0, phiên bản khớp số phát hành.
 
 | Thành phần | Phiên bản | Giấy phép | Chạy ở đâu | Để làm gì |
 |---|---|---|---|---|
-| dx-core | 1.2.0 | Apache-2.0 | `services/core-api` | Core headless: định danh, dữ liệu, tệp, quy trình, kiểm toán |
-| dx-workspace | 1.2.0 | Apache-2.0 | `services/workspace-api` | API của Workspace: hồ sơ, duyệt, gói, plugin, AI |
-| @dx/workspace-web | 1.2.0 | Apache-2.0 | `apps/workspace-web` | Giao diện Workspace |
-| @dx/core-admin | 1.2.0 | Apache-2.0 | `apps/core-admin` | Console quản trị Core |
-| @dx/web-shared | 1.2.0 | Apache-2.0 | `apps/shared` | Phông, màu và thành phần giao diện dùng chung |
-| dx-platform-kit | 1.2.0 | Apache-2.0 | `packages/platform-kit` | Khung chung của hai API: cấu hình, xác thực, CSDL, lỗi |
+| dx-core | 1.2.1 | Apache-2.0 | `services/core-api` | Core headless: định danh, dữ liệu, tệp, quy trình, kiểm toán |
+| dx-workspace | 1.2.1 | Apache-2.0 | `services/workspace-api` | API của Workspace: hồ sơ, duyệt, gói, plugin, AI |
+| @dx/workspace-web | 1.2.1 | Apache-2.0 | `apps/workspace-web` | Giao diện Workspace |
+| @dx/core-admin | 1.2.1 | Apache-2.0 | `apps/core-admin` | Console quản trị Core |
+| @dx/web-shared | 1.2.1 | Apache-2.0 | `apps/shared` | Phông, màu và thành phần giao diện dùng chung |
+| dx-platform-kit | 1.2.1 | Apache-2.0 | `packages/platform-kit` | Khung chung của hai API: cấu hình, xác thực, CSDL, lỗi |
 | dx-flowkit | 0.2.0 | Apache-2.0 | `packages/flowkit` | Kiểm và chạy thử đồ thị quy trình; không phụ thuộc thư viện ngoài |
 | dx-piivn | 0.1.0 | Apache-2.0 | `packages/pii-vn` | Phát hiện CCCD, số điện thoại, tài khoản, mã số thuế, e-mail |
 | desktiny-plugin | 0.4.0 | Apache-2.0 | `packages/desktiny-plugin` | Kiểm, đóng gói, ký gói và plugin; SDK cho máy chủ plugin |
