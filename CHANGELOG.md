@@ -34,6 +34,10 @@ Các tag trước đây đặt số theo tên đợt (V1, V2, V3) và có một 
 
 ## [Unreleased]
 
+### Removed
+- Link bản chạy trực tuyến desktiny.cloud khỏi README, README_EN, `docs/demo.md`, `docs/tu-ra-soat/KICH_BAN.md`;
+  bỏ workflow `ban-truc-tuyen.yml` (so phiên bản của trang đó với bản phát hành). Ghi chép lịch sử giữ nguyên.
+
 ## [1.2.1] - 2026-12-09
 
 **PATCH**: chỉ tài liệu và test; API và CSDL không đổi, không có migration. Nâng từ 1.2.0: thay mã rồi `up --build -d`.

@@ -18,11 +18,9 @@
   <a href="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Dking2007/DXOS_Desktiny?label=version"></a>
   <a href="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/reuse.yml"><img alt="REUSE" src="https://github.com/Dking2007/DXOS_Desktiny/actions/workflows/reuse.yml/badge.svg?branch=main"></a>
-  <a href="https://desktiny.cloud/"><img alt="Live instance desktiny.cloud" src="https://img.shields.io/website?url=https%3A%2F%2Fdesktiny.cloud%2Fidentity%2Frealms%2Fdx%2F.well-known%2Fopenid-configuration&label=desktiny.cloud&up_message=online&down_message=offline"></a>
 </p>
 
 <p align="center">
-  <a href="https://desktiny.cloud/"><b>Live instance</b></a> ·
   <a href="#documentation"><b>Documentation</b></a> ·
   <a href="https://github.com/Dking2007/DXOS_Desktiny/releases"><b>Download a release</b></a> ·
   <a href="https://github.com/Dking2007/Desktiny_expansion_pack"><b>Expansion packs</b></a> ·
@@ -484,8 +482,7 @@ the same standard is a configuration change. Why each technology was chosen: [do
 
 ## Quick start
 
-**Nothing to install:** the team runs a live instance at <https://desktiny.cloud/>; sign in with an account
-issued by the team. To run it on your machine, from the repository root:
+To run it on your machine, from the repository root:
 
 ```bash
 # Linux, macOS: type python3 instead of python
@@ -541,12 +538,11 @@ no fixed passwords. Seed data is labelled synthetic data.
 
 ## Demo
 
-Live instance: <https://desktiny.cloud/>. To run it locally: [Quick start](#quick-start); 15-minute walkthrough:
+To run it locally: [Quick start](#quick-start); 15-minute walkthrough:
 [docs/demo.md](docs/demo.md) (Vietnamese).
 
 **Accounts:** judges use `staff` (staff member), `manager` (head of department), `director` (management, sees Reports).
-Passwords come with the submission and are not in the repository. The live instance has its own passwords, different
-from every development machine.
+Passwords come with the submission and are not in the repository.
 
 | On the live instance | Available | Not available (run on the demo machine or your own) |
 |---|---|---|

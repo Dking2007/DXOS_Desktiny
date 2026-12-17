@@ -25,7 +25,7 @@ liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh**
 | 3 | Tài khoản | Đăng nhập lần lượt `staff`, `manager`, `director`, `technical-admin` (mật khẩu trong tệp credential, không chiếu lên màn hình) | Cả bốn vào được; đã bấm hết phần giới thiệu 6 bước của lần đăng nhập đầu |
 | 4 | Gói mở rộng | Quản trị › Gói giao diện: gói *Một cửa cấp xã* đã cài; Plugin: Tính hạn, Sổ văn bản, Ký số đã duyệt quyền | Xem trước gói báo đúng nhà phát hành (hoặc "chưa ký" nếu Pack chưa ký) |
 | 5 | Lệnh bốn nguyên lý chạy trước một lượt | `make demo` (ot → lake → lineage → audit), `make demo-clamav`, `make demo-trace` | Mọi dòng có ✓, không dòng ✗ |
-| 6 | Phương án dự phòng | Mở sẵn GIF trong `docs/media/`, <https://desktiny.cloud/>, kết quả CI gần nhất | Mở được không cần mạng nội bộ |
+| 6 | Phương án dự phòng | Mở sẵn GIF trong `docs/media/`, kết quả CI gần nhất | Mở được không cần mạng nội bộ |
 
 ## Chuẩn bị (trước giờ trình bày 30 phút)
 
@@ -51,8 +51,7 @@ liệu khác: gõ `export COMPOSE_PROJECT_NAME=dxdemo` **trước mọi lệnh**
 4. Mở sẵn ba cửa sổ trình duyệt riêng (hồ sơ trình duyệt khác nhau, tránh lẫn phiên đăng nhập): `director`, `manager`,
    `staff`; trình duyệt đặt tiếng Việt để trang đăng nhập và ô ngày hiện tiếng Việt; một cửa sổ terminal chữ to cho phần bốn
    nguyên lý.
-5. Phương án dự phòng khi mạng hoặc máy lỗi: GIF trong `docs/media/`, ảnh trong `docs/images/`, bản chạy trực tuyến
-   <https://desktiny.cloud/>.
+5. Phương án dự phòng khi mạng hoặc máy lỗi: GIF trong `docs/media/`, ảnh trong `docs/images/`.
 
 ## Luồng 15 phút
 
