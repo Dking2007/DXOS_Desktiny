@@ -180,7 +180,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | vue-demi | 0.14.10 | MIT | thư viện (npm) |
 | vue-router | 4.5.1 | MIT | thư viện (npm) |
 
-## 4. Thư viện npm chỉ dùng khi phát triển/build/test (244)
+## 4. Thư viện npm chỉ dùng khi phát triển/build/test (243)
 
 | Gói | Phiên bản | Giấy phép (SPDX) | Cách dùng |
 |---|---|---|---|
@@ -309,7 +309,6 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | concat-map | 0.0.1 | MIT | thư viện (npm) |
 | convert-source-map | 2.0.0 | MIT | thư viện (npm) |
 | cross-spawn | 7.1.2 | MIT | thư viện (npm) |
-| cssesc | 3.0.0 | MIT | thư viện (npm) |
 | debug | 4.4.3 | MIT | thư viện (npm) |
 | deep-is | 0.1.4 | MIT | thư viện (npm) |
 | es-module-lexer | 2.3.2 | MIT | thư viện (npm) |
@@ -385,7 +384,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | playwright | 1.64.1 | Apache-2.0 | thư viện (npm) |
 | playwright-core | 1.64.1 | Apache-2.0 | thư viện (npm) |
 | pluralize | 8.0.0 | MIT | thư viện (npm) |
-| postcss-selector-parser | 7.1.6 | MIT | thư viện (npm) |
+| postcss-selector-parser | 7.2.1 | MIT | thư viện (npm) |
 | prelude-ls | 1.2.1 | MIT | thư viện (npm) |
 | prettier | 3.9.10 | MIT | thư viện (npm) |
 | punycode | 2.3.1 | MIT | thư viện (npm) |
