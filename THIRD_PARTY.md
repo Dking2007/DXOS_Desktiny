@@ -225,7 +225,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | @humanfs/types | 0.15.0 | Apache-2.0 | thư viện (npm) |
 | @humanwhocodes/module-importer | 1.0.1 | Apache-2.0 | thư viện (npm) |
 | @humanwhocodes/retry | 0.4.3 | Apache-2.0 | thư viện (npm) |
-| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 | thư viện (npm) |
+| @isaacs/nonrecursive-glob-match | 1.1.14 | BlueOak-1.0.0 | thư viện (npm) |
 | @napi-rs/lzma-linux-x64-gnu | 1.5.1 | MIT | thư viện (npm) |
 | @playwright/test | 1.64.1 | Apache-2.0 | thư viện (npm) |
 | @redocly/ajv | 8.11.2 | MIT | thư viện (npm) |
@@ -297,7 +297,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | balanced-match | 1.0.2 | MIT | thư viện (npm) |
 | boolbase | 1.0.0 | ISC | thư viện (npm) |
 | brace-expansion | 2.1.7 | MIT | thư viện (npm) |
-| brace-expansion | 5.1.2 | MIT | thư viện (npm) |
+| brace-expansion | 5.1.6 | MIT | thư viện (npm) |
 | brace-expansion | 1.1.21 | MIT | thư viện (npm) |
 | callsites | 3.1.0 | MIT | thư viện (npm) |
 | chai | 6.3.0 | MIT | thư viện (npm) |
@@ -364,7 +364,7 @@ MongoDB, HashiCorp Vault/Terraform, Camunda 8, Elasticsearch bản SSPL. MinIO (
 | locate-path | 6.0.0 | MIT | thư viện (npm) |
 | lodash.merge | 4.6.2 | MIT | thư viện (npm) |
 | minimatch | 5.1.9 | ISC | thư viện (npm) |
-| minimatch | 11.0.10 | BlueOak-1.0.0 | thư viện (npm) |
+| minimatch | 11.0.31 | BlueOak-1.0.0 | thư viện (npm) |
 | minimatch | 3.1.5 | ISC | thư viện (npm) |
 | ms | 2.1.3 | MIT | thư viện (npm) |
 | muggle-string | 0.4.1 | MIT | thư viện (npm) |
